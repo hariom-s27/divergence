@@ -15,6 +15,7 @@ SEEDED. outcome, reason_class and note are left empty for the owner.
 Score: outcome in OUTCOMES (blank or unknown = error naming the id); reason_class in REASON_CLASSES, blank only
 for KEY_OK (owner decision D3). Key error rate = KEY_WRONG / n_audited, Clopper-Pearson 95% CI; when
 KEY_WRONG = 0 also rule_of_three_upper = 3 / n_audited. Codes, counts and ids only. The tool only reads gold.
+key_incomplete (owner decision L12, 8 Dec 2026): the key is true but leaves out part of what the question asks; counted separately in counts_reason_class; the key error rate formula is unchanged.
 """
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ from divergence.binom_ci import clopper_pearson
 
 COLUMNS = ("item_id", "flag", "a_b1", "b_b1", "a_a2", "b_a2", "outcome", "reason_class", "note")
 OUTCOMES = ("KEY_OK", "KEY_WRONG", "QUESTION_UNCLEAR", "CONTESTED")
-REASON_CLASSES = ("key_wrong", "question_unclear", "misread", "guide_unclear")
+REASON_CLASSES = ("key_wrong", "question_unclear", "misread", "guide_unclear", "key_incomplete")
 FLAGS = ("B1_NO", "B1_UNSURE_OR_BLANK", "A2_FOUND_NOT_ANSWERABLE", "A2_UNDATED_NOT_UNDERSPECIFIED")
 SEEDED_CELL = "SEEDED"
 

@@ -542,3 +542,17 @@ def test_score_toy_sheets_and_value_errors(tmp_path):
     with pytest.raises(adj.AdjudicateError, match="runs"):
         adj.write_score(r, ag.RUNS_DIR / "never.json")
     assert not (ag.RUNS_DIR / "never.json").exists()
+
+
+def test_score_key_incomplete_reason_class(tmp_path):
+    filled = write_adj(tmp_path / "filled.csv", [
+        ("S-1-a", "KEY_WRONG", "key_incomplete"),
+        ("S-2-a", "KEY_OK", ""),
+    ])
+    result = adj.score(filled, 2)
+    assert result["counts_reason_class"]["key_incomplete"] == 1
+    assert result["counts_outcome"]["KEY_WRONG"] == 1
+
+    invalid = write_adj(tmp_path / "invalid.csv", [("S-3-a", "KEY_WRONG", "not_a_class")])
+    with pytest.raises(adj.AdjudicateError, match="S-3-a: reason_class"):
+        adj.score(invalid, 2)
