@@ -125,6 +125,53 @@ def test_cli_writes_dev_public_test_local_and_refuses_overwrite(tmp_path):
     assert lines and all(json.loads(line)["phrase"] in PHRASES.values() for line in lines)
 
 
+def test_note_tags_keeps_only_whole_tags():
+    assert bb.note_tags("no-change; took 12 minutes, check again") == "no-change"
+    assert bb.note_tags("remark (not-for-tuning), same-change-as T-012.") == "not-for-tuning; same-change-as T-012"
+    assert bb.note_tags("same-change-as T-R07") == "same-change-as T-R07"
+    for text in ("", None, "no-changes", "xno-change", "no-change-2", "no-change_", "same-change-as T-4",
+                 "same-change-as T-0123", "same-change-as T-R1", "same-change-as D-001", "plain remark"):
+        assert bb.note_tags(text) == "", text
+
+
+def test_note_tags_order_and_no_repeats():
+    text = "same-change-as T-R01 x no-change y same-change-as T-R01 z same-change-as T-002 no-change"
+    want = "same-change-as T-R01; no-change; same-change-as T-002"
+    assert bb.note_tags(text) == want
+    assert bb.note_tags(want) == want
+
+
+def test_build_filters_notes_and_leaves_draft_unchanged(tmp_path):
+    root, spec, _, slot_rows = setup(tmp_path)
+    rows = draft_rows(slot_rows, "dev")
+    rows[0]["notes"] = "7 min; no-change; private remark"
+    before = [dict(r) for r in rows]
+    _, items, _, _, errors, _ = bb.build(rows, slot_rows, spec, root, "2026-11-21")
+    assert not errors and rows == before
+    notes = {i["item_id"]: i["notes"] for i in items}
+    assert notes.pop(f"{rows[0]['slot_id']}-{rows[0]['side']}") == "no-change"
+    assert set(notes.values()) == {""}
+
+
+def test_cli_prints_note_counts_without_ids_or_text(tmp_path, capsys):
+    root, _, spec_path, slot_rows = setup(tmp_path)
+    slots, draft = tmp_path / "SLOTS.csv", tmp_path / "draft.csv"
+    slots.write_bytes(bs.csv_bytes(slot_rows))
+    rows = draft_rows(slot_rows, "dev")
+    rows[0]["notes"] = "no-change, private remark"
+    rows[1]["notes"] = "no-change; same-change-as T-001"
+    rows[2]["notes"] = "another remark"
+    _write_draft(draft, rows)
+    raw = draft.read_bytes()
+    assert bb.main(["--draft", str(draft), "--created", "2026-11-21", "--slots", str(slots), "--spec",
+                    str(spec_path), "--root", str(root), "--bench-dir", str(tmp_path / "bench")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[-2] == ("bench build: notes no-change 2, not-for-tuning 0, same-change-as 1; "
+                         "free text left out of 2 item(s)")
+    assert lines[-1].startswith("bench build: dev items")
+    assert draft.read_bytes() == raw
+
+
 def _write_draft(path, rows):
     import csv
     fields = ["slot_id", "side", "status", "unusable_reason", "question", "notes"]

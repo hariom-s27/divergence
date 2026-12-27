@@ -235,7 +235,8 @@ if _live:
              if not any(re.search(p, x) for x in _live)}
 SKIP_DIRS = {".git", "__pycache__", "cache", "_old_corpus_backup", "node_modules",
              ".venv", "venv", "site-packages", "divergencegazettecorpus", "New folder",
-             "_local_text"}
+             "_local_text", "_local"}
+# "_local" -- git-ignored benchmark files, among them the secret TEST set (P10f-23).
 # "_local_text" -- P09-24: git-ignored statute bodies, raw PDFs and census sheets
 # (D78 storage_mode local_only). Official law text, not project claims; never committed.
 # "New folder" -- external planning/coordination drafts (not written by this

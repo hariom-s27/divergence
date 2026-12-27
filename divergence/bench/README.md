@@ -13,11 +13,14 @@ date or tax year, and when a model should abstain. Gold comes from deterministic
 | `slots/SLOTS-v1.csv` | yes | sampled slots: one row per side (`a`/`b`/`single`), metadata and gold only |
 | `slots/SLOTS-v1.summary.json` | yes | counts per split/stratum/unit, abstain share, reserves, excluded gaps |
 | `items/DEV.jsonl`, `items/DEV.status.csv` | yes | DEV items (no nugget text) and slot status |
+| `audit/*.json` | yes | audit results: ids, codes, counts and hashes only |
 | `_local/drafts/` | **no** (git-ignored) | your draft CSVs |
-| `_local/items/TEST.jsonl`, `TEST.status.csv` | **no** | TEST items until the seal (P10-07) |
+| `_local/items/TEST.jsonl`, `TEST.status.csv` | **no** | TEST items; only their hash is published with the seal |
 | `_local/nuggets/<split>.jsonl` | **no** | nugget phrases (copied law text) |
+| label packs, `settle.csv`, returned sheets (under `_local/`) | **no** | questions, law text, keys and answers |
+| verdict files for TEST and DEV (under `_local/`) | **no** | yes/no verdicts and a random secret |
 | `_local/scratch/` | **no** | helper scripts and scratch output |
-| `TEST-SEAL.json` | yes (P10b) | sha256 of the TEST items and nuggets files |
+| `TEST-SEAL.json` | yes, once sealed | hashes of the TEST, DEV and verdict files, item and key counts |
 
 Never put statute text into a public file. Nugget phrases live only under `_local/`.
 
@@ -56,7 +59,11 @@ unknown_enactment_date or unprinted_intermediate are excluded from the frame.
      If the phrase occurs more than once, set `nugget_occurrence_n` (1-based). `nugget_match_n` is
      exact, regex or numeric. Set `quotes_gazette_n` true only if the phrase deliberately quotes a span
      listed in BODY-CAVEATS.csv.
-   - `author`: owner (default) or claude-draft.
+   - `author`: owner (default) or claude-draft. A TEST item must have author owner.
+   - `notes`: write what you like in the draft. The build copies only these tags into the item:
+     `no-change`, `not-for-tuning`, `same-change-as T-###` and `same-change-as T-R##`, each as a whole
+     token. Minutes and remarks stay in the draft, which is never changed. The build prints how many
+     items carry each kind of tag and from how many items free text was left out.
 2. Build (local bodies required):
    `python -m divergence.bench_build --draft divergence/bench/_local/drafts/dev.csv --created 2026-11-22`
    The command refuses to overwrite existing outputs unless you add `--force`. Errors name slot ids only.
@@ -65,6 +72,42 @@ unknown_enactment_date or unprinted_intermediate are excluded from the frame.
    Drop `--partial` once every slot of the split has been written. Exit 1 means at least one rule failed.
    Rules R01–R16. R09 checks nugget spans against BODY-CAVEATS.csv rows that have offsets; rows without
    offsets (`label_gap`, by design) carry no span and are skipped (counted in the R09 note).
+4. Check the keys (local bodies required):
+   `python -m divergence.bench_keycheck --items divergence/bench/items/DEV.jsonl`
+   Prints item ids and codes, never text. Exit 1 if a blocking code was found.
+   - Blocking: `NO_KEY`, `TOO_MANY_KEYS`, `KEY_ON_ABSTAIN`, `AUTHOR` (a TEST item not by the owner),
+     `NOTES_TEXT` (notes hold more than the tags), `NOT_EXACT`, `BAD_SPAN`, `CUT_START` and `CUT_END`
+     (the key begins or ends inside a word).
+   - Warnings to look at: `SMALL_WORD` (the key ends in a word like "of"), `LINE_CUT` (the sentence goes on
+     in the next line), `NOT_BEFORE` (a word like "not" stands right before the key), `REPEATED` (the
+     phrase stands more than once in the body).
+
+## Yes/no verdicts (P10f)
+
+An answerable item needs a yes/no verdict if the first asking word of its question is a yes/no word
+(rule `first-asking-word-v1`; the word lists are in `bench_verdict.py`). Two people answer separately.
+
+1. `python -m divergence.bench_verdict --make --items ITEMS --out DIR [--keycheck-ids id,id,...]`
+   writes one pack into a new folder under `_local/`: `verdict.csv` (question and date, no key),
+   `texts/` (the section text) and, with `--keycheck-ids`, `keycheck.csv` (with the keys).
+   The second person gets this one pack, fills `verdict.csv` first and opens `keycheck.csv` only after
+   that, because it shows the keys.
+   - `verdict`: `yes`, `no`, `depends` (needs a `reason`) or `not_yes_no`.
+   - `key_ok`: `yes` or `no` (`no` needs a `reason`).
+   - Leave `item_id` and `row_code` as they are. The code ties an answer to the question and the law text,
+     in `keycheck.csv` also to the key positions; if any of these changed, the sheet is refused.
+   - Sheets may come back as UTF-8 or Windows-1252, with extra columns.
+2. `--compare --items ITEMS --a CSV --b CSV --out settle.csv` writes the rows on which the two differ or one
+   said `depends`. Settle them together: fill `final` (`yes`, `no` or `not_yes_no`) and `final_reason`.
+   If the answer still depends, the question is unclear: rewrite it before the seal.
+3. `--final --items ITEMS --a CSV --b CSV --settle settle.csv --out FILE [--audit JSON]` writes the verdict
+   file. It is bound to the hash of the items file, so make it after the last build. The audit file holds
+   counts only.
+4. `--keycheck-score --items ITEMS --sheet CSV --keycheck-ids id,id,... --out JSON` counts the key answers.
+   Give the same ids as in `--make`; a missing row is refused.
+
+The tool never prints how many verdicts are yes or no. Each verdict file holds a random secret: without it,
+the published hash could be used to test guesses of the answers.
 
 ## Clock audit (P10b-D3)
 
@@ -86,10 +129,37 @@ the TEST per-unit cap. Then write the activated reserve's rows. Never pick reser
   recomputes the slots and compares them with the committed file (CI runs this step).
 - Bench files are LF on every platform (`.gitattributes`: `divergence/bench/** text eol=lf`).
 
-## Seal (P10b, overview)
+## Seal (P10f)
 
-When all TEST items are written and validated, the owner runs:
-`python -m divergence.bench_seal --seal divergence/bench/_local/items/TEST.jsonl divergence/bench/_local/nuggets/test.jsonl`
-This records the sha256 of both files, the item count and the spec hash in `TEST-SEAL.json` (committed).
-`--check` with the same paths verifies the files later. The TEST items stay local until the
-seal decision (P10-07) says otherwise.
+Commit the final `items/DEV.jsonl` first. Then the owner runs, once with `--dry-run` and once without:
+
+    python -m divergence.bench_seal --seal divergence/bench/_local/items/TEST.jsonl \
+        divergence/bench/_local/nuggets/test.jsonl --draft TEST_DRAFT_CSV --test-verdicts FILE \
+        --dev-items divergence/bench/items/DEV.jsonl --dev-verdicts FILE --dry-run
+
+Eight locks are checked, and each one is printed as OK or FAILED with ids or codes:
+
+| lock | holds if |
+|---|---|
+| `count` | exactly 100 items, all of split test, ids unique |
+| `rules` | every validator rule passes; no rule and no key was skipped |
+| `keys` | every answerable item has 1 to 3 keys; the nuggets file has one matching line per key |
+| `keycheck` | no blocking code from the key check (warnings are printed) |
+| `rebuild` | building the draft again gives byte-identical items and nuggets |
+| `test_verdicts`, `dev_verdicts` | the verdict file is valid, complete and made for this items file |
+| `different_secrets` | the two verdict files have different secrets |
+
+If a lock fails, nothing is written (exit 1). `--dry-run` never writes. An existing seal is never overwritten.
+
+`--check TEST NUGGETS [--test-verdicts FILE] [--dev-verdicts FILE] [--dev-items FILE]` compares every given
+file with the seal and names the fields that differ. A file that is not given is not compared.
+
+What is public when:
+
+- With the seal: `TEST-SEAL.json`, with the hashes of the TEST items, nuggets, both verdict files and the
+  DEV items, the rule name and the numbers of items and keys. It does not say how many verdicts are yes,
+  no or not_yes_no.
+- Audit files, once committed: ids, codes, counts and hashes. The verdict audit shows how many candidates
+  turned out not to be yes/no questions, but never how many are yes or no.
+- The TEST items, keys and verdicts stay local until a later owner decision (P10-07). Nugget phrases and
+  section texts are law text and stay local in any case.

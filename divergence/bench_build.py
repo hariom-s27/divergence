@@ -4,6 +4,7 @@ Gold comes from the slot and is re-checked against lookup(); nugget offsets come
 exact search of the phrase in the local body of gold_record_id. Nugget phrases are written
 only to the git-ignored folder <bench>/_local/nuggets/. Errors name slot ids and nugget
 numbers, never phrase or body text. TEST items go to <bench>/_local/items/ until the seal.
+Of the draft notes only the fixed tags of note_tags() reach an item (P10f).
 """
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ import argparse
 import csv
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -26,10 +28,28 @@ AUTHORS = ("owner", "claude-draft")
 STATUS_FIELDS = ("slot_id", "status", "pulled_into", "reason")
 TRUE = ("true", "yes", "1", "y")
 FALSE = ("", "false", "no", "0", "n")
+NOTE_KINDS = ("no-change", "not-for-tuning", "same-change-as")
+NOTE_TAG = re.compile(r"(?<![\w-])(?:no-change|not-for-tuning|same-change-as T-(?:[0-9]{3}|R[0-9]{2}))(?![\w-])")
 
 
 class BuildError(ValueError):
     pass
+
+
+def note_tags(text):
+    """Only the known tags, as whole tokens, in order of first appearance, without repeats."""
+    return "; ".join(dict.fromkeys(NOTE_TAG.findall(text or "")))
+
+
+def notes_summary(draft_rows, items):
+    """({tag kind: number of items}, number of items whose draft notes held more than tags)."""
+    raw = {f"{r['slot_id']}-{r.get('side', '')}": r.get("notes") or "" for r in draft_rows}
+    kinds, trimmed = dict.fromkeys(NOTE_KINDS, 0), 0
+    for item in items:
+        for kind in NOTE_KINDS:
+            kinds[kind] += any(tag.startswith(kind) for tag in item["notes"].split("; "))
+        trimmed += bool(re.search(r"\w", NOTE_TAG.sub(" ", raw.get(item["item_id"], ""))))
+    return kinds, trimmed
 
 
 def record_paths(root):
@@ -193,7 +213,7 @@ def build(draft_rows, slot_rows, spec, root, created):
                 "should_abstain": slot["should_abstain"] == "true",
                 "abstain_category": _none(slot["abstain_category"]), "abstain_source": "code",
                 "act_post_cutoff": slot["act_post_cutoff"] == "true", "nuggets": nuggets,
-                "author": author, "created": created, "notes": (row.get("notes") or "").strip()})
+                "author": author, "created": created, "notes": note_tags(row.get("notes"))})
     status_rows = []
     for row in slot_rows:
         sid = row["slot_id"]
@@ -271,6 +291,9 @@ def main(argv=None):
                          ("nuggets", jsonl_bytes(nuggets))):
         paths[key].parent.mkdir(parents=True, exist_ok=True)
         paths[key].write_bytes(payload)
+    kinds, trimmed = notes_summary(draft, items)
+    print("bench build: notes " + ", ".join(f"{k} {n}" for k, n in kinds.items())
+          + f"; free text left out of {trimmed} item(s)")
     print(f"bench build: {split} items {len(items)}, nuggets {len(nuggets)}, missing {len(missing)}"
           + (f" ({', '.join(missing[:10])}{' ...' if len(missing) > 10 else ''})" if missing else ""))
     return 0
