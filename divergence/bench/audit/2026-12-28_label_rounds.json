@@ -1,0 +1,73 @@
+{
+  "first_dev_verdict_round": {
+    "action": "D-002 reworded; it is no longer a yes/no question",
+    "candidates": 10,
+    "date": "2026-12-28",
+    "same_alone": 8,
+    "to_settle_ids": [
+      "D-002-a",
+      "D-002-b"
+    ]
+  },
+  "key_rounds": [
+    {
+      "checked_again": {
+        "n": 9,
+        "wrong": 1
+      },
+      "date": "2026-12-26",
+      "n": 38,
+      "rewritten": {
+        "n": 29,
+        "wrong": 5
+      },
+      "round": "recheck 1",
+      "wrong": 6,
+      "wrong_ids": [
+        "D-005-a",
+        "D-005-b",
+        "D-012-a",
+        "T-005-a",
+        "T-005-b",
+        "T-R02-b"
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "n": 7,
+      "round": "recheck 2",
+      "wrong": 0,
+      "wrong_ids": []
+    },
+    {
+      "date": "2026-12-28",
+      "n": 15,
+      "round": "check of completed keys",
+      "wrong": 4,
+      "wrong_ids": [
+        "D-008-a",
+        "T-013-a",
+        "T-013-b",
+        "T-015-a"
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "n": 7,
+      "round": "check after settling",
+      "wrong": 1,
+      "wrong_ids": [
+        "D-002-b"
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "n": 2,
+      "round": "D-002 after rewording",
+      "source": "answered by message",
+      "wrong": 0,
+      "wrong_ids": []
+    }
+  ],
+  "note": "Ids and counts only. Every row marked wrong was changed and checked again in the next round."
+}

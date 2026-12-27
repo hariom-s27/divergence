@@ -1,0 +1,153 @@
+{
+  "a2_ignored": {
+    "a": [],
+    "b": [],
+    "count_a": 0,
+    "count_b": 0
+  },
+  "b1_unseeded": {
+    "p_neg": {
+      "fraction": "16/24",
+      "undefined_reason": null,
+      "value": 0.6666666666666666
+    },
+    "p_pos": {
+      "fraction": "178/186",
+      "undefined_reason": null,
+      "value": 0.956989247311828
+    },
+    "two_by_two": {
+      "n_pairable": 105,
+      "no_no": 8,
+      "no_yes": 8,
+      "yes_no": 0,
+      "yes_yes": 89
+    },
+    "yes_share": {
+      "fraction": "186/210",
+      "undefined_reason": null,
+      "value": 0.8857142857142857
+    }
+  },
+  "disagreement_count_by_item": {
+    "D-004-a": 1,
+    "D-007-a": 1,
+    "D-015-a": 1,
+    "T-016-b": 1,
+    "T-017-b": 1,
+    "T-021-b": 1,
+    "T-035-b": 1,
+    "T-046-b": 1
+  },
+  "inputs": {
+    "a": [
+      {
+        "dir": "dev21_owner",
+        "sheet_A.csv": "b36bc049eb623f223972a77525c0aabad50d498c7dc9077c03851434fb584bf4",
+        "sheet_B.csv": "dfba87a66db8e6cfbab47854da8f78960970a296306752a5b2abe47e4cc4da94"
+      },
+      {
+        "dir": "test100_owner",
+        "sheet_A.csv": "6397181b4170dc3a11316df363e3f00891ab11e7edbf7bd732e0aa30d2a1f948",
+        "sheet_B.csv": "e95728621adb28480a75343f1a7b065017cc05534a91ce66854eb9671536beee"
+      }
+    ],
+    "b": [
+      {
+        "dir": "dev21_friend",
+        "sheet_A.csv": "158120ec8e3e4ba3e43713cf62670712697ff2cf6ea60560da0fe61a858c731d",
+        "sheet_B.csv": "10eb155b359b4f892f07ba1c4d6ade8d644f6407bb28c8d65c0991b48496bd7a"
+      },
+      {
+        "dir": "test100_friend",
+        "sheet_A.csv": "00c469a0017ccb655743459e8908ee4041eab26a2f6df2c519e4ae819f9b6ac0",
+        "sheet_B.csv": "8edbf4090b495c8d83b96c4292705d3e10b02580f97026905a614dd50839af43"
+      }
+    ]
+  },
+  "measures": {
+    "a2_answerability": {
+      "alpha": 1.0,
+      "alpha_fraction": "1/1",
+      "alpha_undefined_reason": null,
+      "bootstrap": {
+        "method": "percentile",
+        "n_defined": 1999,
+        "n_undefined": 1,
+        "resamples": 2000,
+        "seed": 20261121
+      },
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "disagreements": [],
+      "missing_a": 0,
+      "missing_b": 1,
+      "n_items_considered": 96,
+      "n_pairable": 95,
+      "observed_agreement": {
+        "k": 95,
+        "n": 95
+      }
+    },
+    "b1_key_supported": {
+      "alpha": 0.6254480286738351,
+      "alpha_fraction": "349/558",
+      "alpha_undefined_reason": null,
+      "bootstrap": {
+        "method": "percentile",
+        "n_defined": 2000,
+        "n_undefined": 0,
+        "resamples": 2000,
+        "seed": 20261121
+      },
+      "ci95": [
+        0.32667525773195877,
+        0.8272251308900523
+      ],
+      "disagreements": [
+        "D-004-a",
+        "D-007-a",
+        "D-015-a",
+        "T-016-b",
+        "T-017-b",
+        "T-021-b",
+        "T-035-b",
+        "T-046-b"
+      ],
+      "missing_a": 2,
+      "missing_b": 2,
+      "n_items_considered": 109,
+      "n_pairable": 105,
+      "observed_agreement": {
+        "k": 97,
+        "n": 105
+      }
+    }
+  },
+  "n_items": 121,
+  "seed_catch": {
+    "caught": 12,
+    "ci95": [
+      0.7353515306026566,
+      1.0
+    ],
+    "ci_method": "clopper-pearson",
+    "ids_not_caught": [],
+    "n": 12,
+    "not_caught": 0,
+    "rate": 1.0,
+    "rate_fraction": "12/12"
+  },
+  "seeded": {
+    "key_files": {
+      "dev21_friend_seeds.json": "a9df27a36b849e19c9e837ff044e2ea0b1d8ddc2738e85386bf4e29be4ea4cbf",
+      "test100_friend_seeds.json": "e1e8b003077ae0b88af770e53bc5288a7b103c8237a022303f89f9caa111fd01"
+    },
+    "labeller": "b",
+    "n_seed_rows": 12
+  },
+  "tool": "bench_agree",
+  "version": 2
+}
