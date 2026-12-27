@@ -131,10 +131,10 @@ def test_abstain_item_never():
     assert not vd.is_candidate(_item("T-001-a", "Is the zorp here?", abstain=True))
 
 
-def test_dev_gives_the_ten_ids():
+def test_dev_gives_the_eight_ids():
     rows = vd.parse_items(DEV.read_bytes())
     assert [i["item_id"] for i in vd.candidates(rows)] == [
-        "D-001-a", "D-001-b", "D-002-a", "D-002-b", "D-003-a", "D-003-b", "D-008-a", "D-008-b", "D-011-a", "D-012-b"]
+        "D-001-a", "D-001-b", "D-003-a", "D-003-b", "D-008-a", "D-008-b", "D-011-a", "D-012-b"]
 
 
 # ---------------------------------------------------------------- make

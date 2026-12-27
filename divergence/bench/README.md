@@ -161,5 +161,6 @@ What is public when:
   no or not_yes_no.
 - Audit files, once committed: ids, codes, counts and hashes. The verdict audit shows how many candidates
   turned out not to be yes/no questions, but never how many are yes or no.
-- The TEST items, keys and verdicts stay local until a later owner decision (P10-07). Nugget phrases and
-  section texts are law text and stay local in any case.
+- After the results (owner decision P10f-18), `TEST.jsonl` (questions and key positions, no law text) and both
+  verdict files with their secrets are published, so that anyone can recompute the hashes and the scores.
+  Nugget phrases and section texts are law text and stay local in any case.
