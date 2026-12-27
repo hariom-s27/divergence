@@ -1,0 +1,34 @@
+{
+  "ci95": [
+    0.09726728110899785,
+    0.23430368927574818
+  ],
+  "ci_method": "clopper-pearson",
+  "contested_ids": [],
+  "counts_outcome": {
+    "CONTESTED": 0,
+    "KEY_OK": 4,
+    "KEY_WRONG": 19,
+    "QUESTION_UNCLEAR": 0
+  },
+  "counts_reason_class": {
+    "blank": 4,
+    "guide_unclear": 0,
+    "key_incomplete": 18,
+    "key_wrong": 1,
+    "misread": 0,
+    "question_unclear": 0
+  },
+  "input_sha256": "b6af16bf62a2822b38000b2117d1ee2761fac0161da793bc57652a297ee7e25e",
+  "key_error_rate": {
+    "fraction": "19/121",
+    "value": 0.15702479338842976
+  },
+  "key_wrong": 19,
+  "n_adjudicated": 23,
+  "n_audited": 121,
+  "question_unclear_ids": [],
+  "rule_of_three_upper": null,
+  "tool": "bench_adjudicate",
+  "version": 1
+}

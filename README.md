@@ -623,4 +623,4 @@ implied away). `pip-audit` runs against every push in CI.
 
 ## License
 
-[MIT](LICENSE).
+No licence yet: all rights reserved. See [LICENSE](LICENSE).

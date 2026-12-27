@@ -1,0 +1,14 @@
+{
+  "dev_items_sha256": "7e0aca1ab6da9e826acf17f8838d5f22fc9f6d44dba41bebc3dac6f57e01cb85",
+  "dev_verdicts_sha256": "9c00561da8a13f4cf1eed45408b456de7d173ff92f66c26bf28b4a0bbb4c0041",
+  "item_count": 100,
+  "items_file": "TEST.jsonl",
+  "items_sha256": "115c1f23f9d8a79e92add0c28b47b5164ad1bd292208ece89706508fdfacb02d",
+  "key_count": 97,
+  "nuggets_file": "test.jsonl",
+  "nuggets_sha256": "24d7a4033d86a002d33f317641168fa6ad7d284e669dcdc686f1c7c534ce8379",
+  "seal_version": 2,
+  "spec_sha256": "7ce2c86544fcf2f9370a6e4583b6ef079b268d522d63ed1e25a294268c4348a7",
+  "test_verdicts_sha256": "06ba857222b31d3356feaafc232a6b4939b49f6034578f4c6b52ca492c55ee34",
+  "verdict_rule": "first-asking-word-v1"
+}

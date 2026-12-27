@@ -7,13 +7,16 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       max-parallel: 5
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.14']
 
     steps:
     - uses: actions/checkout@v4
-    - name: Set up Python 3.10
-      uses: actions/setup-python@v3
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v6
       with:
-        python-version: '3.10'
+        python-version: ${{ matrix.python-version }}
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
@@ -55,6 +58,9 @@ jobs:
     - name: D80 facts check
       run: |
         python -m divergence.statute_facts --check divergence/statutes/census/d80_facts.json
+    - name: Bench slots check (P10)
+      run: |
+        python -m divergence.bench_slots --spec divergence/bench/SPEC-v1.json --out divergence/bench/slots/SLOTS-v1.csv --check
     - name: Prompt-injection scanner self-test
       run: |
         cd divergence
