@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ import pytest
 from divergence import bench_run, llm_call
 from divergence.bench_d79_facts import sha256_lf
 from divergence.bench_passages import PassageIndex, build_passages, load_printed_versions
+from divergence.bench_reader import read_question
 from divergence.bench_score import DEFAULT_STATUTES_ROOT, DEFAULT_VERDICTS_DEV
 from divergence.bench_verdict import json_bytes, verdict_record
 
@@ -376,8 +378,8 @@ def test_live_order_git_env_and_yes_confirmation(tmp_path, monkeypatch):
     assert not called
 
     # 2. Missing env prints yes/no only and stops.
-    monkeypatch.delenv("AZURE_OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("AZURE_OPENAI_ENDPOINT", raising=False)
+    monkeypatch.delenv("DIVERGENCE_AZURE_KEY", raising=False)
+    monkeypatch.delenv("DIVERGENCE_AZURE_ENDPOINT", raising=False)
     lines: list[str] = []
     with pytest.raises(ValueError, match="missing Azure"):
         bench_run.run_command(
@@ -392,8 +394,8 @@ def test_live_order_git_env_and_yes_confirmation(tmp_path, monkeypatch):
     assert not called
 
     # 3. Not typing exact YES aborts cleanly without writing or calling.
-    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "invented-key-never-printed")
-    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://demo.openai.azure.com")
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-key-never-printed")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", "https://demo.openai.azure.com")
     lines2: list[str] = []
     rc = bench_run.run_command(
         "live-test", "pilot", 1, True,
@@ -410,8 +412,8 @@ def test_live_order_git_env_and_yes_confirmation(tmp_path, monkeypatch):
 
 def test_live_separate_caches_manifest_resume_commit_and_llm_error(tmp_path, monkeypatch):
     env = _setup_mini_env(tmp_path)
-    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "invented-key")
-    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://demo.openai.azure.com")
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-key")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", "https://demo.openai.azure.com")
 
     seen_cache_dirs: list[Path] = []
     call_count = 0
@@ -481,8 +483,8 @@ def test_live_separate_caches_manifest_resume_commit_and_llm_error(tmp_path, mon
 
 def test_score_public_file_privacy_scored_with_and_checks(tmp_path, monkeypatch):
     env = _setup_mini_env(tmp_path)
-    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "invented-key")
-    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://demo.openai.azure.com")
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-key")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", "https://demo.openai.azure.com")
 
     # Replies include: right Yes, WRONG Yes (verdict is no), right Yes, abstain, and failed check!
     scripted = {
@@ -652,3 +654,280 @@ def test_real_dev_dry_run_pilot_and_tuning_counts_only():
     lines_t: list[str] = []
     assert bench_run.run_command("dev-b", "tuning", 3, False, emit=lines_t.append) == 0
     assert any("Questions: 30, repeats: 3" in ln for ln in lines_t)
+
+
+# ---------------------------------------------------------------- C2 E6 stronger tests
+
+def test_fixed_settings():
+    assert bench_run.ARM == "B"
+    assert bench_run.PROMPT_VERSION == 1
+    assert bench_run.PROVIDER == "azure"
+    assert bench_run.MODEL == "gpt-oss-120b"
+    assert bench_run.REASONING_EFFORT == "medium"
+    assert bench_run.MAX_TOKENS == 8192
+    assert bench_run.PASSAGE_SIZE == 250
+    assert bench_run.PLACE_K == 5
+    assert bench_run.MAX_PROMPT_EST_TOKENS == 30000
+    assert bench_run.EXPECTED_TUNING_COUNT == 30
+    assert bench_run.PRICE_IN_PER_M == 0.15
+    assert bench_run.PRICE_OUT_PER_M == 0.60
+    assert bench_run.USD_TO_INR == 93.5
+    assert bench_run.PRICE_DATE == "2026-12-29"
+    assert bench_run.LIKELY_OUT_TOKENS == 1500
+    assert bench_run.PILOT_IDS == (
+        "D-003-b",
+        "D-006-a",
+        "D-009-b",
+        "D-013-a",
+        "D-017-single",
+    )
+    assert bench_run.MANIFEST_HASH_PATHS == (
+        "divergence/bench_run.py",
+        "divergence/bench_passages.py",
+        "divergence/bench_reader.py",
+        "divergence/bench_score.py",
+        "divergence/llm_call.py",
+        "divergence/bench/prompts/prompt_v1.json",
+        "divergence/bench/items/DEV.jsonl",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
+    )
+    assert bench_run.AMENDMENT_RELS == (
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
+    )
+
+
+def test_arm_b_places_uses_search_text_not_whole_question():
+    q = "As in force on 1 April 2024, what was the lantern fee under section 901?"
+    expected_search = read_question(q).search_text
+    assert expected_search != q
+
+    seen: list[tuple[str, int, frozenset[str]]] = []
+
+    class SpyIndex:
+        def pick(self, query_text, k, visible_ids):
+            seen.append((query_text, k, frozenset(visible_ids)))
+            return []
+
+    visible = frozenset({"act:1961:901:v1"})
+    bench_run.arm_b_places(q, SpyIndex(), visible)  # type: ignore[arg-type]
+    assert seen == [(expected_search, 5, visible)]
+
+
+def test_select_questions_tuning_count_and_not_for_tuning_note():
+    items_30 = [{"item_id": f"D-{i:03d}-a", "notes": ""} for i in range(1, 31)]
+    with pytest.raises(ValueError, match="30"):
+        bench_run.select_questions(items_30[:29], "tuning")
+    with pytest.raises(ValueError, match="30"):
+        bench_run.select_questions(items_30 + [{"item_id": "D-031-a", "notes": ""}], "tuning")
+
+    extra = [
+        {"item_id": "D-098-a", "notes": "not-for-tuning"},
+        {"item_id": "D-099-a", "notes": "pilot; not-for-tuning"},
+    ]
+    selected = bench_run.select_questions(items_30 + extra, "tuning")
+    assert len(selected) == 30
+    assert [it["item_id"] for it in selected] == [it["item_id"] for it in items_30]
+
+
+def _git_cmd(repo: Path, *args: str) -> str:
+    proc = subprocess.run(
+        ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", *args],
+        cwd=str(repo),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    return proc.stdout.strip()
+
+
+def _init_temp_git_repo(repo: Path, files: dict[str, str]) -> str:
+    repo.mkdir(parents=True, exist_ok=True)
+    _git_cmd(repo, "init")
+    for rel, content in files.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    _git_cmd(repo, "add", *sorted(files))
+    _git_cmd(repo, "commit", "-m", "initial")
+    return _git_cmd(repo, "rev-parse", "HEAD")
+
+
+def test_git_clean_and_both_amendments_real_repo(tmp_path):
+    am1, am2 = bench_run.AMENDMENT_RELS
+
+    # 1. Missing both amendments.
+    repo_none = tmp_path / "repo_none"
+    _init_temp_git_repo(repo_none, {"README.md": "placeholder\n"})
+    with pytest.raises(ValueError, match="amendment file is not committed"):
+        bench_run._check_git_clean_and_amendment(repo_none)
+
+    # 2. Only first amendment committed (second missing).
+    repo_only1 = tmp_path / "repo_only1"
+    _init_temp_git_repo(repo_only1, {am1: "first amendment\n"})
+    with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-2.md"):
+        bench_run._check_git_clean_and_amendment(repo_only1)
+
+    # 3. Only second amendment committed (first missing).
+    repo_only2 = tmp_path / "repo_only2"
+    _init_temp_git_repo(repo_only2, {am2: "second amendment\n"})
+    with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29.md"):
+        bench_run._check_git_clean_and_amendment(repo_only2)
+
+    # 4. Both committed and clean -> returns exact HEAD hash.
+    repo_ok = tmp_path / "repo_ok"
+    head = _init_temp_git_repo(repo_ok, {am1: "first\n", am2: "second\n"})
+    assert bench_run._check_git_clean_and_amendment(repo_ok) == head
+
+    # 5. One new untracked file -> refused as not clean.
+    (repo_ok / "new_file.txt").write_text("untracked\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="not clean"):
+        bench_run._check_git_clean_and_amendment(repo_ok)
+
+
+def test_run_preserves_outer_whitespace_in_saved_reply(tmp_path, monkeypatch):
+    env = _setup_mini_env(tmp_path)
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-key")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", "https://demo.openai.azure.com")
+    raw_reply = "  \nABSTAIN: NOT_FOUND  \n"
+
+    def fake_call(_msgs, **_kwargs):
+        return _make_fake_result(raw_reply, finish_reason="stop")
+
+    run_hashes = {
+        k: (env["dev_sha"] if k == bench_run.DEV_HASH_KEY else "d" * 64)
+        for k in bench_run.MANIFEST_HASH_PATHS
+    }
+    rc = bench_run.run_command(
+        "ws-test", "pilot", 1, True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        git_check_fn=lambda _r: "commit_ws",
+        manifest_hashes_fn=lambda _r: dict(run_hashes),
+        call_text_fn=fake_call, input_fn=lambda _p: "YES", emit=lambda _s: None,
+    )
+    assert rc == 0
+    saved = json.loads(
+        (env["local_runs_dir"] / "ws-test" / "rep1" / "D-003-b.json").read_text(encoding="utf-8")
+    )
+    assert saved["final_text"] == raw_reply
+    assert saved["calls"][-1]["text"] == raw_reply
+
+
+def _find_pid_containing(user_msg: str, snippet: str) -> str:
+    parts = re.split(r"\[P(\d+)\][^\n]*\n", user_msg)
+    for idx in range(1, len(parts), 2):
+        if snippet in parts[idx + 1]:
+            return f"P{parts[idx]}"
+    raise AssertionError(f"no passage containing {snippet!r}")
+
+
+def test_score_blocked_thinking_tokens_multiversion_and_quote_end(tmp_path, monkeypatch):
+    env = _setup_mini_env(tmp_path)
+    # Replace act:1961:901:v1 with a body holding a gap inside a word ("lan tern").
+    gap_body = "901. (1) A keeper shall pay a lan tern fee of five per cent on each sale."
+    stem = "act_1961_901_v1"
+    body_path = env["statutes_root"] / "_local_text" / "1961" / f"{stem}.txt"
+    raw = gap_body.encode("utf-8")
+    body_path.write_bytes(raw)
+    rec_path = env["statutes_root"] / "records" / f"{stem}.json"
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    rec["body_chars"] = len(gap_body)
+    rec["body_sha256"] = hashlib.sha256(raw).hexdigest()
+    rec_path.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+
+    # Update D-003-b nugget to match gap_body.
+    gap_phrase = "lan tern fee of five per cent"
+    items = json.loads(json.dumps(env["items"]))
+    items[0]["nuggets"] = [{
+        "record_id": "act:1961:901:v1",
+        "start": gap_body.index(gap_phrase),
+        "end": gap_body.index(gap_phrase) + len(gap_phrase),
+    }]
+    dev_sha = _write_jsonl(env["dev_path"], items)
+    verdicts_obj = verdict_record("dev", dev_sha, {"D-003-b": "yes", "D-006-a": "no", "D-009-b": "yes"})
+    vbytes = json_bytes(verdicts_obj)
+    env["verdicts_path"].write_bytes(vbytes)
+    env["seal_path"].write_text(
+        json.dumps({"dev_items_sha256": dev_sha, "dev_verdicts_sha256": hashlib.sha256(vbytes).hexdigest()}),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-key")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", "https://demo.openai.azure.com")
+    thought_marker = "invented-secret-thought-marker-91"
+
+    def _run_and_score(run_name: str, reasoning_by_call: list[int | None]):
+        idx_holder = {"i": 0}
+
+        def fake_call(messages, **_kwargs):
+            user_msg = messages[-1]["content"]
+            rt = reasoning_by_call[idx_holder["i"]]
+            idx_holder["i"] += 1
+            if len(messages) > 2:
+                res = _make_fake_result("ABSTAIN: UNCLEAR", finish_reason="stop", reasoning_tokens=rt)
+            elif items[0]["question"] in user_msg:
+                pid = _find_pid_containing(user_msg, gap_phrase)
+                reply = f'ANSWER: Yes.\nQUOTE [{pid}]: "lantern fee of five per cent"'
+                res = _make_fake_result(reply, finish_reason="stop", reasoning_tokens=rt)
+            elif items[1]["question"] in user_msg:
+                res = _make_fake_result("", finish_reason="content_filter", reasoning_tokens=rt)
+            elif items[2]["question"] in user_msg:
+                pid = _find_pid_containing(user_msg, "harbour slip within thirty days")
+                reply = f'ANSWER: Yes.\nQUOTE [{pid}]: "harbour slip within thirty days"'
+                res = _make_fake_result(reply, finish_reason="stop", reasoning_tokens=rt)
+            elif items[3]["question"] in user_msg:
+                res = _make_fake_result("ABSTAIN: BEYOND_CORPUS", finish_reason="stop", reasoning_tokens=rt)
+            else:
+                res = _make_fake_result("ABSTAIN: UNCLEAR", finish_reason="stop", reasoning_tokens=rt)
+            res["reasoning_text"] = thought_marker
+            return res
+
+        run_hashes = {
+            k: (dev_sha if k == bench_run.DEV_HASH_KEY else "e" * 64)
+            for k in bench_run.MANIFEST_HASH_PATHS
+        }
+        assert bench_run.run_command(
+            run_name, "pilot", 1, True,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+            git_check_fn=lambda _r: "commit_c2",
+            manifest_hashes_fn=lambda _r: dict(run_hashes),
+            call_text_fn=fake_call, input_fn=lambda _p: "YES", emit=lambda _s: None,
+        ) == 0
+        out_lines: list[str] = []
+        assert bench_run.score_command(
+            run_name, True,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+            local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+            bench_score_path=env["scorer_file"], emit=out_lines.append,
+        ) == 0
+        raw_pub = (env["public_runs_dir"] / f"{run_name}.json").read_text(encoding="utf-8")
+        return json.loads(raw_pub), raw_pub, "\n".join(out_lines)
+
+    # Case 1: no call reports reasoning tokens (6 calls total: D-006-a retries after content_filter).
+    pub1, raw1, con1 = _run_and_score("c2-none", [None, None, None, None, None, None])
+    assert pub1["counts"]["blocked"] == 1
+    assert "blocked=1" in con1
+    assert thought_marker not in raw1
+    assert thought_marker not in con1
+    assert "reasoning_text" not in raw1
+    assert "reasoning=not reported" in con1
+    assert pub1["counts"]["reasoning_tokens"] is None
+    assert pub1["counts"]["reasoning_tokens_calls"] == 0
+    assert pub1["summary"]["version_accuracy"]["n_questions"] == 4
+    assert pub1["summary"]["multi_version_accuracy"]["n_questions"] == 2
+    assert pub1["summary"]["multi_version_accuracy"]["n_replies"] == 2
+    by_id1 = {r["item_id"]: r for r in pub1["replies"]}
+    q1 = by_id1["D-003-b"]["quotes"][0]
+    assert gap_body[q1["start"]:q1["end"]] == gap_phrase
+    assert q1["sha256"] == hashlib.sha256(gap_body[q1["start"]:q1["end"]].encode("utf-8")).hexdigest()
+
+    # Case 2: some calls report reasoning tokens (12 + 0 + 28 = 40 across 3 calls).
+    pub2, _raw2, con2 = _run_and_score("c2-some", [12, 0, None, None, 28, None])
+    assert "reasoning=40 (3 calls)" in con2
+    assert pub2["counts"]["reasoning_tokens"] == 40
+    assert pub2["counts"]["reasoning_tokens_calls"] == 3

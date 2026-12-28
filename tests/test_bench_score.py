@@ -696,3 +696,47 @@ def test_c1_read_values_and_durations(text: str, exp_rates, exp_money, exp_dates
     assert money == exp_money
     assert dates == exp_dates
     assert durations == exp_durations
+
+
+# ---------------------------------------------------------------- C2 E1 escaped double quotes
+
+_E1_LAW_TEXT = (
+    "For this section, \u201cblue lantern\u201d means a lantern painted blue "
+    "and \u201ckeeper\u201d\n"
+    "shall record Path a\\b in the log."
+)
+
+
+@pytest.mark.parametrize(
+    "quote_line",
+    [
+        'QUOTE [P1]: "\\"blue lantern\\" means a lantern painted blue"',
+        'QUOTE [P1]: "\\\u201cblue lantern\\\u201d means a lantern painted blue"',
+        'QUOTE [P1]: "\\\\"blue lantern\\\\" means a lantern painted blue"',
+        'QUOTE [P1]: "\\\\\u201cblue lantern\\\\\u201d means a lantern painted blue"',
+        'QUOTE [P1]: \\"means a lantern painted blue\\"',
+        'QUOTE [P1]: "means a lantern painted blue and \\"keeper\\""',
+        'QUOTE [P1]: "shall record Path a\\b in the log."',
+        'QUOTE [P1]: "\\"blue lantern\\" means a lantern painted blue and \\"keeper\\" shall record Path a\\b"',
+    ],
+)
+def test_e1_escaped_double_quotes_accepted(quote_line: str):
+    records = {"r1": {"act": "1961", "unit": "901", "text": _E1_LAW_TEXT}}
+    passages = {"P1": ("r1", 0, len(_E1_LAW_TEXT))}
+    parsed = parse_reply(f"ANSWER: ok\n{quote_line}")
+    assert check_reply(parsed, passages, records, "What does it mean?") is None
+
+
+@pytest.mark.parametrize(
+    "quote_line",
+    [
+        'QUOTE [P1]: "\\"green lantern\\" means a lantern painted blue"',
+        'QUOTE [P1]: "\\"blue lantern\\" ... painted blue"',
+        'QUOTE [P1]: "\\"blue lantern\\" means a \\lantern painted blue"',
+    ],
+)
+def test_e1_escaped_double_quotes_rejected(quote_line: str):
+    records = {"r1": {"act": "1961", "unit": "901", "text": _E1_LAW_TEXT}}
+    passages = {"P1": ("r1", 0, len(_E1_LAW_TEXT))}
+    parsed = parse_reply(f"ANSWER: ok\n{quote_line}")
+    assert check_reply(parsed, passages, records, "What does it mean?") == "QUOTE"

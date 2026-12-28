@@ -723,8 +723,8 @@ def call_json(system, user_content, model_key, max_tokens=4096, node_name="node"
 
 TEXT_PROVIDERS = {
     "azure": {
-        "key_env": "AZURE_OPENAI_API_KEY",
-        "endpoint_env": "AZURE_OPENAI_ENDPOINT",
+        "key_env": "DIVERGENCE_AZURE_KEY",
+        "endpoint_env": "DIVERGENCE_AZURE_ENDPOINT",
     },
 }
 
@@ -796,18 +796,18 @@ def _validate_azure_endpoint(endpoint):
 
     addr = (endpoint or "").strip()
     if not addr:
-        raise LLMError("AZURE_OPENAI_ENDPOINT is not set.")
+        raise LLMError("DIVERGENCE_AZURE_ENDPOINT is not set.")
     parsed = urlparse(addr)
     if parsed.scheme.lower() != "https":
-        raise LLMError("AZURE_OPENAI_ENDPOINT must use https.")
+        raise LLMError("DIVERGENCE_AZURE_ENDPOINT must use https.")
     if parsed.username is not None or parsed.password is not None:
-        raise LLMError("AZURE_OPENAI_ENDPOINT must not contain userinfo.")
+        raise LLMError("DIVERGENCE_AZURE_ENDPOINT must not contain userinfo.")
     if parsed.path not in ("", "/") or parsed.params or parsed.query or parsed.fragment:
-        raise LLMError("AZURE_OPENAI_ENDPOINT must be a bare host URL (trailing '/' allowed).")
+        raise LLMError("DIVERGENCE_AZURE_ENDPOINT must be a bare host URL (trailing '/' allowed).")
     host = (parsed.hostname or "").lower()
     if not any(host.endswith(suf) and len(host) > len(suf) for suf in _AZURE_HOST_SUFFIXES):
         raise LLMError(
-            "AZURE_OPENAI_ENDPOINT host must end with %s."
+            "DIVERGENCE_AZURE_ENDPOINT host must end with %s."
             % " or ".join(_AZURE_HOST_SUFFIXES)
         )
     return addr.rstrip("/") + "/openai/v1/"

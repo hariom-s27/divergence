@@ -90,8 +90,8 @@ def test_providers_and_call_json_unchanged():
     assert "azure" not in PROVIDERS
     assert TEXT_PROVIDERS == {
         "azure": {
-            "key_env": "AZURE_OPENAI_API_KEY",
-            "endpoint_env": "AZURE_OPENAI_ENDPOINT",
+            "key_env": "DIVERGENCE_AZURE_KEY",
+            "endpoint_env": "DIVERGENCE_AZURE_ENDPOINT",
         }
     }
     sig = inspect.signature(llm_call.call_json)
@@ -420,7 +420,7 @@ def test_content_filter_body_shape(tmp_path, monkeypatch):
 def test_retry_waits_and_fifth_failure_redacts_key(tmp_path, monkeypatch):
     _clear_divergence_env(monkeypatch)
     fake_secret = "invented-unit-test-secret-xyz"
-    monkeypatch.setenv("AZURE_OPENAI_API_KEY", fake_secret)
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", fake_secret)
 
     # 4 failures then success.
     outcomes = [
@@ -476,7 +476,7 @@ def test_retry_waits_and_fifth_failure_redacts_key(tmp_path, monkeypatch):
 def test_non_retryable_errors_stop_immediately_and_redact(tmp_path, monkeypatch):
     _clear_divergence_env(monkeypatch)
     fake_secret = "invented-unit-test-secret-401"
-    monkeypatch.setenv("AZURE_OPENAI_API_KEY", fake_secret)
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", fake_secret)
 
     for err in (
         FakeStatusError(f"bad auth {fake_secret}", status_code=401),
@@ -518,9 +518,9 @@ def test_non_retryable_errors_stop_immediately_and_redact(tmp_path, monkeypatch)
 )
 def test_azure_endpoint_validation_rejects_bad_urls(tmp_path, monkeypatch, bad_endpoint):
     _clear_divergence_env(monkeypatch)
-    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "invented-placeholder")
-    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", bad_endpoint)
-    with pytest.raises(LLMError):
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-placeholder")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", bad_endpoint)
+    with pytest.raises(LLMError, match="DIVERGENCE_AZURE_ENDPOINT"):
         call_text(
             [{"role": "user", "content": "q"}],
             provider="azure",
@@ -544,8 +544,8 @@ def test_real_client_created_lazily_with_expected_settings(
 ):
     _clear_divergence_env(monkeypatch)
     fake_secret = "invented-placeholder"
-    monkeypatch.setenv("AZURE_OPENAI_API_KEY", fake_secret)
-    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", good_endpoint)
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", fake_secret)
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", good_endpoint)
 
     created: list[dict] = []
     fake_client = FakeClient([_make_response(content="via fake openai")])
@@ -576,3 +576,83 @@ def test_real_client_created_lazily_with_expected_settings(
             "timeout": 300,
         }
     ]
+
+
+def test_old_azure_env_names_are_ignored(tmp_path, monkeypatch):
+    _clear_divergence_env(monkeypatch)
+    monkeypatch.delenv("DIVERGENCE_AZURE_KEY", raising=False)
+    monkeypatch.delenv("DIVERGENCE_AZURE_ENDPOINT", raising=False)
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "invented-old-key")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://old.openai.azure.com")
+
+    with pytest.raises(LLMError, match="DIVERGENCE_AZURE_KEY"):
+        call_text(
+            [{"role": "user", "content": "q"}],
+            provider="azure",
+            model="gpt-oss-120b",
+            max_tokens=100,
+            reasoning_effort="medium",
+            cache_dir=tmp_path / "c1",
+            client=None,
+        )
+
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-new-key")
+    with pytest.raises(LLMError, match="DIVERGENCE_AZURE_ENDPOINT"):
+        call_text(
+            [{"role": "user", "content": "q"}],
+            provider="azure",
+            model="gpt-oss-120b",
+            max_tokens=100,
+            reasoning_effort="medium",
+            cache_dir=tmp_path / "c2",
+            client=None,
+        )
+
+
+def test_cache_key_includes_reasoning_effort_and_max_tokens(tmp_path, monkeypatch):
+    _clear_divergence_env(monkeypatch)
+    messages = [{"role": "user", "content": "lantern"}]
+    cache_dir = tmp_path / "cache"
+    fake = FakeClient([
+        _make_response(content="r_med_100"),
+        _make_response(content="r_high_100"),
+        _make_response(content="r_med_200"),
+    ])
+
+    r1 = call_text(
+        messages,
+        provider="azure",
+        model="gpt-oss-120b",
+        max_tokens=100,
+        reasoning_effort="medium",
+        cache_dir=cache_dir,
+        client=fake,
+    )
+    r2 = call_text(
+        messages,
+        provider="azure",
+        model="gpt-oss-120b",
+        max_tokens=100,
+        reasoning_effort="high",
+        cache_dir=cache_dir,
+        client=fake,
+    )
+    r3 = call_text(
+        messages,
+        provider="azure",
+        model="gpt-oss-120b",
+        max_tokens=200,
+        reasoning_effort="medium",
+        cache_dir=cache_dir,
+        client=fake,
+    )
+
+    assert len(fake.calls) == 3
+    assert r1["cached"] is False and r1["text"] == "r_med_100"
+    assert r2["cached"] is False and r2["text"] == "r_high_100"
+    assert r3["cached"] is False and r3["text"] == "r_med_200"
+
+    k1 = llm_call._text_cache_key("azure", "gpt-oss-120b", messages, 100, "medium")
+    k2 = llm_call._text_cache_key("azure", "gpt-oss-120b", messages, 100, "high")
+    k3 = llm_call._text_cache_key("azure", "gpt-oss-120b", messages, 200, "medium")
+    assert len({k1, k2, k3}) == 3

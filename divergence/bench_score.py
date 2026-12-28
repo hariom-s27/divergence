@@ -64,6 +64,9 @@ MARKER_LINE_RE = re.compile(
 _CLOSING_QUOTE_LINE_RE = re.compile(
     r'(["\u201c\u201d\u201e\u201f\u2033\u2036])[ \t*_`.,;]*$'
 )
+_ESCAPED_DOUBLE_QUOTE_RE = re.compile(
+    r"\\+(?=[" + "".join(re.escape(q) for q in sorted(DOUBLE_QUOTES)) + r"])"
+)
 
 WHITESPACE_COLLAPSE_RE = re.compile(r"\s+")
 FIRST_WORD_RE = re.compile(r"[a-z0-9]+")
@@ -253,6 +256,7 @@ def _strip_one_double_quote_pair(text: str) -> str:
 
 def _extract_quote_text(raw_block: str) -> str:
     """Extract quote text per B2 1b (handle trailing notes/marks after closing quote)."""
+    raw_block = _ESCAPED_DOUBLE_QUOTE_RE.sub("", raw_block)
     stripped = raw_block.strip()
     lead_trimmed = stripped.lstrip(" \t*_`")
     if lead_trimmed and lead_trimmed[0] in DOUBLE_QUOTES:

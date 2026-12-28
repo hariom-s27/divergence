@@ -75,6 +75,7 @@ REPO_ROOT = PKG_DIR.parent
 DEV_ITEMS_PATH = PKG_DIR / "bench" / "items" / "DEV.jsonl"
 PROMPT_DIR = PKG_DIR / "bench" / "prompts"
 AMENDMENT_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29.md"
+AMENDMENT_2_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-2.md"
 LOCAL_RUNS_DIR = PKG_DIR / "bench" / "_local" / "dev_runs"
 PUBLIC_RUNS_DIR = PKG_DIR / "bench" / "dev_runs"
 BENCH_SCORE_PATH = PKG_DIR / "bench_score.py"
@@ -88,10 +89,14 @@ MANIFEST_HASH_PATHS: tuple[str, ...] = (
     "divergence/bench/prompts/prompt_v1.json",
     "divergence/bench/items/DEV.jsonl",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
 )
 DEV_HASH_KEY = "divergence/bench/items/DEV.jsonl"
 SCORER_HASH_KEY = "divergence/bench_score.py"
-AMENDMENT_REL = "divergence/DECISION-D79-AMENDMENT-2026-12-29.md"
+AMENDMENT_RELS: tuple[str, ...] = (
+    "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
+)
 PUBLIC_NOTE = "DEV, for tuning, not a result"
 
 _MONTH_NAMES: tuple[str, ...] = (
@@ -453,9 +458,10 @@ def _check_git_clean_and_amendment(repo_root: Path) -> str:
         raise ValueError("git status failed; refusing --live run")
     if status.stdout.strip():
         raise ValueError("git working tree is not clean; commit or remove changes before --live")
-    tracked = _git_run(repo_root, ["ls-files", "--error-unmatch", AMENDMENT_REL])
-    if tracked.returncode != 0:
-        raise ValueError(f"amendment file is not committed: {AMENDMENT_REL}")
+    for rel in AMENDMENT_RELS:
+        tracked = _git_run(repo_root, ["ls-files", "--error-unmatch", rel])
+        if tracked.returncode != 0:
+            raise ValueError(f"amendment file is not committed: {rel}")
     head = _git_run(repo_root, ["rev-parse", "HEAD"])
     if head.returncode != 0 or not head.stdout.strip():
         raise ValueError("could not read git HEAD commit")
@@ -833,6 +839,7 @@ def score_command(
     total_in = 0
     total_out = 0
     total_reasoning = 0
+    reasoning_calls = 0
     models_returned: set[str] = set()
 
     for rep in range(1, repeats + 1):
@@ -891,6 +898,7 @@ def score_command(
                 if rt is not None:
                     rep_reas += rt
                     rep_has_reas = True
+                    reasoning_calls += 1
                 mr = c.get("model_returned")
                 if mr is not None:
                     models_returned.add(str(mr))
@@ -924,6 +932,12 @@ def score_command(
     usd, inr = _tokens_cost(total_in, total_out)
     models_sorted = sorted(models_returned)
 
+    reasoning_total_out = total_reasoning if reasoning_calls > 0 else None
+    reasoning_display = (
+        f"{total_reasoning} ({reasoning_calls} calls)"
+        if reasoning_calls > 0
+        else "not reported"
+    )
     counts = {
         "failed_checks": failed_checks,
         "second_tries": second_tries,
@@ -932,7 +946,8 @@ def score_command(
         "network_retries": network_retries,
         "in_tokens": total_in,
         "out_tokens": total_out,
-        "reasoning_tokens": total_reasoning,
+        "reasoning_tokens": reasoning_total_out,
+        "reasoning_tokens_calls": reasoning_calls,
         "cost_usd": round(usd, 6),
         "cost_inr": round(inr, 4),
     }
@@ -961,7 +976,7 @@ def score_command(
         f"blocked={blocked}, cut={cut}, network_retries={network_retries}"
     )
     emit(
-        f"Tokens: in={total_in}, out={total_out}, reasoning={total_reasoning}, "
+        f"Tokens: in={total_in}, out={total_out}, reasoning={reasoning_display}, "
         f"cost=${usd:.4f} / Rs.{inr:.2f}"
     )
     emit(f"Models returned: {', '.join(models_sorted) if models_sorted else 'none'}")
