@@ -13,6 +13,7 @@ from divergence.bench_score import (
     DEFAULT_VERDICTS_DEV,
     check_reply,
     expected_abstain_code,
+    locate_quote,
     parse_reply,
     read_durations,
     read_values,
@@ -339,7 +340,7 @@ def test_b9_01_read_values_and_durations(text: str, exp_rates, exp_money, exp_da
 
 # ---------------------------------------------------------------- B9 planted-change tests (2a..2h)
 
-def test_b9_2a_quote_in_other_passage_of_same_record_gives_quote():
+def test_b9_2a_quote_in_other_passage_of_same_record_passes():
     text = "first part words here second part words here"
     records = {"r1": {"act": "1961", "unit": "10", "text": text}}
     passages = {
@@ -347,7 +348,11 @@ def test_b9_2a_quote_in_other_passage_of_same_record_gives_quote():
         "P2": ("r1", 22, len(text)),
     }
     parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "second part words here"')
-    assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"
+    assert check_reply(parsed, passages, records, "What applies?") is None
+    rid, hits, other = locate_quote("P1", "second part words here", passages, records)
+    assert rid == "r1"
+    assert len(hits) == 1
+    assert other is True
 
 
 def test_b9_2b_190_word_quote_key_at_175_to_185_not_covered():
@@ -740,3 +745,260 @@ def test_e1_escaped_double_quotes_rejected(quote_line: str):
     passages = {"P1": ("r1", 0, len(_E1_LAW_TEXT))}
     parsed = parse_reply(f"ANSWER: ok\n{quote_line}")
     assert check_reply(parsed, passages, records, "What does it mean?") == "QUOTE"
+
+
+# ---------------------------------------------------------------- C4 J1: locate_quote same version
+
+def test_c4_j1_named_piece_other_piece_false():
+    text = "alpha harbour lantern fee beta"
+    records = {"r1": {"act": "1961", "unit": "901", "text": text}}
+    passages = {"P1": ("r1", 0, len(text))}
+    rid, hits, other = locate_quote("P1", "harbour lantern fee", passages, records)
+    assert rid == "r1"
+    assert len(hits) == 1
+    assert other is False
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "harbour lantern fee"')
+    assert check_reply(parsed, passages, records, "What applies?") is None
+
+
+def test_c4_j1_other_piece_same_version():
+    text = "alpha piece words beta piece words"
+    records = {"r1": {"act": "1961", "unit": "901", "text": text}}
+    passages = {"P1": ("r1", 0, 17), "P2": ("r1", 18, len(text))}
+    rid, hits, other = locate_quote("P1", "beta piece words", passages, records)
+    assert rid == "r1"
+    assert len(hits) == 1
+    assert other is True
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "beta piece words"')
+    assert check_reply(parsed, passages, records, "What applies?") is None
+
+
+def test_c4_j1_across_two_touching_pieces():
+    text = "lantern fee of five per cent applies"
+    split = text.index("five")
+    records = {"r1": {"act": "1961", "unit": "901", "text": text}}
+    passages = {"P1": ("r1", 0, split - 1), "P2": ("r1", split, len(text))}
+    rid, hits, other = locate_quote("P1", "of five per", passages, records)
+    assert rid == "r1"
+    assert len(hits) == 1
+    assert other is True
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "of five per"')
+    assert check_reply(parsed, passages, records, "What applies?") is None
+
+
+def test_c4_j1_across_unshown_gap_gives_quote():
+    text = "first words hidden middle section final words"
+    records = {"r1": {"act": "1961", "unit": "901", "text": text}}
+    passages = {
+        "P1": ("r1", 0, 11),
+        "P2": ("r1", text.index("final"), len(text)),
+    }
+    rid, hits, other = locate_quote("P1", "words final", passages, records)
+    assert (rid, hits, other) == (None, [], False)
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "words final"')
+    assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"
+    # Text present in the record but never shown in any passage also fails.
+    assert locate_quote("P1", "hidden middle section", passages, records) == (None, [], False)
+    parsed_hidden = parse_reply('ANSWER: ok\nQUOTE [P1]: "hidden middle section"')
+    assert check_reply(parsed_hidden, passages, records, "What applies?") == "QUOTE"
+
+
+def test_c4_j1_words_only_in_other_version_gives_quote():
+    records = {
+        "r1": {"act": "1961", "unit": "901", "text": "alpha lantern fee five"},
+        "r2": {"act": "1961", "unit": "901", "text": "alpha lantern fee seven"},
+    }
+    passages = {"P1": ("r1", 0, 22), "P2": ("r2", 0, 23)}
+    assert locate_quote("P1", "lantern fee seven", passages, records) == (None, [], False)
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "lantern fee seven"')
+    assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"
+
+
+def test_c4_j1_other_piece_v1_while_v2_named_gives_quote():
+    t1 = "common head clause unique old harbour clause"
+    t2 = "common head clause unique new harbour clause"
+    records = {
+        "v1": {"act": "1961", "unit": "901", "text": t1},
+        "v2": {"act": "1961", "unit": "901", "text": t2},
+    }
+    passages = {
+        "P1": ("v1", 0, 18),
+        "P2": ("v1", 19, len(t1)),
+        "P3": ("v2", 0, 18),
+        "P4": ("v2", 19, len(t2)),
+    }
+    assert locate_quote("P3", "unique old harbour clause", passages, records) == (None, [], False)
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P3]: "unique old harbour clause"')
+    assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"
+
+
+def test_c4_j1_another_section_gives_quote():
+    records = {
+        "s10": {"act": "1961", "unit": "10", "text": "alpha bell rule"},
+        "s20": {"act": "1961", "unit": "20", "text": "beta whistle rule"},
+    }
+    passages = {"P1": ("s10", 0, 15), "P2": ("s20", 0, 17)}
+    assert locate_quote("P1", "beta whistle rule", passages, records) == (None, [], False)
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "beta whistle rule"')
+    assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"
+
+
+def test_c4_j1_unknown_pid_record_and_empty_quote():
+    records = {"r1": {"act": "1961", "unit": "901", "text": "alpha beta gamma"}}
+    passages = {"P1": ("r1", 0, 16), "P_BAD": ("missing_rec", 0, 5)}
+    assert locate_quote("P99", "alpha", passages, records) == (None, [], False)
+    assert locate_quote("P_BAD", "alpha", passages, records) == (None, [], False)
+    assert locate_quote("P1", "   ", passages, records) == (None, [], False)
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P99]: "alpha"')
+    assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"
+
+
+def test_c4_j1_short_quote_in_named_and_other_uses_named_only_for_coverage():
+    ctx_l = "l" * 40
+    ctx_r = "r" * 40
+    part1 = "short pin alpha"
+    part2 = f"{ctx_l} short pin {ctx_r}"
+    text = f"{part1} {part2}"
+    n_start = len(part1) + 1 + len(ctx_l) + 1
+    n_end = n_start + len("short pin")
+    records = {"r1": {"act": "1961", "unit": "901", "text": text}}
+    passages = {
+        "P1": ("r1", 0, len(part1)),
+        "P2": ("r1", len(part1) + 1, len(text)),
+    }
+    item = {
+        "item_id": "C4-J1-named",
+        "question": "What applies?",
+        "should_abstain": False,
+        "abstain_category": None,
+        "gold_record_id": "r1",
+        "dated": True,
+        "nuggets": [{"record_id": "r1", "start": n_start, "end": n_end}],
+    }
+    rid, hits, other = locate_quote("P1", "short pin", passages, records)
+    assert rid == "r1"
+    assert len(hits) == 1
+    assert other is False
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "short pin"')
+    assert check_reply(parsed, passages, records, item["question"]) is None
+    res = score_reply(item, parsed, False, passages, records, None)
+    assert res.outcome == "wrong"
+    assert res.reasons == ["NOT_COVERED"]
+
+
+# ---------------------------------------------------------------- C4 J2: edge words
+
+def _score_phrase_quote(phrase: str, quote: str) -> list[str]:
+    text = f"lead {phrase} tail"
+    n_start = text.index(phrase)
+    n_end = n_start + len(phrase)
+    records = {"r1": {"act": "1961", "unit": "901", "text": text}}
+    passages = {"P1": ("r1", 0, len(text))}
+    item = {
+        "item_id": "C4-J2",
+        "question": "What applies?",
+        "should_abstain": False,
+        "abstain_category": None,
+        "gold_record_id": "r1",
+        "dated": True,
+        "nuggets": [{"record_id": "r1", "start": n_start, "end": n_end}],
+    }
+    parsed = parse_reply(f'ANSWER: ok\nQUOTE [P1]: "{quote}"')
+    assert check_reply(parsed, passages, records, item["question"]) is None
+    res = score_reply(item, parsed, False, passages, records, None)
+    return res.reasons
+
+
+_EDGE_WORD_CASES = ("a", "an", "the", "and", "or", "of", "by", "in", "for", "with")
+
+
+@pytest.mark.parametrize("word", _EDGE_WORD_CASES)
+def test_c4_j2_edge_word_missing_at_start(word: str):
+    phrase = f"{word} lantern fee applies"
+    assert _score_phrase_quote(phrase, "lantern fee applies") == []
+
+
+@pytest.mark.parametrize("word", _EDGE_WORD_CASES)
+def test_c4_j2_edge_word_missing_at_end(word: str):
+    phrase = f"lantern fee applies {word}"
+    assert _score_phrase_quote(phrase, "lantern fee applies") == []
+
+
+def test_c4_j2_both_ends_missing_covered():
+    assert _score_phrase_quote("by lantern fee applies for", "lantern fee applies") == []
+
+
+def test_c4_j2_two_edge_words_missing_not_covered():
+    assert _score_phrase_quote("by the lantern fee applies", "lantern fee applies") == ["NOT_COVERED"]
+    assert _score_phrase_quote("lantern fee applies in the", "lantern fee applies") == ["NOT_COVERED"]
+
+
+@pytest.mark.parametrize("word", ("not", "no", "if", "unless", "except", "only", "to", "any"))
+def test_c4_j2_non_edge_words_missing_at_start_not_covered(word: str):
+    phrase = f"{word} lantern fee applies"
+    assert _score_phrase_quote(phrase, "lantern fee applies") == ["NOT_COVERED"]
+
+
+def test_c4_j2_three_word_phrase_not_covered():
+    assert _score_phrase_quote("by lantern fee", "lantern fee") == ["NOT_COVERED"]
+    assert _score_phrase_quote("lantern fee by", "lantern fee") == ["NOT_COVERED"]
+
+
+def test_c4_j2_middle_word_missing_not_covered():
+    phrase = "lantern by fee applies"
+    text = f"lead {phrase} tail"
+    n_start = text.index(phrase)
+    n_end = n_start + len(phrase)
+    records = {"r1": {"act": "1961", "unit": "901", "text": text}}
+    passages = {"P1": ("r1", 0, len(text))}
+    item = {
+        "item_id": "C4-J2-mid",
+        "question": "What applies?",
+        "should_abstain": False,
+        "abstain_category": None,
+        "gold_record_id": "r1",
+        "dated": True,
+        "nuggets": [{"record_id": "r1", "start": n_start, "end": n_end}],
+    }
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "lantern"\nQUOTE [P1]: "fee applies"')
+    assert check_reply(parsed, passages, records, item["question"]) is None
+    res = score_reply(item, parsed, False, passages, records, None)
+    assert res.reasons == ["NOT_COVERED"]
+
+
+def test_c4_j2_first_word_with_comma_not_covered():
+    assert _score_phrase_quote("by, lantern fee applies", "lantern fee applies") == ["NOT_COVERED"]
+
+
+# ---------------------------------------------------------------- C4 J3: escaped newlines
+
+@pytest.mark.parametrize(
+    "sep",
+    ["\\n", "\\\\n", "\\r\\n", "\\\\r\\\\n"],
+)
+def test_c4_j3_escaped_newlines_in_quote_accepted(sep: str):
+    law_text = "alpha lantern\nfee applies daily"
+    records = {"r1": {"act": "1961", "unit": "901", "text": law_text}}
+    passages = {"P1": ("r1", 0, len(law_text))}
+    reply = f'ANSWER: ok\nQUOTE [P1]: "alpha lantern{sep}fee applies daily"'
+    parsed = parse_reply(reply)
+    assert check_reply(parsed, passages, records, "What applies?") is None
+
+
+def test_c4_j3_law_text_with_path_backslash_preserved():
+    law_text = "Record Path a\\b\nunder this clause."
+    records = {"r1": {"act": "1961", "unit": "901", "text": law_text}}
+    passages = {"P1": ("r1", 0, len(law_text))}
+    reply = 'ANSWER: ok\nQUOTE [P1]: "Record Path a\\b\\nunder this clause."'
+    parsed = parse_reply(reply)
+    assert "a\\b" in parsed.quotes[0][1]
+    assert check_reply(parsed, passages, records, "What applies?") is None
+
+
+def test_c4_j3_wrong_word_beside_escaped_newline_gives_quote():
+    law_text = "alpha lantern\nfee applies daily"
+    records = {"r1": {"act": "1961", "unit": "901", "text": law_text}}
+    passages = {"P1": ("r1", 0, len(law_text))}
+    reply = 'ANSWER: ok\nQUOTE [P1]: "alpha lantern\\ntax applies daily"'
+    parsed = parse_reply(reply)
+    assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from divergence import bench_run, llm_call
+from divergence import bench_run, bench_score, llm_call
 from divergence.bench_d79_facts import sha256_lf
 from divergence.bench_passages import PassageIndex, build_passages, load_printed_versions
 from divergence.bench_reader import read_question
@@ -579,13 +579,15 @@ def test_score_public_file_privacy_scored_with_and_checks(tmp_path, monkeypatch)
     assert by_id["D-009-b"]["failed"] is True
     assert by_id["D-009-b"]["quotes"] == [{"found": False}]
     assert by_id["D-003-b"]["quotes"][0]["record_id"] == "act:1961:901:v1"
-    assert set(by_id["D-003-b"]["quotes"][0]) == {"record_id", "start", "end", "sha256"}
+    assert by_id["D-003-b"]["quotes"][0]["other_piece"] is False
+    assert set(by_id["D-003-b"]["quotes"][0]) == {"record_id", "start", "end", "sha256", "other_piece"}
     assert by_id["D-006-a"]["outcome"] == "wrong"
     assert "VERDICT" in by_id["D-006-a"]["reasons"]
     assert pub["counts"]["second_tries"] == 1
     assert pub["counts"]["failed_checks"] == 1
     assert pub["counts"]["cut"] == 1
     assert pub["counts"]["network_retries"] == 1
+    assert pub["counts"]["quotes_other_piece"] == 0
 
     # Refuse to overwrite existing public file.
     with pytest.raises(FileExistsError):
@@ -685,6 +687,9 @@ def test_fixed_settings():
         "D-013-a",
         "D-017-single",
     )
+    assert bench_run.AMENDMENT_4_PATH == (
+        bench_run.PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-4.md"
+    )
     assert bench_run.MANIFEST_HASH_PATHS == (
         "divergence/bench_run.py",
         "divergence/bench_passages.py",
@@ -696,12 +701,18 @@ def test_fixed_settings():
         "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
     )
     assert bench_run.AMENDMENT_RELS == (
         "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
     )
+    assert bench_score.EDGE_WORDS == frozenset({
+        "a", "an", "the", "and", "or", "of", "by", "in", "for", "with",
+    })
+    assert bench_score.EDGE_MIN_WORDS == 4
     manifest = bench_run.build_manifest(
         Path("."),
         "commit_test",
@@ -771,10 +782,10 @@ def _init_temp_git_repo(repo: Path, files: dict[str, str]) -> str:
     return _git_cmd(repo, "rev-parse", "HEAD")
 
 
-def test_git_clean_and_all_three_amendments_real_repo(tmp_path):
-    am1, am2, am3 = bench_run.AMENDMENT_RELS
+def test_git_clean_and_all_four_amendments_real_repo(tmp_path):
+    am1, am2, am3, am4 = bench_run.AMENDMENT_RELS
 
-    # 1. Missing all three amendments.
+    # 1. Missing all four amendments.
     repo_none = tmp_path / "repo_none"
     _init_temp_git_repo(repo_none, {"README.md": "placeholder\n"})
     with pytest.raises(ValueError, match="amendment file is not committed"):
@@ -782,28 +793,34 @@ def test_git_clean_and_all_three_amendments_real_repo(tmp_path):
 
     # 2. Missing first amendment only.
     repo_m1 = tmp_path / "repo_m1"
-    _init_temp_git_repo(repo_m1, {am2: "second\n", am3: "third\n"})
+    _init_temp_git_repo(repo_m1, {am2: "second\n", am3: "third\n", am4: "fourth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29.md"):
         bench_run._check_git_clean_and_amendment(repo_m1)
 
     # 3. Missing second amendment only.
     repo_m2 = tmp_path / "repo_m2"
-    _init_temp_git_repo(repo_m2, {am1: "first\n", am3: "third\n"})
+    _init_temp_git_repo(repo_m2, {am1: "first\n", am3: "third\n", am4: "fourth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-2.md"):
         bench_run._check_git_clean_and_amendment(repo_m2)
 
     # 4. Missing third amendment only.
     repo_m3 = tmp_path / "repo_m3"
-    _init_temp_git_repo(repo_m3, {am1: "first\n", am2: "second\n"})
+    _init_temp_git_repo(repo_m3, {am1: "first\n", am2: "second\n", am4: "fourth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-3.md"):
         bench_run._check_git_clean_and_amendment(repo_m3)
 
-    # 5. All three committed and clean -> returns exact HEAD hash.
+    # 5. Missing fourth amendment only.
+    repo_m4 = tmp_path / "repo_m4"
+    _init_temp_git_repo(repo_m4, {am1: "first\n", am2: "second\n", am3: "third\n"})
+    with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-4.md"):
+        bench_run._check_git_clean_and_amendment(repo_m4)
+
+    # 6. All four committed and clean -> returns exact HEAD hash.
     repo_ok = tmp_path / "repo_ok"
-    head = _init_temp_git_repo(repo_ok, {am1: "first\n", am2: "second\n", am3: "third\n"})
+    head = _init_temp_git_repo(repo_ok, {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n"})
     assert bench_run._check_git_clean_and_amendment(repo_ok) == head
 
-    # 6. One new untracked file -> refused as not clean.
+    # 7. One new untracked file -> refused as not clean.
     (repo_ok / "new_file.txt").write_text("untracked\n", encoding="utf-8")
     with pytest.raises(ValueError, match="not clean"):
         bench_run._check_git_clean_and_amendment(repo_ok)
@@ -1206,3 +1223,89 @@ def test_run_and_score_blocked_twice_fails_silent_check_failed(tmp_path, monkeyp
     assert 'Blocked by: {"LabelA": 1, "LabelB": 1}, flagged but not blocked: {}' in "\n".join(out_lines)
     assert partial_marker not in raw_pub
     assert "lantern fee" not in raw_pub.lower()
+
+
+# ---------------------------------------------------------------- C4 J4: other_piece provenance & count
+
+def test_score_quote_from_other_piece_provenance_and_count(tmp_path, monkeypatch):
+    env = _setup_mini_env(tmp_path)
+    # Build a long v1 body (> 400 words) so build_passages creates at least two pieces.
+    filler = " ".join(f"fillerword{i}" for i in range(1, 420))
+    target_phrase = "lantern fee of five per cent"
+    long_body = f"901. (1) Harbour rule {filler} {target_phrase} payable monthly."
+    stem = "act_1961_901_v1"
+    body_path = env["statutes_root"] / "_local_text" / "1961" / f"{stem}.txt"
+    raw = long_body.encode("utf-8")
+    body_path.write_bytes(raw)
+    rec_path = env["statutes_root"] / "records" / f"{stem}.json"
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
+    rec["body_chars"] = len(long_body)
+    rec["body_sha256"] = hashlib.sha256(raw).hexdigest()
+    rec_path.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+
+    items = json.loads(json.dumps(env["items"]))
+    items[0]["nuggets"] = [{
+        "record_id": "act:1961:901:v1",
+        "start": long_body.index(target_phrase),
+        "end": long_body.index(target_phrase) + len(target_phrase),
+    }]
+    dev_sha = _write_jsonl(env["dev_path"], items)
+    verdicts_obj = verdict_record("dev", dev_sha, {"D-003-b": "yes", "D-006-a": "no", "D-009-b": "yes"})
+    vbytes = json_bytes(verdicts_obj)
+    env["verdicts_path"].write_bytes(vbytes)
+    env["seal_path"].write_text(
+        json.dumps({"dev_items_sha256": dev_sha, "dev_verdicts_sha256": hashlib.sha256(vbytes).hexdigest()}),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-key")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", "https://demo.openai.azure.com")
+
+    def fake_call(messages, **_kwargs):
+        user_msg = messages[-1]["content"]
+        if items[0]["question"] in user_msg:
+            first_pid = _find_pid_containing(user_msg, "fillerword1 ")
+            target_pid = _find_pid_containing(user_msg, target_phrase)
+            assert first_pid != target_pid
+            return _make_fake_result(f'ANSWER: Yes.\nQUOTE [{first_pid}]: "{target_phrase}"')
+        if items[2]["question"] in user_msg:
+            pid = _find_pid_containing(user_msg, "harbour slip within thirty days")
+            return _make_fake_result(f'ANSWER: Yes.\nQUOTE [{pid}]: "harbour slip within thirty days"')
+        return _make_fake_result("ABSTAIN: UNCLEAR")
+
+    run_hashes = {
+        k: (dev_sha if k == bench_run.DEV_HASH_KEY else "2" * 64)
+        for k in bench_run.MANIFEST_HASH_PATHS
+    }
+    assert bench_run.run_command(
+        "c4-other", "pilot", 1, True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        git_check_fn=lambda _r: "commit_c4",
+        manifest_hashes_fn=lambda _r: dict(run_hashes),
+        call_text_fn=fake_call, input_fn=lambda _p: "YES", emit=lambda _s: None,
+    ) == 0
+
+    out_lines: list[str] = []
+    assert bench_run.score_command(
+        "c4-other", True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+        local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+        bench_score_path=env["scorer_file"], emit=out_lines.append,
+    ) == 0
+
+    pub = json.loads((env["public_runs_dir"] / "c4-other.json").read_text(encoding="utf-8"))
+    by_id = {r["item_id"]: r for r in pub["replies"]}
+    q_other = by_id["D-003-b"]["quotes"][0]
+    exp_start = long_body.index(target_phrase)
+    exp_end = exp_start + len(target_phrase)
+    assert by_id["D-003-b"]["outcome"] == "right"
+    assert q_other["record_id"] == "act:1961:901:v1"
+    assert q_other["other_piece"] is True
+    assert q_other["start"] == exp_start
+    assert q_other["end"] == exp_end
+    assert q_other["sha256"] == hashlib.sha256(long_body[exp_start:exp_end].encode("utf-8")).hexdigest()
+    assert by_id["D-009-b"]["quotes"][0]["other_piece"] is False
+    assert pub["counts"]["quotes_other_piece"] == 1
+    assert "quotes_other_piece=1" in "\n".join(out_lines)

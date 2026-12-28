@@ -27,15 +27,15 @@ from divergence.bench_passages import (
     PassageIndex,
     build_passages,
     load_printed_versions,
-    norm_nospace_with_map,
 )
 from divergence.bench_reader import read_question
 from divergence.bench_score import (
     DEFAULT_SEAL,
     DEFAULT_VERDICTS_DEV,
     ParsedReply,
-    _raw_to_cleaned_range,
+    _cleaned_record,
     check_reply,
+    locate_quote,
     parse_reply,
     score_reply,
     summarize,
@@ -78,6 +78,7 @@ PROMPT_DIR = PKG_DIR / "bench" / "prompts"
 AMENDMENT_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29.md"
 AMENDMENT_2_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-2.md"
 AMENDMENT_3_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-3.md"
+AMENDMENT_4_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-4.md"
 LOCAL_RUNS_DIR = PKG_DIR / "bench" / "_local" / "dev_runs"
 PUBLIC_RUNS_DIR = PKG_DIR / "bench" / "dev_runs"
 BENCH_SCORE_PATH = PKG_DIR / "bench_score.py"
@@ -93,6 +94,7 @@ MANIFEST_HASH_PATHS: tuple[str, ...] = (
     "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
 )
 DEV_HASH_KEY = "divergence/bench/items/DEV.jsonl"
 SCORER_HASH_KEY = "divergence/bench_score.py"
@@ -100,6 +102,7 @@ AMENDMENT_RELS: tuple[str, ...] = (
     "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
 )
 PUBLIC_NOTE = "DEV, for tuning, not a result"
 
@@ -723,36 +726,24 @@ def _quote_provenance(
     if parsed.kind != "ANSWER":
         return []
     out: list[dict] = []
-    cleaned_cache: dict[str, tuple[str, list[int]]] = {}
+    cleaned_cache: dict[str, tuple[str, tuple[int, ...]]] = {}
     for pid, q_text in parsed.quotes:
-        if pid not in passage_map:
+        rid, hits, other_piece = locate_quote(pid, q_text, passage_map, records, cleaned_cache)
+        if rid is None or not hits:
             out.append({"found": False})
             continue
-        rid, p_start, p_end = passage_map[pid]
-        if rid not in records:
-            out.append({"found": False})
-            continue
+        hit_start, hit_end = hits[0]
         orig_text = records[rid]["text"]
-        if rid not in cleaned_cache:
-            cleaned_cache[rid] = norm_nospace_with_map(orig_text)
-        rec_clean, rec_pos = cleaned_cache[rid]
-        pc_start, pc_end = _raw_to_cleaned_range(rec_pos, p_start, p_end)
-        q_clean, _ = norm_nospace_with_map(q_text)
-        if not q_clean:
-            out.append({"found": False})
-            continue
-        hit = rec_clean.find(q_clean, pc_start, pc_end)
-        if hit == -1:
-            out.append({"found": False})
-            continue
-        raw_start = rec_pos[hit]
-        raw_end = rec_pos[hit + len(q_clean) - 1] + 1
+        _rec_clean, rec_pos = _cleaned_record(rid, records, cleaned_cache)
+        raw_start = rec_pos[hit_start]
+        raw_end = rec_pos[hit_end - 1] + 1
         digest = hashlib.sha256(orig_text[raw_start:raw_end].encode("utf-8")).hexdigest()
         out.append({
             "record_id": rid,
             "start": raw_start,
             "end": raw_end,
             "sha256": digest,
+            "other_piece": bool(other_piece),
         })
     return out
 
@@ -845,6 +836,7 @@ def score_command(
     flagged_counts: dict[str, int] = {}
     cut = 0
     network_retries = 0
+    quotes_other_piece = 0
     total_in = 0
     total_out = 0
     total_reasoning = 0
@@ -920,6 +912,8 @@ def score_command(
             total_out += rep_out
             total_reasoning += rep_reas
 
+            quote_prov = _quote_provenance(parsed, passage_map, records)
+            quotes_other_piece += sum(1 for q in quote_prov if q.get("other_piece") is True)
             replies_out.append({
                 "item_id": iid,
                 "repeat": rep,
@@ -938,7 +932,7 @@ def score_command(
                     "reasoning_tokens": rep_reas if rep_has_reas else None,
                 },
                 "attempts": attempts_list,
-                "quotes": _quote_provenance(parsed, passage_map, records),
+                "quotes": quote_prov,
             })
 
     summary = summarize(selected_items, results_by_id, multi_version_ids)
@@ -961,6 +955,7 @@ def score_command(
         "flagged_not_blocked": flagged_not_blocked,
         "cut": cut,
         "network_retries": network_retries,
+        "quotes_other_piece": quotes_other_piece,
         "in_tokens": total_in,
         "out_tokens": total_out,
         "reasoning_tokens": reasoning_total_out,
@@ -990,7 +985,8 @@ def score_command(
     emit(f"  reason_counts: {json.dumps(summary['reason_counts'], sort_keys=True)}")
     emit(
         f"Counts: failed_checks={failed_checks}, second_tries={second_tries}, "
-        f"blocked={blocked}, cut={cut}, network_retries={network_retries}"
+        f"blocked={blocked}, cut={cut}, network_retries={network_retries}, "
+        f"quotes_other_piece={quotes_other_piece}"
     )
     emit(
         f"Blocked by: {json.dumps(blocked_by, sort_keys=True)}, "

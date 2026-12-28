@@ -32,6 +32,19 @@ from divergence.bench_passages import (
 from divergence.bench_verdict import is_candidate, verdict_faults
 
 DEFAULT_BUDGET = 180
+EDGE_WORDS: frozenset[str] = frozenset({
+    "a",
+    "an",
+    "the",
+    "and",
+    "or",
+    "of",
+    "by",
+    "in",
+    "for",
+    "with",
+})
+EDGE_MIN_WORDS = 4
 DEFAULT_VERDICTS_DEV = (
     Path(__file__).resolve().parent / "bench" / "_local" / "dev" / "verdicts_dev.json"
 )
@@ -67,6 +80,7 @@ _CLOSING_QUOTE_LINE_RE = re.compile(
 _ESCAPED_DOUBLE_QUOTE_RE = re.compile(
     r"\\+(?=[" + "".join(re.escape(q) for q in sorted(DOUBLE_QUOTES)) + r"])"
 )
+_ESCAPED_NEWLINE_RE = re.compile(r"(?:\\+r)?\\+n")
 
 WHITESPACE_COLLAPSE_RE = re.compile(r"\s+")
 FIRST_WORD_RE = re.compile(r"[a-z0-9]+")
@@ -257,6 +271,7 @@ def _strip_one_double_quote_pair(text: str) -> str:
 def _extract_quote_text(raw_block: str) -> str:
     """Extract quote text per B2 1b (handle trailing notes/marks after closing quote)."""
     raw_block = _ESCAPED_DOUBLE_QUOTE_RE.sub("", raw_block)
+    raw_block = _ESCAPED_NEWLINE_RE.sub(" ", raw_block)
     stripped = raw_block.strip()
     lead_trimmed = stripped.lstrip(" \t*_`")
     if lead_trimmed and lead_trimmed[0] in DOUBLE_QUOTES:
@@ -350,6 +365,57 @@ def parse_reply(text: str) -> ParsedReply:
     return ParsedReply(kind="ANSWER", answer=answer, quotes=tuple(quotes))
 
 
+def locate_quote(
+    pid: str,
+    q_text: str,
+    passages: Mapping[str, Sequence],
+    records: Mapping[str, Mapping],
+    cache: dict[str, tuple[str, tuple[int, ...]]] | None = None,
+) -> tuple[str | None, list[tuple[int, int]], bool]:
+    """Locate a quote in cleaned signs: named piece first, else merged same-record pieces."""
+    if pid not in passages:
+        return None, [], False
+    rec_id, p_start, p_end = passages[pid]
+    if rec_id not in records:
+        return None, [], False
+    q_clean, _ = norm_nospace_with_map(q_text)
+    if not q_clean:
+        return None, [], False
+
+    rec_clean, rec_pos = _cleaned_record(rec_id, records, cache)
+    pc_start, pc_end = _raw_to_cleaned_range(rec_pos, p_start, p_end)
+    q_len = len(q_clean)
+    hits: list[tuple[int, int]] = []
+    search_from = pc_start
+    while True:
+        hit = rec_clean.find(q_clean, search_from, pc_end)
+        if hit == -1:
+            break
+        hits.append((hit, hit + q_len))
+        search_from = hit + 1
+    if hits:
+        return rec_id, hits, False
+
+    same_rec_ranges: list[tuple[int, int]] = []
+    for entry in passages.values():
+        o_rid, o_start, o_end = entry
+        if o_rid == rec_id:
+            ocs, oce = _raw_to_cleaned_range(rec_pos, o_start, o_end)
+            if ocs < oce:
+                same_rec_ranges.append((ocs, oce))
+    for ms, me in _merge_ranges(same_rec_ranges):
+        search_from = ms
+        while True:
+            hit = rec_clean.find(q_clean, search_from, me)
+            if hit == -1:
+                break
+            hits.append((hit, hit + q_len))
+            search_from = hit + 1
+    if hits:
+        return rec_id, hits, True
+    return None, [], False
+
+
 def check_reply(
     parsed: ParsedReply,
     passages: Mapping[str, Sequence],
@@ -364,15 +430,8 @@ def check_reply(
 
     cache: dict[str, tuple[str, tuple[int, ...]]] = {}
     for pid, q_text in parsed.quotes:
-        if pid not in passages:
-            return "QUOTE"
-        rec_id, p_start, p_end = passages[pid]
-        if rec_id not in records:
-            return "QUOTE"
-        rec_clean, rec_pos = _cleaned_record(rec_id, records, cache)
-        pc_start, pc_end = _raw_to_cleaned_range(rec_pos, p_start, p_end)
-        q_clean, _ = norm_nospace_with_map(q_text)
-        if not q_clean or rec_clean.find(q_clean, pc_start, pc_end) == -1:
+        _rid, hits, _other_piece = locate_quote(pid, q_text, passages, records, cache)
+        if not hits:
             return "QUOTE"
 
     if is_candidate({"should_abstain": False, "question": question}):
@@ -669,15 +728,28 @@ def _is_phrase_covered(
     gold_rid = nugget["record_id"]
     n_start = nugget["start"]
     n_end = nugget["end"]
-    phrase_words = len(str(records[gold_rid]["text"])[n_start:n_end].split())
+    word_tokens = str(records[gold_rid]["text"])[n_start:n_end].split()
+    phrase_words = len(word_tokens)
     targets = _phrase_targets(gold_rid, n_start, n_end, records, cache)
     if not targets:
         return False
 
-    # Rule 3(i) and short phrases: one joined range holds one whole target.
+    trim_start = 0
+    trim_end = 0
+    if phrase_words >= EDGE_MIN_WORDS:
+        first_clean = norm(word_tokens[0])
+        if first_clean in EDGE_WORDS:
+            trim_start = len(first_clean)
+        last_clean = norm(word_tokens[-1])
+        if last_clean in EDGE_WORDS:
+            trim_end = len(last_clean)
+
+    # Rule 3(i) and short phrases: one joined range holds one whole target (optional edge words).
     for t_rid, t_start, t_end in targets:
+        need_start = t_start + trim_start
+        need_end = t_end - trim_end
         for ms, me in merged_by_rec.get(t_rid, ()):
-            if ms <= t_start and t_end <= me:
+            if ms <= need_start and need_end <= me:
                 return True
 
     if phrase_words <= budget:
@@ -797,19 +869,15 @@ def score_reply(
         if not full_clean or counted_len == 0:
             continue
 
-        rec_id, p_start, p_end = passages[pid]
-        rec_clean, rec_pos = _cleaned_record(rec_id, records, cache)
-        pc_start, pc_end = _raw_to_cleaned_range(rec_pos, p_start, p_end)
-        rec_hits = raw_ranges_by_rec.setdefault(rec_id, [])
+        found_rid, hits, _other_piece = locate_quote(pid, q_text, passages, records, cache)
+        if found_rid is None or not hits:
+            quote_hits_list.append([])
+            continue
+        rec_hits = raw_ranges_by_rec.setdefault(found_rid, [])
         q_hits: list[tuple[str, int, int]] = []
-        search_from = pc_start
-        while True:
-            hit = rec_clean.find(full_clean, search_from, pc_end)
-            if hit == -1:
-                break
-            rec_hits.append((hit, hit + counted_len))
-            q_hits.append((rec_id, hit, hit + counted_len))
-            search_from = hit + 1
+        for hit_start, _hit_end in hits:
+            rec_hits.append((hit_start, hit_start + counted_len))
+            q_hits.append((found_rid, hit_start, hit_start + counted_len))
         quote_hits_list.append(q_hits)
 
     merged_by_rec = {rid: _merge_ranges(spans) for rid, spans in raw_ranges_by_rec.items()}
