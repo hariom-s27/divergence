@@ -755,7 +755,11 @@ _TEXT_RESULT_KEYS = (
     "attempts",
     "reasoning_text",
     "cached",
+    "block_label",
+    "flagged",
 )
+
+_BLOCK_LABEL_RE = re.compile(r"\blabel\s+(['\"])([A-Za-z0-9 _-]{1,60})\1", re.IGNORECASE)
 
 
 def _check_text_cache_dir(cache_dir):
@@ -832,7 +836,99 @@ def _is_content_filter_error(exc, status):
         inner = body.get("error")
         if isinstance(inner, dict) and inner.get("code") == "content_filter":
             return True
+        choices = body.get("choices")
+        if isinstance(choices, list) and any(
+            isinstance(ch, dict) and ch.get("finish_reason") == "content_filter"
+            for ch in choices
+        ):
+            return True
     return False
+
+
+def _label_from_message(msg):
+    if not isinstance(msg, str):
+        return None
+    match = _BLOCK_LABEL_RE.search(msg)
+    if not match:
+        return None
+    label = match.group(2).strip()
+    return label or None
+
+
+def _filtered_categories(mapping):
+    if not isinstance(mapping, dict):
+        return []
+    return sorted(
+        name
+        for name, info in mapping.items()
+        if name != "error" and isinstance(info, dict) and info.get("filtered") is True
+    )
+
+
+def _flagged_categories(cfr):
+    if not isinstance(cfr, dict):
+        return []
+    return sorted(
+        name
+        for name, info in cfr.items()
+        if name != "error"
+        and isinstance(info, dict)
+        and info.get("detected") is True
+        and info.get("filtered") is not True
+    )
+
+
+def _blocked_choice_cfr(body):
+    if not isinstance(body, dict):
+        return None
+    choices = body.get("choices")
+    if not isinstance(choices, list):
+        return None
+    for ch in choices:
+        if isinstance(ch, dict) and ch.get("finish_reason") == "content_filter":
+            cfr = ch.get("content_filter_results")
+            if isinstance(cfr, dict):
+                return cfr
+    return None
+
+
+def _extract_block_label(choice_cfr=None, body=None, exc_text=None):
+    messages = []
+    has_body_msg = False
+    if isinstance(choice_cfr, dict):
+        cfr_err = choice_cfr.get("error")
+        if isinstance(cfr_err, dict) and isinstance(cfr_err.get("message"), str):
+            messages.append(cfr_err["message"])
+            has_body_msg = True
+    if isinstance(body, dict):
+        body_err = body.get("error")
+        if isinstance(body_err, dict) and isinstance(body_err.get("message"), str):
+            messages.append(body_err["message"])
+            has_body_msg = True
+        if isinstance(body.get("message"), str):
+            messages.append(body["message"])
+            has_body_msg = True
+    if not has_body_msg and isinstance(exc_text, str):
+        messages.append(exc_text)
+    for msg in messages:
+        label = _label_from_message(msg)
+        if label:
+            return label
+
+    cats = _filtered_categories(choice_cfr)
+    if cats:
+        return ",".join(cats)
+    if isinstance(body, dict):
+        for container in (body.get("error"), body):
+            if not isinstance(container, dict):
+                continue
+            inner = container.get("innererror")
+            if not isinstance(inner, dict):
+                continue
+            cats = _filtered_categories(inner.get("content_filter_result"))
+            if cats:
+                return ",".join(cats)
+    return "unknown"
 
 
 def _is_text_retryable(exc, status):
@@ -970,16 +1066,25 @@ def call_text(messages, *, provider, model, max_tokens, reasoning_effort,
             )
         except Exception as exc:
             status = _text_status_of(exc)
+            body = getattr(exc, "body", None)
             if _is_content_filter_error(exc, status):
+                usage = body.get("usage") if isinstance(body, dict) else None
+                in_tokens = (usage.get("prompt_tokens") or 0) if isinstance(usage, dict) else 0
+                out_tokens = (usage.get("completion_tokens") or 0) if isinstance(usage, dict) else 0
+                model_returned = body.get("model") if isinstance(body, dict) else None
+                choice_cfr = _blocked_choice_cfr(body)
+                block_label = _extract_block_label(
+                    choice_cfr=choice_cfr, body=body, exc_text=str(exc)
+                )
                 result = {
                     "text": "",
                     "finish_reason": "content_filter",
                     "model_requested": model,
-                    "model_returned": None,
+                    "model_returned": model_returned,
                     "reasoning_effort": reasoning_effort,
                     "max_tokens": max_tokens,
-                    "in_tokens": 0,
-                    "out_tokens": 0,
+                    "in_tokens": in_tokens,
+                    "out_tokens": out_tokens,
                     "reasoning_tokens": None,
                     "system_fingerprint": None,
                     "called_at": called_at,
@@ -987,10 +1092,27 @@ def call_text(messages, *, provider, model, max_tokens, reasoning_effort,
                     "attempts": attempt,
                     "reasoning_text": None,
                     "cached": False,
+                    "block_label": block_label,
+                    "flagged": [],
                 }
                 _save_text_cache(cache_path, result, messages)
                 return result
             if not _is_text_retryable(exc, status) or attempt == _TEXT_MAX_ATTEMPTS:
+                if isinstance(body, dict) and "choices" in body:
+                    choices = body.get("choices")
+                    if isinstance(choices, list):
+                        reasons = [
+                            ch.get("finish_reason") if isinstance(ch, dict) else None
+                            for ch in choices
+                        ]
+                    else:
+                        reasons = None
+                    safe_msg = _redact_secret(
+                        "provider=%s model=%s status=%s finish_reasons=%s"
+                        % (provider, model, status, reasons),
+                        secret,
+                    )
+                    raise LLMError(safe_msg) from None
                 safe_msg = _redact_secret(exc, secret)
                 raise LLMError(
                     "provider=%s model=%s status=%s: %s"
@@ -1000,9 +1122,18 @@ def call_text(messages, *, provider, model, max_tokens, reasoning_effort,
             continue
 
         choice = resp.choices[0]
+        finish_reason = getattr(choice, "finish_reason", None)
+        choice_cfr = getattr(choice, "content_filter_results", None)
         msg_obj = choice.message
-        content = getattr(msg_obj, "content", None)
-        text = "" if content is None else content
+        if finish_reason == "content_filter":
+            text = ""
+            block_label = _extract_block_label(choice_cfr=choice_cfr)
+            flagged = []
+        else:
+            content = getattr(msg_obj, "content", None)
+            text = "" if content is None else content
+            block_label = None
+            flagged = _flagged_categories(choice_cfr)
         usage = getattr(resp, "usage", None)
         in_tokens = (getattr(usage, "prompt_tokens", None) or 0) if usage is not None else 0
         out_tokens = (getattr(usage, "completion_tokens", None) or 0) if usage is not None else 0
@@ -1014,7 +1145,7 @@ def call_text(messages, *, provider, model, max_tokens, reasoning_effort,
 
         result = {
             "text": text,
-            "finish_reason": getattr(choice, "finish_reason", None),
+            "finish_reason": finish_reason,
             "model_requested": model,
             "model_returned": getattr(resp, "model", None),
             "reasoning_effort": reasoning_effort,
@@ -1028,6 +1159,8 @@ def call_text(messages, *, provider, model, max_tokens, reasoning_effort,
             "attempts": attempt,
             "reasoning_text": reasoning_text,
             "cached": False,
+            "block_label": block_label,
+            "flagged": flagged,
         }
         _save_text_cache(cache_path, result, messages)
         return result

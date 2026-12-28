@@ -57,7 +57,8 @@ def _write_jsonl(path: Path, items: list[dict]) -> str:
 
 def _make_fake_result(text: str, finish_reason: str = "stop", *, model_returned: str = "gpt-oss-120b-v1",
                       in_tokens: int = 100, out_tokens: int = 20, reasoning_tokens: int | None = 5,
-                      attempts: int = 1, cached: bool = False) -> dict:
+                      attempts: int = 1, cached: bool = False, block_label: str | None = None,
+                      flagged: list[str] | None = None) -> dict:
     return {
         "text": text,
         "finish_reason": finish_reason,
@@ -74,6 +75,8 @@ def _make_fake_result(text: str, finish_reason: str = "stop", *, model_returned:
         "attempts": attempts,
         "reasoning_text": "invented internal thought",
         "cached": cached,
+        "block_label": block_label,
+        "flagged": list(flagged or []),
     }
 
 
@@ -668,6 +671,7 @@ def test_fixed_settings():
     assert bench_run.PASSAGE_SIZE == 250
     assert bench_run.PLACE_K == 5
     assert bench_run.MAX_PROMPT_EST_TOKENS == 30000
+    assert bench_run.CONTENT_FILTER == "divergence-quotes"
     assert bench_run.EXPECTED_TUNING_COUNT == 30
     assert bench_run.PRICE_IN_PER_M == 0.15
     assert bench_run.PRICE_OUT_PER_M == 0.60
@@ -691,11 +695,23 @@ def test_fixed_settings():
         "divergence/bench/items/DEV.jsonl",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
     )
     assert bench_run.AMENDMENT_RELS == (
         "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
     )
+    manifest = bench_run.build_manifest(
+        Path("."),
+        "commit_test",
+        "pilot",
+        ["D-003-b"],
+        1,
+        started_at="2026-12-29",
+        hashes={k: "a" * 64 for k in bench_run.MANIFEST_HASH_PATHS},
+    )
+    assert manifest["settings"]["content_filter"] == "divergence-quotes"
 
 
 def test_arm_b_places_uses_search_text_not_whole_question():
@@ -755,33 +771,39 @@ def _init_temp_git_repo(repo: Path, files: dict[str, str]) -> str:
     return _git_cmd(repo, "rev-parse", "HEAD")
 
 
-def test_git_clean_and_both_amendments_real_repo(tmp_path):
-    am1, am2 = bench_run.AMENDMENT_RELS
+def test_git_clean_and_all_three_amendments_real_repo(tmp_path):
+    am1, am2, am3 = bench_run.AMENDMENT_RELS
 
-    # 1. Missing both amendments.
+    # 1. Missing all three amendments.
     repo_none = tmp_path / "repo_none"
     _init_temp_git_repo(repo_none, {"README.md": "placeholder\n"})
     with pytest.raises(ValueError, match="amendment file is not committed"):
         bench_run._check_git_clean_and_amendment(repo_none)
 
-    # 2. Only first amendment committed (second missing).
-    repo_only1 = tmp_path / "repo_only1"
-    _init_temp_git_repo(repo_only1, {am1: "first amendment\n"})
-    with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-2.md"):
-        bench_run._check_git_clean_and_amendment(repo_only1)
-
-    # 3. Only second amendment committed (first missing).
-    repo_only2 = tmp_path / "repo_only2"
-    _init_temp_git_repo(repo_only2, {am2: "second amendment\n"})
+    # 2. Missing first amendment only.
+    repo_m1 = tmp_path / "repo_m1"
+    _init_temp_git_repo(repo_m1, {am2: "second\n", am3: "third\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29.md"):
-        bench_run._check_git_clean_and_amendment(repo_only2)
+        bench_run._check_git_clean_and_amendment(repo_m1)
 
-    # 4. Both committed and clean -> returns exact HEAD hash.
+    # 3. Missing second amendment only.
+    repo_m2 = tmp_path / "repo_m2"
+    _init_temp_git_repo(repo_m2, {am1: "first\n", am3: "third\n"})
+    with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-2.md"):
+        bench_run._check_git_clean_and_amendment(repo_m2)
+
+    # 4. Missing third amendment only.
+    repo_m3 = tmp_path / "repo_m3"
+    _init_temp_git_repo(repo_m3, {am1: "first\n", am2: "second\n"})
+    with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-3.md"):
+        bench_run._check_git_clean_and_amendment(repo_m3)
+
+    # 5. All three committed and clean -> returns exact HEAD hash.
     repo_ok = tmp_path / "repo_ok"
-    head = _init_temp_git_repo(repo_ok, {am1: "first\n", am2: "second\n"})
+    head = _init_temp_git_repo(repo_ok, {am1: "first\n", am2: "second\n", am3: "third\n"})
     assert bench_run._check_git_clean_and_amendment(repo_ok) == head
 
-    # 5. One new untracked file -> refused as not clean.
+    # 6. One new untracked file -> refused as not clean.
     (repo_ok / "new_file.txt").write_text("untracked\n", encoding="utf-8")
     with pytest.raises(ValueError, match="not clean"):
         bench_run._check_git_clean_and_amendment(repo_ok)
@@ -931,3 +953,256 @@ def test_score_blocked_thinking_tokens_multiversion_and_quote_end(tmp_path, monk
     assert "reasoning=40 (3 calls)" in con2
     assert pub2["counts"]["reasoning_tokens"] == 40
     assert pub2["counts"]["reasoning_tokens_calls"] == 3
+
+
+# ---------------------------------------------------------------- C3 blocked replies & flags
+
+class _ScriptedStatusError(Exception):
+    def __init__(self, message: str, status_code: int = 400, code: str | None = None, body=None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+        self.body = body
+
+
+class _ScriptedClient:
+    def __init__(self, handler):
+        from types import SimpleNamespace
+
+        self._handler = handler
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+    def _create(self, **kwargs):
+        return self._handler(kwargs["messages"])
+
+
+def _sdk_like_resp(content: str, finish_reason: str = "stop", *, prompt_tokens: int = 100,
+                   completion_tokens: int = 20, model: str = "gpt-oss-120b",
+                   cfr: dict | None = None):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(
+        choices=[
+            SimpleNamespace(
+                message=SimpleNamespace(content=content, reasoning_content=None),
+                finish_reason=finish_reason,
+                content_filter_results=cfr,
+            )
+        ],
+        model=model,
+        usage=SimpleNamespace(
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            completion_tokens_details=None,
+        ),
+        system_fingerprint="fp_c3",
+    )
+
+
+def _blocked_400_exc(partial_text: str, label: str | None, in_tokens: int, out_tokens: int):
+    err_msg = f"Response content blocked by label '{label}'." if label else "Blocked."
+    body = {
+        "model": "gpt-oss-120b",
+        "choices": [
+            {
+                "index": 0,
+                "message": {"role": "assistant", "content": partial_text},
+                "finish_reason": "content_filter",
+                "content_filter_results": {"error": {"code": "content_filter", "message": err_msg}},
+            }
+        ],
+        "usage": {"prompt_tokens": in_tokens, "completion_tokens": out_tokens},
+    }
+    return _ScriptedStatusError("Error code: 400", status_code=400, code=None, body=body)
+
+
+def test_run_and_score_blocked_retry_partial_dropped_and_counts(tmp_path, monkeypatch):
+    env = _setup_mini_env(tmp_path)
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-key")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", "https://demo.openai.azure.com")
+    partial_marker = "invented-partial-reply-c3-marker"
+    items = env["items"]
+    seen_calls: dict[str, int] = {}
+
+    def handler(messages):
+        user_msg = messages[1]["content"]
+        if items[0]["question"] in user_msg:
+            n = seen_calls.get("D-003-b", 0)
+            seen_calls["D-003-b"] = n + 1
+            if n == 0:
+                raise _blocked_400_exc(partial_marker, "IPNLCitations", 500, 40)
+            pid = _find_pid_containing(user_msg, "lantern fee of five per cent")
+            reply = f'ANSWER: Yes.\nQUOTE [{pid}]: "lantern fee of five per cent"'
+            return _sdk_like_resp(
+                reply, prompt_tokens=600, completion_tokens=50,
+                cfr={"hate": {"detected": True, "filtered": False}},
+            )
+        if items[1]["question"] in user_msg:
+            # Flag the same category on BOTH calls of one question (counts 2, not 1).
+            n = seen_calls.get("D-006-a", 0)
+            seen_calls["D-006-a"] = n + 1
+            if n == 0:
+                return _sdk_like_resp(
+                    "not formatted properly", prompt_tokens=10, completion_tokens=5,
+                    cfr={"alpha": {"detected": True, "filtered": False}},
+                )
+            return _sdk_like_resp(
+                "ABSTAIN: UNCLEAR", prompt_tokens=12, completion_tokens=6,
+                cfr={
+                    "alpha": {"detected": True, "filtered": False},
+                    "beta": {"detected": True, "filtered": False},
+                    "gamma": {"detected": True, "filtered": True},
+                },
+            )
+        return _sdk_like_resp("ABSTAIN: UNCLEAR", prompt_tokens=20, completion_tokens=5)
+
+    client = _ScriptedClient(handler)
+
+    def call_via_real_call_text(messages, *, provider, model, max_tokens, reasoning_effort, cache_dir):
+        return llm_call.call_text(
+            messages,
+            provider=provider,
+            model=model,
+            max_tokens=max_tokens,
+            reasoning_effort=reasoning_effort,
+            cache_dir=cache_dir,
+            client=client,
+        )
+
+    run_hashes = {
+        k: (env["dev_sha"] if k == bench_run.DEV_HASH_KEY else "f" * 64)
+        for k in bench_run.MANIFEST_HASH_PATHS
+    }
+    assert bench_run.run_command(
+        "c3-retry", "pilot", 1, True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        git_check_fn=lambda _r: "commit_c3",
+        manifest_hashes_fn=lambda _r: dict(run_hashes),
+        call_text_fn=call_via_real_call_text, input_fn=lambda _p: "YES", emit=lambda _s: None,
+    ) == 0
+
+    assert seen_calls["D-003-b"] == 2
+    for saved_file in (env["local_runs_dir"] / "c3-retry").rglob("*.json"):
+        assert partial_marker not in saved_file.read_text(encoding="utf-8")
+
+    out_lines: list[str] = []
+    assert bench_run.score_command(
+        "c3-retry", True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+        local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+        bench_score_path=env["scorer_file"], emit=out_lines.append,
+    ) == 0
+
+    raw_pub = (env["public_runs_dir"] / "c3-retry.json").read_text(encoding="utf-8")
+    pub = json.loads(raw_pub)
+    con = "\n".join(out_lines)
+    by_id = {r["item_id"]: r for r in pub["replies"]}
+    assert by_id["D-003-b"]["outcome"] == "right"
+    assert by_id["D-003-b"]["finish_reasons"] == ["content_filter", "stop"]
+    assert by_id["D-003-b"]["tokens"]["in_tokens"] == 1100
+    assert by_id["D-003-b"]["tokens"]["out_tokens"] == 90
+    assert pub["counts"]["blocked"] == 1
+    assert pub["counts"]["blocked_by"] == {"IPNLCitations": 1}
+    assert pub["counts"]["flagged_not_blocked"] == {"alpha": 2, "beta": 1, "hate": 1}
+    assert (
+        'Blocked by: {"IPNLCitations": 1}, '
+        'flagged but not blocked: {"alpha": 2, "beta": 1, "hate": 1}'
+    ) in con
+    assert partial_marker not in raw_pub
+    assert "lantern fee of five per cent" not in raw_pub
+    assert pub["manifest"]["settings"]["content_filter"] == "divergence-quotes"
+    # Verify older saved reply missing block_label and flagged still scores.
+    old_path = env["local_runs_dir"] / "c3-retry" / "rep1" / "D-003-b.json"
+    old_saved = json.loads(old_path.read_text(encoding="utf-8"))
+    for call in old_saved["calls"]:
+        call.pop("block_label", None)
+        call.pop("flagged", None)
+    old_path.write_text(json.dumps(old_saved), encoding="utf-8")
+    old_lines: list[str] = []
+    assert bench_run.score_command(
+        "c3-retry", False,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+        local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+        bench_score_path=env["scorer_file"], emit=old_lines.append,
+    ) == 0
+    assert (
+        'Blocked by: {"unknown": 1}, '
+        'flagged but not blocked: {"alpha": 2, "beta": 1}'
+    ) in "\n".join(old_lines)
+
+
+def test_run_and_score_blocked_twice_fails_silent_check_failed(tmp_path, monkeypatch):
+    env = _setup_mini_env(tmp_path)
+    monkeypatch.setenv("DIVERGENCE_AZURE_KEY", "invented-key")
+    monkeypatch.setenv("DIVERGENCE_AZURE_ENDPOINT", "https://demo.openai.azure.com")
+    items = env["items"]
+    partial_marker = "invented-twice-partial-marker"
+    calls_for_target = {"n": 0}
+
+    def handler(messages):
+        user_msg = messages[1]["content"]
+        if items[0]["question"] in user_msg:
+            calls_for_target["n"] += 1
+            if calls_for_target["n"] == 1:
+                raise _blocked_400_exc(partial_marker, "LabelB", 300, 25)
+            raise _blocked_400_exc(partial_marker, "LabelA", 310, 30)
+        return _sdk_like_resp("ABSTAIN: UNCLEAR", prompt_tokens=10, completion_tokens=5)
+
+    client = _ScriptedClient(handler)
+
+    def call_via_real_call_text(messages, *, provider, model, max_tokens, reasoning_effort, cache_dir):
+        return llm_call.call_text(
+            messages,
+            provider=provider,
+            model=model,
+            max_tokens=max_tokens,
+            reasoning_effort=reasoning_effort,
+            cache_dir=cache_dir,
+            client=client,
+        )
+
+    run_hashes = {
+        k: (env["dev_sha"] if k == bench_run.DEV_HASH_KEY else "1" * 64)
+        for k in bench_run.MANIFEST_HASH_PATHS
+    }
+    assert bench_run.run_command(
+        "c3-twice", "pilot", 1, True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        git_check_fn=lambda _r: "commit_c3_twice",
+        manifest_hashes_fn=lambda _r: dict(run_hashes),
+        call_text_fn=call_via_real_call_text, input_fn=lambda _p: "YES", emit=lambda _s: None,
+    ) == 0
+
+    for saved_file in (env["local_runs_dir"] / "c3-twice").rglob("*.json"):
+        assert partial_marker not in saved_file.read_text(encoding="utf-8")
+
+    out_lines: list[str] = []
+    assert bench_run.score_command(
+        "c3-twice", True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+        local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+        bench_score_path=env["scorer_file"], emit=out_lines.append,
+    ) == 0
+
+    raw_pub = (env["public_runs_dir"] / "c3-twice.json").read_text(encoding="utf-8")
+    pub = json.loads(raw_pub)
+    by_id = {r["item_id"]: r for r in pub["replies"]}
+    target = by_id["D-003-b"]
+    assert target["failed"] is True
+    assert target["outcome"] == "silent"
+    assert target["reasons"] == ["CHECK_FAILED"]
+    assert target["finish_reasons"] == ["content_filter", "content_filter"]
+    assert target["tokens"]["in_tokens"] == 610
+    assert target["tokens"]["out_tokens"] == 55
+    assert pub["counts"]["blocked"] == 2
+    assert pub["counts"]["blocked_by"] == {"LabelA": 1, "LabelB": 1}
+    assert list(pub["counts"]["blocked_by"]) == ["LabelA", "LabelB"]
+    assert pub["counts"]["flagged_not_blocked"] == {}
+    assert 'Blocked by: {"LabelA": 1, "LabelB": 1}, flagged but not blocked: {}' in "\n".join(out_lines)
+    assert partial_marker not in raw_pub
+    assert "lantern fee" not in raw_pub.lower()

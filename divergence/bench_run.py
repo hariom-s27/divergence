@@ -52,6 +52,7 @@ MAX_TOKENS = 8192
 PASSAGE_SIZE = 250
 PLACE_K = 5
 MAX_PROMPT_EST_TOKENS = 30000
+CONTENT_FILTER = "divergence-quotes"
 
 PILOT_IDS: tuple[str, ...] = (
     "D-003-b",
@@ -76,6 +77,7 @@ DEV_ITEMS_PATH = PKG_DIR / "bench" / "items" / "DEV.jsonl"
 PROMPT_DIR = PKG_DIR / "bench" / "prompts"
 AMENDMENT_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29.md"
 AMENDMENT_2_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-2.md"
+AMENDMENT_3_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-3.md"
 LOCAL_RUNS_DIR = PKG_DIR / "bench" / "_local" / "dev_runs"
 PUBLIC_RUNS_DIR = PKG_DIR / "bench" / "dev_runs"
 BENCH_SCORE_PATH = PKG_DIR / "bench_score.py"
@@ -90,12 +92,14 @@ MANIFEST_HASH_PATHS: tuple[str, ...] = (
     "divergence/bench/items/DEV.jsonl",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
 )
 DEV_HASH_KEY = "divergence/bench/items/DEV.jsonl"
 SCORER_HASH_KEY = "divergence/bench_score.py"
 AMENDMENT_RELS: tuple[str, ...] = (
     "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
 )
 PUBLIC_NOTE = "DEV, for tuning, not a result"
 
@@ -275,6 +279,8 @@ def _call_summary(res: Mapping) -> dict:
         "attempts": res.get("attempts", 1),
         "reasoning_text": res.get("reasoning_text"),
         "cached": bool(res.get("cached", False)),
+        "block_label": res.get("block_label"),
+        "flagged": list(res.get("flagged") or []),
     }
 
 
@@ -495,6 +501,7 @@ def build_manifest(
             "model": MODEL,
             "reasoning_effort": REASONING_EFFORT,
             "max_tokens": MAX_TOKENS,
+            "content_filter": CONTENT_FILTER,
             "questions_set": questions_set,
             "item_ids": list(item_ids),
         },
@@ -834,6 +841,8 @@ def score_command(
     failed_checks = 0
     second_tries = 0
     blocked = 0
+    blocked_by_counts: dict[str, int] = {}
+    flagged_counts: dict[str, int] = {}
     cut = 0
     network_retries = 0
     total_in = 0
@@ -887,6 +896,10 @@ def score_command(
                 finish_reasons.append(fr)
                 if fr == "content_filter":
                     blocked += 1
+                    label = c.get("block_label") or "unknown"
+                    blocked_by_counts[label] = blocked_by_counts.get(label, 0) + 1
+                for cat in c.get("flagged") or ():
+                    flagged_counts[cat] = flagged_counts.get(cat, 0) + 1
                 if fr == "length":
                     cut += 1
                 att = int(c.get("attempts", 1) or 1)
@@ -938,10 +951,14 @@ def score_command(
         if reasoning_calls > 0
         else "not reported"
     )
+    blocked_by = dict(sorted(blocked_by_counts.items()))
+    flagged_not_blocked = dict(sorted(flagged_counts.items()))
     counts = {
         "failed_checks": failed_checks,
         "second_tries": second_tries,
         "blocked": blocked,
+        "blocked_by": blocked_by,
+        "flagged_not_blocked": flagged_not_blocked,
         "cut": cut,
         "network_retries": network_retries,
         "in_tokens": total_in,
@@ -974,6 +991,10 @@ def score_command(
     emit(
         f"Counts: failed_checks={failed_checks}, second_tries={second_tries}, "
         f"blocked={blocked}, cut={cut}, network_retries={network_retries}"
+    )
+    emit(
+        f"Blocked by: {json.dumps(blocked_by, sort_keys=True)}, "
+        f"flagged but not blocked: {json.dumps(flagged_not_blocked, sort_keys=True)}"
     )
     emit(
         f"Tokens: in={total_in}, out={total_out}, reasoning={reasoning_display}, "
