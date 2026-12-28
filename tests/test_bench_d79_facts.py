@@ -60,9 +60,23 @@ def test_dated_groups_slot_section_mapping_and_chain(tmp_path: Path) -> None:
             {"section_1961": "21", "section_2025": "200", "operative_2025": "200, 202"},
             # Empty operative_2025 must not link anything
             {"section_1961": "30", "section_2025": "300", "operative_2025": ""},
+            # section_2025 and operative_2025 differ: only operative_2025 links
+            {"section_1961": "40", "section_2025": "400; 401", "operative_2025": "401"},
+            # Two values in operative_2025: both operative sections link, non-operative does not
+            {"section_1961": "50", "section_2025": "500; 501; 502", "operative_2025": "501; 502"},
         ],
     )
     links = d79.load_mapping_links(mapping_path)
+    assert links == [
+        (("1961", "10"), ("2025", "110")),
+        (("1961", "20"), ("2025", "200")),
+        (("1961", "20"), ("2025", "201")),
+        (("1961", "21"), ("2025", "200")),
+        (("1961", "21"), ("2025", "202")),
+        (("1961", "40"), ("2025", "401")),
+        (("1961", "50"), ("2025", "501")),
+        (("1961", "50"), ("2025", "502")),
+    ]
     dated = [
         _row("S-1", "1961", "10", as_of="2024-01-01"),   # 0: linked to 1 via mapping
         _row("S-2", "2025", "110", as_of="2026-05-01"),  # 1: linked to 0 via mapping, to 2 via slot S-2
@@ -72,9 +86,25 @@ def test_dated_groups_slot_section_mapping_and_chain(tmp_path: Path) -> None:
         _row("S-5", "1961", "21", as_of="2024-05-01"),   # 5: linked to 4 via chain
         _row("S-6", "1961", "30", as_of="2024-06-01"),   # 6: alone (operative_2025 empty)
         _row("S-7", "2025", "300", as_of="2026-06-01"),  # 7: alone (operative_2025 empty)
+        _row("S-8", "1961", "40", as_of="2024-07-01"),   # 8: linked to 10 (2025:401), not 9 (2025:400)
+        _row("S-9", "2025", "400", as_of="2026-07-01"),  # 9: alone (non-operative)
+        _row("S-10", "2025", "401", as_of="2026-07-01"), # 10: linked to 8
+        _row("S-11", "1961", "50", as_of="2024-08-01"),  # 11: linked to 13 and 14, not 12
+        _row("S-12", "2025", "500", as_of="2026-08-01"), # 12: alone (non-operative)
+        _row("S-13", "2025", "501", as_of="2026-08-01"), # 13: linked to 11 and 14
+        _row("S-14", "2025", "502", as_of="2026-08-01"), # 14: linked to 11 and 13
     ]
     groups = d79.dated_groups(dated, links)
-    assert [sorted(g) for g in groups] == [[0, 1, 2, 3], [4, 5], [6], [7]]
+    assert [sorted(g) for g in groups] == [
+        [0, 1, 2, 3],
+        [4, 5],
+        [6],
+        [7],
+        [8, 10],
+        [9],
+        [11, 13, 14],
+        [12],
+    ]
 
 
 def test_dated_groups_rejects_undated() -> None:
@@ -178,17 +208,43 @@ def test_write_refuses_overwrite_and_text_failure_writes_nothing(tmp_path: Path)
     assert existing.read_text(encoding="utf-8") == "sentinel\n"
 
     # Bad doc text must write nothing
-    bad_doc = tmp_path / "DECISION-D79.md"
-    bad_doc.write_text(
-        d79.DEFAULT_DOC.read_text(encoding="utf-8").replace(
-            "| 100 `[facts: test.items]` |", "| 101 `[facts: test.items]` |", 1
-        ),
-        encoding="utf-8",
+    orig_doc = d79.DEFAULT_DOC.read_text(encoding="utf-8")
+    changed_doc = orig_doc.replace(
+        "| 100 `[facts: test.items]` |", "| 101 `[facts: test.items]` |", 1
     )
+    assert changed_doc != orig_doc
+    bad_doc = tmp_path / "DECISION-D79.md"
+    bad_doc.write_text(changed_doc, encoding="utf-8")
     target = tmp_path / "should_not_exist.json"
     rc = d79.main(["--write", "--doc", str(bad_doc), "--out", str(target)])
     assert rc == 1
     assert not target.exists()
+
+
+def test_printed_version_counts_filters_unprinted_and_never_operative() -> None:
+    records = [
+        {"act": "1961", "unit": "10", "status": "in_force", "body_chars": 100},
+        {"act": "1961", "unit": "10", "status": "repealed_saved", "body_chars": 50},
+        {"act": "1961", "unit": "10", "status": "never_operative", "body_chars": 200},
+        {"act": "1961", "unit": "10", "status": "in_force", "body_chars": 0},
+        {"act": "1961", "unit": "10", "status": "in_force", "body_chars": None},
+        {"act": "1961", "unit": "10", "status": "in_force"},
+        {"act": "2025", "unit": "20", "status": "never_operative", "body_chars": 10},
+        {"act": "2025", "unit": "20", "status": "in_force", "body_chars": 0},
+        {"act": "2025", "unit": "20", "status": "in_force", "body_chars": None},
+    ]
+    assert d79.printed_version_counts(records) == {("1961", "10"): 2}
+
+
+def test_not_for_tuning_tag_exact_match() -> None:
+    assert d79._has_note_tag("not-for-tuning", "not-for-tuning") is True
+    assert d79._has_note_tag("no-change; not-for-tuning", "not-for-tuning") is True
+    assert d79._has_note_tag("not-for-tuning, extra", "not-for-tuning") is True
+    assert d79._has_note_tag("not-for-tuning-extra", "not-for-tuning") is False
+    assert d79._has_note_tag("xnot-for-tuning", "not-for-tuning") is False
+    assert d79._has_note_tag("prefix-not-for-tuning-suffix", "not-for-tuning") is False
+    assert d79._has_note_tag("", "not-for-tuning") is False
+    assert d79._has_note_tag(None, "not-for-tuning") is False
 
 
 def test_real_committed_files_check() -> None:
