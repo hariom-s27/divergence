@@ -14,6 +14,7 @@ import re
 import sys
 from collections import Counter
 from datetime import date
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 from divergence.bench_slots import active_slots, load_spec, read_slots
@@ -42,6 +43,22 @@ DEFAULT_OUT = PACKAGE_DIR / "bench" / "d79_facts.json"
 FACTS_MARK_RE = re.compile(r"\[facts:\s*([^\]]+)\]")
 SPLIT_LIST_RE = re.compile(r"[;,]")
 NOTE_TAG_RE = re.compile(r"[,;\s]+")
+DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+MONTH_NAMES = (
+    "", "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
+REQUIRED_SIM_ROUNDS = 10000
+FILL_SHARES = (0.05, 0.10, 0.20, 0.30, 0.50)
+FILL_MARKS = (
+    "⟦date of the commit⟧",
+    "⟦sim: false_alarm⟧",
+    "⟦sim: detect_5⟧",
+    "⟦sim: detect_holm⟧",
+    "⟦sim: inside_table⟧",
+    "⟦sim: file⟧",
+    "⟦sim: sha⟧",
+)
 
 # Exact phrases in divergence/DECISION-D79.md (backticked markers, Option 1).
 PHRASE_SPECS: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -454,11 +471,106 @@ def _print_key_status(values: dict[str, int | str], bad_keys: set[str]) -> None:
         print(f"{key} {values[key]} {status}")
 
 
+def format_date_long(iso_date: str) -> str:
+    """Format YYYY-MM-DD as '28 December 2026' (day without leading zero, English month)."""
+    if not DATE_RE.match(iso_date):
+        raise ValueError(f"invalid date (expected YYYY-MM-DD): {iso_date!r}")
+    parsed = date.fromisoformat(iso_date)
+    return f"{parsed.day} {MONTH_NAMES[parsed.month]} {parsed.year}"
+
+
+def format_pct(value: float) -> str:
+    """Whole percent (round half up); '<1%' below 0.01, '>99%' above 0.99."""
+    if value < 0.01:
+        return "<1%"
+    if value > 0.99:
+        return ">99%"
+    pct = int((Decimal(str(value)) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    return f"{pct}%"
+
+
+def format_pct_range(lo: float, hi: float) -> str:
+    """En-dash range '12–34%'; if both ends format identically, write once."""
+    first = format_pct(lo)
+    second = format_pct(hi)
+    if first == second:
+        return first
+    return f"{first[:-1]}–{second}"
+
+
+def format_inside_table(summary: dict) -> str:
+    """Build the 4-line Markdown table for ⟦sim: inside_table⟧."""
+    small_by_share = {round(row["share"], 4): row for row in summary["inside_small"]}
+    full_by_share = {round(row["share"], 4): row for row in summary["inside_full"]}
+    missing_small = [s for s in FILL_SHARES if round(s, 4) not in small_by_share]
+    missing_full = [s for s in FILL_SHARES if round(s, 4) not in full_by_share]
+    if missing_small or missing_full:
+        raise ValueError(f"simulation summary missing shares: small={missing_small}, full={missing_full}")
+    small_cells = [
+        format_pct_range(small_by_share[round(s, 4)]["min"], small_by_share[round(s, 4)]["max"])
+        for s in FILL_SHARES
+    ]
+    full_cells = [format_pct(full_by_share[round(s, 4)]["value"]) for s in FILL_SHARES]
+    return "\n".join([
+        "| Share of questions that differ | 5% | 10% | 20% | 30% | 50% |",
+        "|---|---|---|---|---|---|",
+        "| Small differences | " + " | ".join(small_cells) + " |",
+        "| Full differences | " + " | ".join(full_cells) + " |",
+    ])
+
+
+def fill_d79_text(
+    doc_text: str,
+    sim_doc: dict,
+    sim_path: Path,
+    iso_date: str,
+    current_slots_sha: str,
+    values: dict[str, int | str],
+) -> tuple[str, dict[str, str]]:
+    """Replace the 7 D79 fill marks using verified simulation JSON. Returns (new_text, replacements)."""
+    if sim_doc.get("rounds") != REQUIRED_SIM_ROUNDS:
+        raise ValueError(f"simulation rounds must be {REQUIRED_SIM_ROUNDS}, got {sim_doc.get('rounds')!r}")
+    if sim_doc.get("slots_sha256") != current_slots_sha:
+        raise ValueError("simulation slots_sha256 does not match current SLOTS-v1.csv")
+
+    text = doc_text.replace("\r\n", "\n")
+    for mark in FILL_MARKS:
+        count = text.count(mark)
+        if count != 1:
+            raise ValueError(f"mark {mark} must occur exactly once, found {count}")
+
+    summary = sim_doc["summary"]
+    sim_file = Path(sim_path)
+    sim_sha = hashlib.sha256(sim_file.read_bytes()).hexdigest()
+    replacements = {
+        "⟦date of the commit⟧": format_date_long(iso_date),
+        "⟦sim: false_alarm⟧": format_pct(summary["false_alarm_5"]["max"]),
+        "⟦sim: detect_5⟧": format_pct_range(summary["detect_5"]["min"], summary["detect_5"]["max"]),
+        "⟦sim: detect_holm⟧": format_pct_range(summary["detect_holm"]["min"], summary["detect_holm"]["max"]),
+        "⟦sim: inside_table⟧": format_inside_table(summary),
+        "⟦sim: file⟧": sim_file.name,
+        "⟦sim: sha⟧": sim_sha,
+    }
+    for mark, value in replacements.items():
+        text = text.replace(mark, value, 1)
+
+    if "⟦" in text or "⟧" in text:
+        raise ValueError("leftover ⟦ or ⟧ mark remains after filling")
+
+    text_errors, _bad_keys = check_text(text, values)
+    if text_errors:
+        raise ValueError("facts text check failed after filling: " + "; ".join(text_errors))
+    return text, replacements
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", action="store_true", help="check text first, then write d79_facts.json")
     mode.add_argument("--check", action="store_true", help="recompute and check JSON file and D79 text")
+    mode.add_argument("--fill", action="store_true", help="fill date and simulation marks in DECISION-D79.md")
+    parser.add_argument("--sim", type=Path, default=None, help="simulation JSON path (required with --fill)")
+    parser.add_argument("--date", dest="fill_date", default=None, help="YYYY-MM-DD date (required with --fill)")
     parser.add_argument("--slots", type=Path, default=DEFAULT_SLOTS)
     parser.add_argument("--spec", type=Path, default=DEFAULT_SPEC)
     parser.add_argument("--dev", type=Path, default=DEFAULT_DEV)
@@ -486,6 +598,31 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         print(f"d79 facts: ERROR reading {args.doc.name}: {exc}")
         return 1
+
+    if args.fill:
+        if args.sim is None or not args.fill_date:
+            print("d79 facts: ERROR --fill requires --sim PATH and --date YYYY-MM-DD")
+            return 1
+        try:
+            sim_doc = json.loads(args.sim.read_text(encoding="utf-8"))
+            current_slots_sha = computed["sources"]["slots"]["sha256"]
+            filled_text, replacements = fill_d79_text(
+                doc_text, sim_doc, args.sim, args.fill_date, current_slots_sha, values
+            )
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            print(f"d79 facts: FILL ERROR {exc}")
+            print("d79 facts: nothing written")
+            return 1
+        args.doc.write_bytes(filled_text.encode("utf-8"))
+        print(f"d79 facts: filled {args.doc.name} ({len(replacements)} marks)")
+        for mark, val in replacements.items():
+            if "\n" in val:
+                print(f"  {mark} ->")
+                for line in val.splitlines():
+                    print(f"    {line}")
+            else:
+                print(f"  {mark} -> {val}")
+        return 0
 
     text_errors, bad_keys = check_text(doc_text, values)
 

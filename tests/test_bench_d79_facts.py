@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from pathlib import Path
 
@@ -255,3 +256,140 @@ def test_real_committed_files_check() -> None:
     assert doc["version"] == 1
     assert "date" not in doc
     assert len(doc["facts"]) == 20
+
+
+def _invented_doc_with_marks() -> str:
+    values = d79.facts_map(d79.compute_facts())
+    lines = ["Example `[facts: <key>]`"]
+    for keys, template in d79.PHRASE_SPECS:
+        if len(keys) == 1:
+            lines.append(template.format(v=d79._format_value(values[keys[0]])))
+        else:
+            lines.append(
+                template.format(
+                    v1=d79._format_value(values[keys[0]]),
+                    v2=d79._format_value(values[keys[1]]),
+                )
+            )
+    lines.extend([
+        "Date: ⟦date of the commit⟧",
+        "False alarm: ⟦sim: false_alarm⟧",
+        "Detect 5: ⟦sim: detect_5⟧",
+        "Detect holm: ⟦sim: detect_holm⟧",
+        "⟦sim: inside_table⟧",
+        "Output: `divergence/bench/audit/⟦sim: file⟧`, SHA-256 `⟦sim: sha⟧`.",
+    ])
+    return "\n".join(lines) + "\n"
+
+
+def _invented_sim_doc(slots_sha: str, rounds: int = 10000) -> dict:
+    return {
+        "version": 1,
+        "rounds": rounds,
+        "slots_sha256": slots_sha,
+        "summary": {
+            "false_alarm_5": {"min": 0.03, "max": 0.125},
+            "detect_5": {"min": 0.12, "max": 0.34},
+            "detect_holm": {"min": 0.251, "max": 0.254},
+            "inside_small": [
+                {"share": 0.05, "min": 0.992, "max": 0.999},
+                {"share": 0.10, "min": 0.954, "max": 0.976},
+                {"share": 0.20, "min": 0.70, "max": 0.80},
+                {"share": 0.30, "min": 0.40, "max": 0.55},
+                {"share": 0.50, "min": 0.005, "max": 0.02},
+            ],
+            "inside_full": [
+                {"share": 0.05, "value": 0.601},
+                {"share": 0.10, "value": 0.25},
+                {"share": 0.20, "value": 0.04},
+                {"share": 0.30, "value": 0.009},
+                {"share": 0.50, "value": 0.001},
+            ],
+        },
+    }
+
+
+def test_fill_format_rules() -> None:
+    assert d79.format_date_long("2026-01-05") == "5 January 2026"
+    assert d79.format_date_long("2026-12-28") == "28 December 2026"
+    assert d79.format_pct(0.0) == "<1%"
+    assert d79.format_pct(0.0099) == "<1%"
+    assert d79.format_pct(0.01) == "1%"
+    assert d79.format_pct(0.015) == "2%"
+    assert d79.format_pct(0.125) == "13%"
+    assert d79.format_pct(0.99) == "99%"
+    assert d79.format_pct(0.9901) == ">99%"
+    assert d79.format_pct(1.0) == ">99%"
+    assert d79.format_pct_range(0.12, 0.34) == "12–34%"
+    assert d79.format_pct_range(0.12, 0.124) == "12%"
+    assert d79.format_pct_range(0.992, 0.999) == ">99%"
+    assert d79.format_pct_range(0.001, 0.009) == "<1%"
+    assert d79.format_pct_range(0.005, 0.02) == "<1–2%"
+
+
+def test_fill_succeeds_once_and_refuses_invalid_inputs(tmp_path: Path) -> None:
+    slots_sha = d79.sha256_lf(d79.DEFAULT_SLOTS)
+    sim_path = tmp_path / "2099-02-03_fake_sim.json"
+    sim_bytes = (json.dumps(_invented_sim_doc(slots_sha), indent=2, sort_keys=True) + "\n").encode("utf-8")
+    sim_path.write_bytes(sim_bytes)
+    sim_sha = hashlib.sha256(sim_bytes).hexdigest()
+
+    doc_path = tmp_path / "D79.md"
+    orig_text = _invented_doc_with_marks()
+    doc_path.write_bytes(orig_text.encode("utf-8"))
+
+    # Valid --fill succeeds once and preserves LF
+    rc = d79.main(["--fill", "--sim", str(sim_path), "--date", "2026-01-05", "--doc", str(doc_path)])
+    assert rc == 0
+    filled_bytes = doc_path.read_bytes()
+    assert b"\r\n" not in filled_bytes
+    filled = filled_bytes.decode("utf-8")
+    assert "⟦" not in filled and "⟧" not in filled
+    assert "Date: 5 January 2026" in filled
+    assert "False alarm: 13%" in filled
+    assert "Detect 5: 12–34%" in filled
+    assert "Detect holm: 25%" in filled
+    assert "| Small differences | >99% | 95–98% | 70–80% | 40–55% | <1–2% |" in filled
+    assert "| Full differences | 60% | 25% | 4% | <1% | <1% |" in filled
+    assert f"2099-02-03_fake_sim.json`, SHA-256 `{sim_sha}`" in filled
+
+    # Second --fill must be refused (marks are gone)
+    rc2 = d79.main(["--fill", "--sim", str(sim_path), "--date", "2026-01-05", "--doc", str(doc_path)])
+    assert rc2 == 1
+    assert doc_path.read_bytes() == filled_bytes
+
+    # Missing mark refused, writes nothing
+    missing_doc = tmp_path / "missing.md"
+    missing_text = orig_text.replace("⟦sim: file⟧", "", 1)
+    assert missing_text != orig_text
+    missing_doc.write_bytes(missing_text.encode("utf-8"))
+    assert d79.main(["--fill", "--sim", str(sim_path), "--date", "2026-01-05", "--doc", str(missing_doc)]) == 1
+    assert missing_doc.read_bytes() == missing_text.encode("utf-8")
+
+    # Duplicate mark refused, writes nothing
+    dup_doc = tmp_path / "dup.md"
+    dup_text = orig_text + "Extra ⟦sim: sha⟧\n"
+    dup_doc.write_bytes(dup_text.encode("utf-8"))
+    assert d79.main(["--fill", "--sim", str(sim_path), "--date", "2026-01-05", "--doc", str(dup_doc)]) == 1
+    assert dup_doc.read_bytes() == dup_text.encode("utf-8")
+
+    # Leftover bracket mark refused, writes nothing
+    extra_doc = tmp_path / "extra.md"
+    extra_text = orig_text + "Stray ⟦unknown⟧\n"
+    extra_doc.write_bytes(extra_text.encode("utf-8"))
+    assert d79.main(["--fill", "--sim", str(sim_path), "--date", "2026-01-05", "--doc", str(extra_doc)]) == 1
+    assert extra_doc.read_bytes() == extra_text.encode("utf-8")
+
+    # Wrong rounds refused, writes nothing
+    bad_rounds_sim = tmp_path / "bad_rounds.json"
+    bad_rounds_sim.write_text(json.dumps(_invented_sim_doc(slots_sha, rounds=500)), encoding="utf-8")
+    fresh_doc = tmp_path / "fresh.md"
+    fresh_doc.write_bytes(orig_text.encode("utf-8"))
+    assert d79.main(["--fill", "--sim", str(bad_rounds_sim), "--date", "2026-01-05", "--doc", str(fresh_doc)]) == 1
+    assert fresh_doc.read_bytes() == orig_text.encode("utf-8")
+
+    # Wrong slots_sha256 refused, writes nothing
+    bad_sha_sim = tmp_path / "bad_sha.json"
+    bad_sha_sim.write_text(json.dumps(_invented_sim_doc("0" * 64, rounds=10000)), encoding="utf-8")
+    assert d79.main(["--fill", "--sim", str(bad_sha_sim), "--date", "2026-01-05", "--doc", str(fresh_doc)]) == 1
+    assert fresh_doc.read_bytes() == orig_text.encode("utf-8")
