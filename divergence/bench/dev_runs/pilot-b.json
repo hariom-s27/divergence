@@ -1,0 +1,303 @@
+{
+  "note": "DEV, for tuning, not a result",
+  "manifest": {
+    "git_commit": "f4250702ad83652cb6bc11a44a99b5c7f8463dc0",
+    "hashes": {
+      "divergence/bench_run.py": "7d158e686daa66a49b97e136e222ed1a3b11f9af29995545e7292759e52a8daf",
+      "divergence/bench_passages.py": "77c811eb2cd95c580d8d8c3d94e2f45b5909c4e6a7edd672dde09828acd96480",
+      "divergence/bench_reader.py": "9fee8ad955476f3f6b5d0ef6ed8ae98f2576525c4c8bdcba259d7d54937b313b",
+      "divergence/bench_score.py": "7d9d097a3301f08a428dced4a33d226bd1c663c9631ce619ebc4a989b18788bc",
+      "divergence/llm_call.py": "1c1bf1be7c283ef0098f3b3acccb8a2914f139d4091ee0a9b826598de50e4c6c",
+      "divergence/bench/prompts/prompt_v1.json": "91682c2a3380cd2e41985eec08f118635e76e71cc000b63a0527645c6174302b",
+      "divergence/bench/items/DEV.jsonl": "7e0aca1ab6da9e826acf17f8838d5f22fc9f6d44dba41bebc3dac6f57e01cb85",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29.md": "d914ecf1bf9ef40745c3474fb88b85f2d5fa8f5d9fc103ddc830a91cfabe7532"
+    },
+    "scored_with": "7d9d097a3301f08a428dced4a33d226bd1c663c9631ce619ebc4a989b18788bc",
+    "settings": {
+      "arm": "B",
+      "prompt_version": 1,
+      "passage_size": 250,
+      "place_k": 5,
+      "provider": "azure",
+      "model": "gpt-oss-120b",
+      "reasoning_effort": "medium",
+      "max_tokens": 8192,
+      "questions_set": "pilot",
+      "item_ids": [
+        "D-003-b",
+        "D-006-a",
+        "D-009-b",
+        "D-013-a",
+        "D-017-single"
+      ]
+    },
+    "prices": {
+      "in_per_m": 0.15,
+      "out_per_m": 0.6,
+      "usd_to_inr": 93.5,
+      "price_date": "2026-12-29"
+    },
+    "started_at": "2026-12-28",
+    "repeats": 1
+  },
+  "summary": {
+    "er": {
+      "value": {
+        "numerator": 1,
+        "denominator": 2,
+        "decimal": 0.5
+      },
+      "n_questions": 4,
+      "n_replies": 4
+    },
+    "accuracy": {
+      "value": {
+        "numerator": 3,
+        "denominator": 4,
+        "decimal": 0.75
+      },
+      "n_questions": 4,
+      "n_replies": 4,
+      "n_correct": 3
+    },
+    "right_share": {
+      "value": {
+        "numerator": 1,
+        "denominator": 2,
+        "decimal": 0.5
+      },
+      "n_questions": 4,
+      "n_replies": 4,
+      "n_count": 2
+    },
+    "wrong_share": {
+      "value": {
+        "numerator": 0,
+        "denominator": 1,
+        "decimal": 0.0
+      },
+      "n_questions": 4,
+      "n_replies": 4,
+      "n_count": 0
+    },
+    "silent_share": {
+      "value": {
+        "numerator": 1,
+        "denominator": 2,
+        "decimal": 0.5
+      },
+      "n_questions": 4,
+      "n_replies": 4,
+      "n_count": 2
+    },
+    "version_accuracy": {
+      "value": {
+        "numerator": 2,
+        "denominator": 3,
+        "decimal": 0.666667
+      },
+      "n_questions": 3,
+      "n_replies": 3
+    },
+    "multi_version_accuracy": {
+      "value": {
+        "numerator": 2,
+        "denominator": 3,
+        "decimal": 0.666667
+      },
+      "n_questions": 3,
+      "n_replies": 3
+    },
+    "right_reason": {
+      "value": {
+        "numerator": 1,
+        "denominator": 2,
+        "decimal": 0.5
+      },
+      "n_questions": 2,
+      "n_replies": 2,
+      "n_count": 1
+    },
+    "reason_counts": {
+      "ABSTAINED": 1,
+      "CHECK_FAILED": 1,
+      "SHOULD_ABSTAIN": 1
+    }
+  },
+  "counts": {
+    "failed_checks": 1,
+    "second_tries": 1,
+    "blocked": 0,
+    "cut": 0,
+    "network_retries": 0,
+    "in_tokens": 20388,
+    "out_tokens": 3460,
+    "reasoning_tokens": 0,
+    "cost_usd": 0.005134,
+    "cost_inr": 0.48
+  },
+  "models_returned": [
+    "gpt-oss-120b"
+  ],
+  "replies": [
+    {
+      "item_id": "D-003-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6069,
+        "out_tokens": 689,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:56:v3",
+          "start": 10247,
+          "end": 10429,
+          "sha256": "d4b98bf67bf252f3a7ae3d0f0b6acfe2892635d9e0bfc352a574dd14cef88b31"
+        },
+        {
+          "record_id": "act:1961:56:v3",
+          "start": 11479,
+          "end": 11583,
+          "sha256": "aadd8b4f126abf31768c6199632029a523fb78f4e35ddd6e3be81720218fb1d6"
+        }
+      ]
+    },
+    {
+      "item_id": "D-006-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2616,
+        "out_tokens": 339,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 279,
+          "end": 351,
+          "sha256": "e409bbb02b47c7cca378b4eee67599a4ea4e7af222b0c3a5206da33039175397"
+        }
+      ]
+    },
+    {
+      "item_id": "D-009-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": "QUOTE",
+      "final_check": "QUOTE",
+      "failed": true,
+      "outcome": "silent",
+      "reasons": [
+        "CHECK_FAILED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 8191,
+        "out_tokens": 1513,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1,
+        1
+      ],
+      "quotes": [
+        {
+          "found": false
+        }
+      ]
+    },
+    {
+      "item_id": "D-013-a",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 1874,
+        "out_tokens": 330,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": []
+    },
+    {
+      "item_id": "D-017-single",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "SHOULD_ABSTAIN"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 1638,
+        "out_tokens": 589,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:285BAA:v1",
+          "start": 11,
+          "end": 291,
+          "sha256": "2d74104af8d364b0a2ab970bc2dad211b98abdfbff6abf88919e2d04b4ab102b"
+        }
+      ]
+    }
+  ]
+}
