@@ -671,6 +671,16 @@ def _section_counts(
     }
 
 
+def choose_setting(settings_rows: list[dict]) -> dict:
+    """Pick the best setting: most found, fewer avg_words, smaller size, smaller k."""
+    return min(settings_rows, key=lambda row: (-row["found"], row["avg_words"], row["size"], row["k"]))
+
+
+def stop_flag_for_found(found: int, min_best_found: int = MIN_BEST_FOUND) -> str | None:
+    """Return STOP_SEARCH_TOO_WEAK when best found is below min_best_found."""
+    return "STOP_SEARCH_TOO_WEAK" if found < min_best_found else None
+
+
 def evaluate_dev(
     statutes_root: Path = DEFAULT_STATUTES_ROOT,
     dev_path: Path = DEFAULT_DEV,
@@ -763,8 +773,8 @@ def evaluate_dev(
                 "missed_item_ids": sorted(missed_ids),
             })
 
-    best = min(settings_rows, key=lambda row: (-row["found"], row["avg_words"], row["size"], row["k"]))
-    stop_flag = "STOP_SEARCH_TOO_WEAK" if best["found"] < MIN_BEST_FOUND else None
+    best = choose_setting(settings_rows)
+    stop_flag = stop_flag_for_found(best["found"])
 
     return {
         "version": REPORT_VERSION,
