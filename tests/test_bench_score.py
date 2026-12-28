@@ -302,6 +302,7 @@ def test_dev_selftest_counts_only():
     assert summary["trunc_passed"] == 23
     assert summary["trunc_total"] == 23
     assert summary["flipped_passed"] == summary["flipped_total"]
+    assert summary["flipped_total"] == 8
     assert summary["abstain_passed"] == 9
     assert summary["abstain_total"] == 9
     assert summary["verdict_check_failed"] == 0
@@ -525,3 +526,146 @@ def test_b9_2h_summarize_right_reason_counts():
     assert summary["right_reason"]["n_replies"] == 3
     assert summary["right_reason"]["n_questions"] == 2
     assert summary["right_reason"]["value"] == Fraction(2, 3)
+
+
+# ---------------------------------------------------------------- B2 parse_reply tests (1a, 1b)
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        'ANSWER: 5%\nQUOTE [P1]: "a lantern fee of five per cent"\nNote: This applies to all.',
+        'ANSWER: 5%\nQUOTE [P1]: "a lantern fee of five per cent"\n\nThis sentence follows a blank line.',
+        '```\nANSWER: 5%\nQUOTE [P1]: "a lantern fee of five per cent"\n```',
+        'ANSWER: 5%\n- QUOTE [P1]: "a lantern fee of five per cent"',
+        'ANSWER: 5%\n> QUOTE [P1]: "a lantern fee of five per cent"',
+        'ANSWER: 5%\n\u2022 QUOTE [P1]: "a lantern fee of five per cent"',
+        'ANSWER: 5%\n**QUOTE [P1]: "a lantern fee of five per cent"**',
+        'ANSWER: 5%\nQUOTE [P1]: "a lantern fee of five per cent".',
+    ],
+)
+def test_b2_1_parse_reply_accepted(reply: str):
+    records = {
+        "r1": {
+            "act": "1961",
+            "unit": "901",
+            "text": "Keeper shall pay a lantern fee of five per cent on each sale.",
+        }
+    }
+    passages = {"P1": ("r1", 0, len(records["r1"]["text"]))}
+    parsed = parse_reply(reply)
+    assert check_reply(parsed, passages, records, "What rate?") is None
+
+
+def test_b2_1b_two_line_quote_with_inner_closing_mark_kept():
+    law_text = 'For this section, \u201cblue lantern\u201d\nmeans a lantern painted blue.'
+    records = {"r1": {"act": "1961", "unit": "901", "text": law_text}}
+    passages = {"P1": ("r1", 0, len(law_text))}
+    reply = 'ANSWER: 5%\nQUOTE [P1]: "For this section, \u201cblue lantern\u201d\nmeans a lantern painted blue."'
+    parsed = parse_reply(reply)
+    assert check_reply(parsed, passages, records, "What does it mean?") is None
+    assert "means a lantern painted blue." in parsed.quotes[0][1]
+
+
+def test_b2_1b_negative_cases_still_give_quote():
+    law_text = "Keeper shall pay a lantern fee of five per cent on each sale."
+    records = {"r1": {"act": "1961", "unit": "901", "text": law_text}}
+    passages = {"P1": ("r1", 0, len(law_text))}
+
+    bad_word = 'ANSWER: 5%\nQUOTE [P1]: "a lantern fee of seven per cent"\nNote: This applies to all.'
+    assert check_reply(parse_reply(bad_word), passages, records, "What rate?") == "QUOTE"
+
+    no_marks = "ANSWER: 5%\nQUOTE [P1]: a lantern fee of five per cent\nNote: This applies to all."
+    assert check_reply(parse_reply(no_marks), passages, records, "What rate?") == "QUOTE"
+
+
+# ---------------------------------------------------------------- B2 number tests (14 rows)
+
+@pytest.mark.parametrize(
+    "text, exp_rates, exp_money, exp_dates, exp_durations",
+    [
+        ("ten lakh and one hundred and eighty days", set(), {Fraction(1_000_000)}, set(), {(Fraction(180), "day")}),
+        ("ten lakh and two hundred per cent", {Fraction(200)}, {Fraction(1_000_000)}, set(), set()),
+        ("Rs. 10 lakh and 20 lakh", set(), {Fraction(1_000_000), Fraction(2_000_000)}, set(), set()),
+        ("five lakh and ten lakh rupees", set(), {Fraction(500_000), Fraction(1_000_000)}, set(), set()),
+        ("one crore ten lakh fifty thousand rupees", set(), {Fraction(11_050_000)}, set(), set()),
+        ("two hundred and fifty thousand rupees", set(), {Fraction(250_000)}, set(), set()),
+        ("under this rule 10% applies", {Fraction(10)}, set(), set(), set()),
+        ("under this rule 10,000 rupees", set(), {Fraction(10_000)}, set(), set()),
+        ("under the proviso 10 lakh is exempt", set(), {Fraction(1_000_000)}, set(), set()),
+        ("under rule 10 and section 194S(1)", set(), set(), set(), set()),
+        ("1st of April, 2026", set(), set(), {date(2026, 4, 1)}, set()),
+        ("2026/04/01", set(), set(), {date(2026, 4, 1)}, set()),
+        ("INR. 10,000", set(), {Fraction(10_000)}, set(), set()),
+        ("10-20%", {Fraction(20)}, set(), set(), set()),
+    ],
+)
+def test_b2_2_read_values_and_durations(text: str, exp_rates, exp_money, exp_dates, exp_durations):
+    rates, money, dates = read_values(text)
+    durations = read_durations(text)
+    assert rates == exp_rates
+    assert money == exp_money
+    assert dates == exp_dates
+    assert durations == exp_durations
+
+
+# ---------------------------------------------------------------- B2 long key phrase tests (3)
+
+def test_b2_3_181_pieces_with_gaps_covered_by_179_words():
+    # 179 true words, with two split by a space ("busi ness", "lan tern") -> 181 pieces.
+    law_words = [f"w{i}" for i in range(1, 178)] + ["busi", "ness", "lan", "tern"]
+    law_text = " ".join(law_words)
+    assert len(law_text.split()) == 181
+    quote_text = " ".join([f"w{i}" for i in range(1, 178)] + ["business", "lantern"])
+    assert len(quote_text.split()) == 179
+
+    records = {"r1": {"act": "1961", "unit": "10", "text": law_text}}
+    passages = {"P1": ("r1", 0, len(law_text))}
+    item = {
+        "item_id": "B2-3i",
+        "question": "What applies?",
+        "should_abstain": False,
+        "abstain_category": None,
+        "gold_record_id": "r1",
+        "dated": True,
+        "nuggets": [{"record_id": "r1", "start": 0, "end": len(law_text)}],
+    }
+    parsed = parse_reply(f'ANSWER: ok\nQUOTE [P1]: "{quote_text}"')
+    assert check_reply(parsed, passages, records, item["question"]) is None
+    res = score_reply(item, parsed, False, passages, records, None, budget=180)
+    assert res.outcome == "right"
+    assert res.reasons == []
+
+
+def test_b2_3_189_words_ambiguous_piece_inside_and_outside():
+    # 189-word phrase w1..w189, followed by a repeat of "w5" and a unique "outsideword".
+    phrase_words = [f"w{i}" for i in range(1, 190)]
+    phrase_text = " ".join(phrase_words)
+    full_text = f"{phrase_text} w5 outsideword"
+    records = {"r1": {"act": "1961", "unit": "10", "text": full_text}}
+    passages = {"P1": ("r1", 0, len(full_text))}
+    item = {
+        "item_id": "B2-3ii",
+        "question": "What applies?",
+        "should_abstain": False,
+        "abstain_category": None,
+        "gold_record_id": "r1",
+        "dated": True,
+        "nuggets": [{"record_id": "r1", "start": 0, "end": len(phrase_text)}],
+    }
+
+    q2_ok = " ".join(f"w{i}" for i in range(6, 185))  # 179 words + "w5" = 180
+    parsed_ok = parse_reply(f'ANSWER: ok\nQUOTE [P1]: "w5"\nQUOTE [P1]: "{q2_ok}"')
+    assert check_reply(parsed_ok, passages, records, item["question"]) is None
+    res_ok = score_reply(item, parsed_ok, False, passages, records, None, budget=180)
+    assert res_ok.outcome == "right"
+    assert res_ok.reasons == []
+
+    # One piece stands only outside the phrase -> NOT_COVERED.
+    q2_bad = " ".join(f"w{i}" for i in range(6, 184))  # 178 words + "w5" + "outsideword" = 180
+    parsed_bad = parse_reply(
+        f'ANSWER: ok\nQUOTE [P1]: "w5"\nQUOTE [P1]: "{q2_bad}"\nQUOTE [P1]: "outsideword"'
+    )
+    assert check_reply(parsed_bad, passages, records, item["question"]) is None
+    res_bad = score_reply(item, parsed_bad, False, passages, records, None, budget=180)
+    assert res_bad.outcome == "wrong"
+    assert res_bad.reasons == ["NOT_COVERED"]

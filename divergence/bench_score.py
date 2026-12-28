@@ -56,10 +56,13 @@ DOUBLE_QUOTES = frozenset({
 })
 
 MARKER_LINE_RE = re.compile(
-    r"^(?P<lead>[ \t*_`]*)"
+    r"^(?P<lead>[ \t*_`\-\u2022>]*)"
     r"(?:(?P<kind>ANSWER|ABSTAIN)|QUOTE[ \t*_`]*\[[ \t]*(?P<qid>[^\]\r\n \t](?:[^\]\r\n]*[^\]\r\n \t])?)[ \t]*\])"
     r"[ \t*_`]*:(?P<rest>.*)$",
     re.IGNORECASE,
+)
+_CLOSING_QUOTE_LINE_RE = re.compile(
+    r'(["\u201c\u201d\u201e\u201f\u2033\u2036])[ \t*_`.,;]*$'
 )
 
 WHITESPACE_COLLAPSE_RE = re.compile(r"\s+")
@@ -154,18 +157,23 @@ _BIG_SCALES = frozenset({
 })
 
 DATE_DAY_FIRST_TEXT_RE = re.compile(
-    rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:day\s+of\s+)?({_MONTH_ALT}),?\s+(\d{{4}})\b"
+    rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:(?:day\s+)?of\s+)?({_MONTH_ALT}),?\s+(\d{{4}})\b"
 )
 DATE_MONTH_FIRST_TEXT_RE = re.compile(
     rf"\b({_MONTH_ALT})\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b"
 )
-DATE_ISO_RE = re.compile(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b")
+DATE_ISO_RE = re.compile(r"\b(\d{4})([-/.])(\d{1,2})\2(\d{1,2})\b")
 DATE_DMY_RE = re.compile(r"\b(\d{1,2})([-/.])(\d{1,2})\2(\d{4})\b")
 
+_KEEP_VALUE_AFTER_REF = (
+    r"(?:\s*(?:%|percent\b|per\s+centum\b|per\s+cent\b)"
+    r"|,\d"
+    r"|\s+(?:thousands?|lakhs?|lacs?|crores?|rupees?)\b)"
+)
 LAW_REF_RE = re.compile(
     r"\b(?:sub-?sections?|sections?|sub-?clauses?|clauses?|sub-?rules?|rules?|"
     r"provisos?|schedules?|chapters?|parts?)\s+"
-    r"(?:\d+[a-z]*(?:\s*\([0-9a-z]+\))*|\([0-9a-z]+\)(?:\s*\([0-9a-z]+\))*)"
+    rf"(?:\d+[a-z]*(?![0-9a-z])(?!{_KEEP_VALUE_AFTER_REF})(?:\s*\([0-9a-z]+\))*|\([0-9a-z]+\)(?:\s*\([0-9a-z]+\))*)"
 )
 ACT_REF_RE = re.compile(r"\bact,?\s+\d{4}\b")
 
@@ -173,12 +181,10 @@ _RATE_SUFFIX = r"(?:%|percent\b|per\s+centum\b|per\s+cent\b)"
 RATE_RE = re.compile(rf"({_NUM_SEQ_RE.pattern})\s*{_RATE_SUFFIX}")
 DURATION_RE = re.compile(rf"({_NUM_SEQ_RE.pattern})\s+(years?|months?|weeks?|days?)\b")
 MONEY_PREFIX_RE = re.compile(
-    rf"(?:\u20b9|(?:\brs\.?|\binr|\brupees?)(?=\s|\d))\s*(?<!/)({_NUM_BODY})(?![a-z0-9])"
+    rf"(?:\u20b9|(?:\brs\.?|\binr\.?|\brupees?)(?=\s|\d))\s*(?<!/)({_NUM_BODY})(?![a-z0-9])"
 )
 MONEY_SUFFIX_RE = re.compile(rf"({_NUM_SEQ_RE.pattern})\s+rupees?\b")
-_INDIAN_SCALE_ALT = "|".join(INDIAN_SCALES)
 MONEY_SCALE_RE = re.compile(_NUM_SEQ_RE.pattern)
-_HAS_INDIAN_SCALE_RE = re.compile(rf"\b(?:{_INDIAN_SCALE_ALT})\b")
 
 DURATION_UNIT_MAP = {
     "year": "year",
@@ -246,6 +252,26 @@ def _strip_one_double_quote_pair(text: str) -> str:
     return stripped
 
 
+def _extract_quote_text(raw_block: str) -> str:
+    """Extract quote text per B2 1b (handle trailing notes/marks after closing quote)."""
+    stripped = raw_block.strip()
+    lead_trimmed = stripped.lstrip(" \t*_`")
+    if lead_trimmed and lead_trimmed[0] in DOUBLE_QUOTES:
+        open_idx = len(stripped) - len(lead_trimmed)
+        last_mark_idx: int | None = None
+        pos = 0
+        for line in stripped.split("\n"):
+            m = _CLOSING_QUOTE_LINE_RE.search(line)
+            if m is not None:
+                mark_idx = pos + m.start(1)
+                if mark_idx > open_idx:
+                    last_mark_idx = mark_idx
+            pos += len(line) + 1
+        if last_mark_idx is not None:
+            return stripped[open_idx + 1:last_mark_idx]
+    return _strip_one_double_quote_pair(stripped)
+
+
 def _first_word(text: str | None) -> str | None:
     if not text:
         return None
@@ -309,7 +335,7 @@ def parse_reply(text: str) -> ParsedReply:
         if q_kind != "QUOTE" or qid is None:
             continue
         q_raw = "\n".join([q_rest] + q_body)
-        q_text = _strip_one_double_quote_pair(q_raw)
+        q_text = _extract_quote_text(q_raw)
         q_clean, _ = norm_nospace_with_map(q_text)
         if not q_clean:
             return ParsedReply(kind="INVALID", error="empty quote")
@@ -367,37 +393,59 @@ def _parse_atom_value(token: str) -> Fraction:
     raise ValueError(f"unexpected number atom: {token!r}")
 
 
-def _trim_before_rate_or_duration(phrase: str, num_start: int) -> tuple[str, int]:
-    """Per B9 1b: do not join a trailing atom after a big scale to that scale."""
+def _split_number_groups(phrase: str) -> list[tuple[Fraction, int, int, int, bool]]:
+    """Split a number phrase into (value, unit_rank, start, end, has_indian_scale) groups."""
     matches = list(_NUM_TOKEN_SPAN_RE.finditer(phrase))
-    if len(matches) >= 2:
-        last_tok = matches[-1].group(0)
-        if last_tok not in SCALE_WORDS and last_tok != "and":
-            prev_idx = len(matches) - 2
-            if matches[prev_idx].group(0) == "and" and prev_idx > 0:
-                prev_idx -= 1
-            if matches[prev_idx].group(0) in _BIG_SCALES:
-                offset = matches[-1].start()
-                return phrase[offset:], num_start + offset
-    return phrase, num_start
-
-
-def _parse_number_phrase(phrase: str) -> Fraction:
-    tokens = _DIGIT_OR_WORD_RE.findall(phrase)
-    total = Fraction(0)
+    groups: list[tuple[Fraction, int, int, int, bool]] = []
     current = Fraction(0)
-    for tok in tokens:
+    g_start: int | None = None
+    for m in matches:
+        tok = m.group(0)
         if tok == "and":
             continue
+        if g_start is None:
+            g_start = m.start()
         if tok == "hundred":
             current = (current if current else Fraction(1)) * 100
-        elif tok in SCALE_WORDS:
-            current = (current if current else Fraction(1)) * SCALE_WORDS[tok]
-            total += current
+        elif tok in _BIG_SCALES:
+            scale = SCALE_WORDS[tok]
+            current = (current if current else Fraction(1)) * scale
+            groups.append((current, scale, g_start, m.end(), tok in INDIAN_SCALES))
             current = Fraction(0)
+            g_start = None
         else:
             current += _parse_atom_value(tok)
-    return total + current
+    if g_start is not None:
+        groups.append((current, 0, g_start, matches[-1].end(), False))
+    return groups
+
+
+def _combine_descending(
+    groups: list[tuple[Fraction, int, int, int, bool]],
+) -> list[tuple[Fraction, int, int, int, bool]]:
+    """Join consecutive groups only when the next group's unit_rank is strictly smaller."""
+    combined: list[tuple[Fraction, int, int, int, bool]] = []
+    for val, rank, gs, ge, has_ind in groups:
+        if combined and rank < combined[-1][1]:
+            prev_val, _prev_rank, prev_gs, _prev_ge, prev_ind = combined[-1]
+            combined[-1] = (prev_val + val, rank, prev_gs, ge, prev_ind or has_ind)
+        else:
+            combined.append((val, rank, gs, ge, has_ind))
+    return combined
+
+
+def _select_rate_or_duration(phrase: str, num_start: int) -> tuple[Fraction, int]:
+    """Select the trailing value before a rate/duration word per B2 2."""
+    groups = _split_number_groups(phrase)
+    chunk_start = len(groups) - 1
+    while chunk_start > 0 and groups[chunk_start][1] < groups[chunk_start - 1][1]:
+        chunk_start -= 1
+    chunk = groups[chunk_start:]
+    if len(chunk) >= 2 and chunk[-1][1] == 0:
+        val, _rank, gs, _ge, _ind = chunk[-1]
+        return val, num_start + gs
+    total = sum((g[0] for g in chunk), Fraction(0))
+    return total, num_start + chunk[0][2]
 
 
 def _mask_spans(chars: list[str], start: int, end: int) -> None:
@@ -434,7 +482,7 @@ def _extract_values(text: str) -> tuple[set[Fraction], set[Fraction], set[date],
             elif order == "mdy_text":
                 parsed_d = _safe_date(int(m.group(3)), MONTHS[m.group(1)], int(m.group(2)))
             elif order == "ymd":
-                parsed_d = _safe_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                parsed_d = _safe_date(int(m.group(1)), int(m.group(3)), int(m.group(4)))
             else:
                 parsed_d = _safe_date(int(m.group(4)), int(m.group(3)), int(m.group(1)))
             if parsed_d is not None:
@@ -450,15 +498,14 @@ def _extract_values(text: str) -> tuple[set[Fraction], set[Fraction], set[date],
     # 3. Rates.
     work = "".join(chars)
     for m in RATE_RE.finditer(work):
-        phrase, mask_start = _trim_before_rate_or_duration(m.group(1), m.start(1))
-        rates.add(_parse_number_phrase(phrase))
+        val, mask_start = _select_rate_or_duration(m.group(1), m.start(1))
+        rates.add(val)
         _mask_spans(chars, mask_start, m.end())
 
     # 4. Durations (not values; tracked separately).
     work = "".join(chars)
     for m in DURATION_RE.finditer(work):
-        phrase, mask_start = _trim_before_rate_or_duration(m.group(1), m.start(1))
-        val = _parse_number_phrase(phrase)
+        val, mask_start = _select_rate_or_duration(m.group(1), m.start(1))
         unit = DURATION_UNIT_MAP[m.group(2)]
         durations.add((val, unit))
         _mask_spans(chars, mask_start, m.end())
@@ -466,20 +513,25 @@ def _extract_values(text: str) -> tuple[set[Fraction], set[Fraction], set[date],
     # 5. Money: currency prefix, rupee(s) suffix, standalone lakh/crore.
     work = "".join(chars)
     for m in MONEY_PREFIX_RE.finditer(work):
-        money.add(_parse_number_phrase(m.group(1)))
-        _mask_spans(chars, m.start(), m.end())
+        chunks = _combine_descending(_split_number_groups(m.group(1)))
+        val, _rank, _gs, ge, _ind = chunks[0]
+        money.add(val)
+        _mask_spans(chars, m.start(), m.start(1) + ge)
 
     work = "".join(chars)
     for m in MONEY_SUFFIX_RE.finditer(work):
-        money.add(_parse_number_phrase(m.group(1)))
-        _mask_spans(chars, m.start(), m.end())
+        chunks = _combine_descending(_split_number_groups(m.group(1)))
+        val, _rank, gs, _ge, _ind = chunks[-1]
+        money.add(val)
+        _mask_spans(chars, m.start(1) + gs, m.end())
 
     work = "".join(chars)
     for m in MONEY_SCALE_RE.finditer(work):
-        phrase = m.group(0)
-        if _HAS_INDIAN_SCALE_RE.search(phrase):
-            money.add(_parse_number_phrase(phrase))
-            _mask_spans(chars, m.start(), m.end())
+        chunks = _combine_descending(_split_number_groups(m.group(0)))
+        for val, _rank, gs, ge, has_ind in chunks:
+            if has_ind:
+                money.add(val)
+                _mask_spans(chars, m.start() + gs, m.start() + ge)
 
     return rates, money, dates, durations
 
@@ -564,6 +616,7 @@ def _phrase_targets(
 def _is_phrase_covered(
     nugget: Mapping,
     merged_by_rec: Mapping[str, list[tuple[int, int]]],
+    quote_hits_list: Sequence[Sequence[tuple[str, int, int]]],
     words_used: int,
     budget: int,
     records: Mapping[str, Mapping],
@@ -577,24 +630,23 @@ def _is_phrase_covered(
     if not targets:
         return False
 
+    # Rule 3(i) and short phrases: one joined range holds one whole target.
+    for t_rid, t_start, t_end in targets:
+        for ms, me in merged_by_rec.get(t_rid, ()):
+            if ms <= t_start and t_end <= me:
+                return True
+
     if phrase_words <= budget:
-        for t_rid, t_start, t_end in targets:
-            for ms, me in merged_by_rec.get(t_rid, ()):
-                if ms <= t_start and t_end <= me:
-                    return True
         return False
 
-    if words_used != budget:
-        return False
-    all_ranges = [
-        (rid, ms, me)
-        for rid, spans in merged_by_rec.items()
-        for ms, me in spans
-    ]
-    if not all_ranges:
+    # Rule 3(ii): exactly budget words counted and every counted quote has >=1 place inside one target.
+    if words_used != budget or not quote_hits_list:
         return False
     for t_rid, t_start, t_end in targets:
-        if all(rid == t_rid and t_start <= ms and me <= t_end for rid, ms, me in all_ranges):
+        if all(
+            any(rid == t_rid and t_start <= hs and he <= t_end for rid, hs, he in q_hits)
+            for q_hits in quote_hits_list
+        ):
             return True
     return False
 
@@ -688,6 +740,7 @@ def score_reply(
     # Coverage using up to budget words from quotes as written.
     words_used = 0
     raw_ranges_by_rec: dict[str, list[tuple[int, int]]] = {}
+    quote_hits_list: list[list[tuple[str, int, int]]] = []
     for pid, q_text in parsed.quotes:
         if words_used >= budget:
             break
@@ -704,18 +757,21 @@ def score_reply(
         rec_clean, rec_pos = _cleaned_record(rec_id, records, cache)
         pc_start, pc_end = _raw_to_cleaned_range(rec_pos, p_start, p_end)
         rec_hits = raw_ranges_by_rec.setdefault(rec_id, [])
+        q_hits: list[tuple[str, int, int]] = []
         search_from = pc_start
         while True:
             hit = rec_clean.find(full_clean, search_from, pc_end)
             if hit == -1:
                 break
             rec_hits.append((hit, hit + counted_len))
+            q_hits.append((rec_id, hit, hit + counted_len))
             search_from = hit + 1
+        quote_hits_list.append(q_hits)
 
     merged_by_rec = {rid: _merge_ranges(spans) for rid, spans in raw_ranges_by_rec.items()}
     nuggets = item.get("nuggets") or ()
     if any(
-        not _is_phrase_covered(nugget, merged_by_rec, words_used, budget, records, cache)
+        not _is_phrase_covered(nugget, merged_by_rec, quote_hits_list, words_used, budget, records, cache)
         for nugget in nuggets
     ):
         reasons.append("NOT_COVERED")
