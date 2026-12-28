@@ -1,0 +1,124 @@
+{
+  "facts": [
+    {
+      "definition": "Sum of body_chars across all statute record JSONs (empty = 0).",
+      "key": "corpus.body_chars",
+      "value": 472393
+    },
+    {
+      "definition": "DEV items whose notes do not hold the tag not-for-tuning.",
+      "key": "dev.tuning",
+      "value": 30
+    },
+    {
+      "definition": "Maximum Effective Reliability expressed as '<answerable>/<dated>'.",
+      "key": "er.max",
+      "value": "72/92"
+    },
+    {
+      "definition": "Groups of dated TEST questions linked by slot_id, section or operative_2025 chains.",
+      "key": "groups.dated",
+      "value": 10
+    },
+    {
+      "definition": "Groups that hold at least one multi-version TEST question.",
+      "key": "groups.multiversion",
+      "value": 4
+    },
+    {
+      "definition": "Number of sign-flip patterns (2 ** groups.dated).",
+      "key": "groups.patterns",
+      "value": 1024
+    },
+    {
+      "definition": "Distinct sorted unique gold_record_id tuples across multi-version questions per slot.",
+      "key": "pairs.count",
+      "value": 11
+    },
+    {
+      "definition": "Same as pairs.count, also adding single-version answerable gold_record_ids of those slots.",
+      "key": "pairs.count_with_single",
+      "value": 12
+    },
+    {
+      "definition": "Active TEST questions where the three rules agree with should_abstain.",
+      "key": "rules.test_agree",
+      "value": 100
+    },
+    {
+      "definition": "Dated active TEST questions with should_abstain != true.",
+      "key": "test.answerable",
+      "value": 72
+    },
+    {
+      "definition": "Active TEST questions with non-empty as_of or tax_year.",
+      "key": "test.dated",
+      "value": 92
+    },
+    {
+      "definition": "Dated active TEST questions with should_abstain == true.",
+      "key": "test.dated_abstain",
+      "value": 20
+    },
+    {
+      "definition": "Active TEST questions whose (act, unit) appears in DEV.jsonl.",
+      "key": "test.in_dev_sections",
+      "value": 79
+    },
+    {
+      "definition": "Active TEST questions (rows of split test in active slots).",
+      "key": "test.items",
+      "value": 100
+    },
+    {
+      "definition": "Answerable TEST questions whose section (act, unit) has > 1 printed version.",
+      "key": "test.multiversion",
+      "value": 40
+    },
+    {
+      "definition": "Distinct (act, unit) sections among multi-version TEST questions.",
+      "key": "test.multiversion_sections",
+      "value": 4
+    },
+    {
+      "definition": "Active TEST questions whose (act, unit) does not appear in DEV.jsonl.",
+      "key": "test.outside_dev_sections",
+      "value": 21
+    },
+    {
+      "definition": "Answerable TEST questions whose gold_record_id is also an answerable DEV item's gold_record_id.",
+      "key": "test.shared_gold",
+      "value": 49
+    },
+    {
+      "definition": "Answerable TEST questions that are not multi-version.",
+      "key": "test.singleversion",
+      "value": 32
+    },
+    {
+      "definition": "Active TEST questions with empty as_of and tax_year.",
+      "key": "test.undated",
+      "value": 8
+    }
+  ],
+  "sources": {
+    "dev": {
+      "path": "divergence/bench/items/DEV.jsonl",
+      "sha256": "7e0aca1ab6da9e826acf17f8838d5f22fc9f6d44dba41bebc3dac6f57e01cb85"
+    },
+    "mapping": {
+      "path": "divergence/statutes/MAPPING.csv",
+      "sha256": "192eba4d125dd181e3056e332806abffe189de905a8ff6e943868b1385603902"
+    },
+    "records": {
+      "file_count": 34,
+      "path": "divergence/statutes/records",
+      "sha256": "3f4b825f25717ee0c59b0d515e2e42c773ea6ddf6c1cf9c973724d27cc1cd8e8"
+    },
+    "slots": {
+      "path": "divergence/bench/slots/SLOTS-v1.csv",
+      "sha256": "aa2b98eef17931d62e2fe43c244eecbb4ded10fda43b6a357360c02386e7ac0f"
+    }
+  },
+  "version": 1
+}
