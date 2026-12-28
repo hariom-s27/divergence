@@ -21,6 +21,8 @@ date or tax year, and when a model should abstain. Gold comes from deterministic
 | verdict files for TEST and DEV (under `_local/`) | **no** | yes/no verdicts and a random secret |
 | `_local/scratch/` | **no** | helper scripts and scratch output |
 | `TEST-SEAL.json` | yes, once sealed | hashes of the TEST, DEV and verdict files, item and key counts |
+| `d79_facts.json` | yes | deterministic D79 counts, definitions and source SHA-256s (no TEST identifiers) |
+| `audit/2026-12-28_d79_simulation.json` | yes | 10,000-round D79 Annex A power and ±0.15 equivalence-interval simulation |
 
 Never put statute text into a public file. Nugget phrases live only under `_local/`.
 
@@ -164,3 +166,11 @@ What is public when:
 - After the results (owner decision P10f-18), `TEST.jsonl` (questions and key positions, no law text) and both
   verdict files with their secrets are published, so that anyone can recompute the hashes and the scores.
   Nugget phrases and section texts are law text and stay local in any case.
+
+## D79 facts and simulation (P11a)
+
+- `python -m divergence.bench_d79_facts --write`: checks every `[facts: ...]` count in `divergence/DECISION-D79.md` and writes `d79_facts.json` (refuses to overwrite or write on mismatch).
+- `python -m divergence.bench_d79_facts --check`: recomputes all D79 facts and compares against `d79_facts.json` and `divergence/DECISION-D79.md`.
+- `python -m divergence.bench_d79_facts --fill --sim divergence/bench/audit/2026-12-28_d79_simulation.json --date YYYY-MM-DD`: fills the date and simulation marks in `divergence/DECISION-D79.md` once (requires `rounds == 10000`, matching `slots_sha256`, no leftover `⟦`/`⟧`, and passing `--check`).
+- `python -m divergence.bench_d79_sim --rounds N`: runs the power and interval simulation and prints progress and summary without writing.
+- `python -m divergence.bench_d79_sim --write --date YYYY-MM-DD`: runs 10,000 rounds per setting/cell and writes `audit/<date>_d79_simulation.json` (refuses to overwrite or write non-10,000 rounds into `audit/`).
