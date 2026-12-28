@@ -1,0 +1,654 @@
+"""Tests for divergence.bench_run (12 prompt rows, locks, manifest, score, privacy)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from divergence import bench_run, llm_call
+from divergence.bench_d79_facts import sha256_lf
+from divergence.bench_passages import PassageIndex, build_passages, load_printed_versions
+from divergence.bench_score import DEFAULT_STATUTES_ROOT, DEFAULT_VERDICTS_DEV
+from divergence.bench_verdict import json_bytes, verdict_record
+
+PROMPT_FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "bench_prompt_rows.json"
+PROMPT_FIXTURE = json.loads(PROMPT_FIXTURE_PATH.read_text(encoding="utf-8"))
+PROMPT_V1 = bench_run.load_prompt(1)
+
+
+def _write_invented_statutes(root: Path, texts: dict[str, tuple[str, str, int, str, str]]) -> None:
+    """Create minimal statute record JSONs and body files under root."""
+    records_dir = root / "records"
+    records_dir.mkdir(parents=True, exist_ok=True)
+    for rid, (act, unit, version_id, start, text) in texts.items():
+        stem = rid.replace(":", "_")
+        body_path = root / "_local_text" / act / f"{stem}.txt"
+        body_path.parent.mkdir(parents=True, exist_ok=True)
+        raw = text.encode("utf-8")
+        body_path.write_bytes(raw)
+        rec = {
+            "record_id": rid,
+            "act": act,
+            "unit": unit,
+            "version_id": version_id,
+            "status": "amended",
+            "in_force_from": start,
+            "heading": f"Section {unit}",
+            "storage_mode": "local_only",
+            "body_chars": len(text),
+            "body_sha256": hashlib.sha256(raw).hexdigest(),
+        }
+        (records_dir / f"{stem}.json").write_text(
+            json.dumps(rec, indent=2), encoding="utf-8"
+        )
+
+
+def _write_jsonl(path: Path, items: list[dict]) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = "\n".join(json.dumps(item) for item in items) + "\n"
+    path.write_bytes(data.encode("utf-8"))
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def _make_fake_result(text: str, finish_reason: str = "stop", *, model_returned: str = "gpt-oss-120b-v1",
+                      in_tokens: int = 100, out_tokens: int = 20, reasoning_tokens: int | None = 5,
+                      attempts: int = 1, cached: bool = False) -> dict:
+    return {
+        "text": text,
+        "finish_reason": finish_reason,
+        "model_requested": "gpt-oss-120b",
+        "model_returned": model_returned,
+        "reasoning_effort": "medium",
+        "max_tokens": 8192,
+        "in_tokens": in_tokens,
+        "out_tokens": out_tokens,
+        "reasoning_tokens": reasoning_tokens,
+        "system_fingerprint": "fp_fake",
+        "called_at": "2026-12-29T00:00:00+00:00",
+        "elapsed_s": 0.1,
+        "attempts": attempts,
+        "reasoning_text": "invented internal thought",
+        "cached": cached,
+    }
+
+
+def _five_word_grams(text: str) -> set[tuple[str, ...]]:
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return {tuple(words[i:i + 5]) for i in range(max(0, len(words) - 4))}
+
+
+# ---------------------------------------------------------------- C3/C4: 12 prompt rows
+
+@pytest.mark.parametrize("row", PROMPT_FIXTURE["rows"], ids=[r["name"] for r in PROMPT_FIXTURE["rows"]])
+def test_prompt_fixture_row(row: dict):
+    replies = list(row["replies"])
+    sent: list[list[dict[str, str]]] = []
+
+    def fake_call(messages):
+        sent.append(messages)
+        rep = replies.pop(0)
+        return _make_fake_result(rep["text"], rep["finish_reason"])
+
+    outcome = bench_run.run_one_question(
+        row["question"],
+        PROMPT_FIXTURE["places"],
+        PROMPT_FIXTURE["records"],
+        PROMPT_V1,
+        fake_call,
+    )
+    expect = row["expect"]
+    assert len(sent) == len(expect["calls"])
+    assert sent == expect["calls"]
+    assert outcome["first_check"] == expect["first_check"]
+    assert outcome["final_check"] == expect["final_check"]
+    assert outcome["failed"] == expect["failed"]
+    assert outcome["passages"] == expect["passages"]
+
+
+def test_prompt_fixture_has_12_rows():
+    assert len(PROMPT_FIXTURE["rows"]) == 12
+
+
+def test_arm_and_prompt_use_question_text_only(tmp_path):
+    statutes_root = tmp_path / "statutes"
+    _write_invented_statutes(statutes_root, {
+        "act:1961:901:v1": (
+            "1961", "901", 1, "2020-04-01",
+            "A harbour keeper shall pay a lantern fee of five per cent on each sale {question}.",
+        ),
+        "act:1961:901:v2": (
+            "1961", "901", 2, "2024-07-01",
+            "A harbour keeper shall pay a lantern fee of seven per cent on each sale {passages}.",
+        ),
+    })
+    versions = load_printed_versions(statutes_root=statutes_root, expected_count=2)
+    index = PassageIndex(versions, build_passages(versions, 250))
+    visible = frozenset(versions)
+    q = "As in force on 1 April 2024, what was the lantern fee under section 901?"
+
+    item_a = {"item_id": "D-001-a", "question": q, "gold_record_id": "act:1961:901:v1", "nuggets": [1]}
+    item_b = {"item_id": "Z-999-z", "question": q, "gold_record_id": "scrambled", "notes": "secret", "nuggets": []}
+
+    places_a = bench_run.arm_b_places(item_a["question"], index, visible)
+    places_b = bench_run.arm_b_places(item_b["question"], index, visible)
+    msgs_a, pmap_a = bench_run.build_messages(item_a["question"], places_a, versions, PROMPT_V1)
+    msgs_b, pmap_b = bench_run.build_messages(item_b["question"], places_b, versions, PROMPT_V1)
+    assert msgs_a == msgs_b
+    assert pmap_a == pmap_b
+    assert "{question}" in msgs_a[1]["content"]
+    assert "{passages}" in msgs_a[1]["content"]
+    assert "in force from 1 April 2020" in msgs_a[1]["content"]
+    assert "in force from 1 July 2024" in msgs_a[1]["content"]
+
+    with pytest.raises(TypeError):
+        bench_run.arm_b_places(item_a, index, visible)  # type: ignore[arg-type]
+    with pytest.raises(TypeError):
+        bench_run.build_messages(item_a, places_a, versions, PROMPT_V1)  # type: ignore[arg-type]
+
+
+def test_prompt_token_guard_stops_before_call():
+    big_text = "x" * 90_000
+    versions = {"r1": {"act": "1961", "unit": "1", "start": "2020-04-01", "text": big_text}}
+    places = [[["r1", 0, len(big_text)]]]
+    called = False
+
+    def fake_call(_msgs):
+        nonlocal called
+        called = True
+        return _make_fake_result("ABSTAIN: UNCLEAR")
+
+    with pytest.raises(ValueError, match="prompt too large"):
+        bench_run.run_one_question("What?", places, versions, PROMPT_V1, fake_call)
+    assert called is False
+
+
+# ---------------------------------------------------------------- C5: locks, dry run, live, manifest
+
+def _setup_mini_env(tmp_path: Path):
+    statutes_root = tmp_path / "statutes"
+    body1 = "901. (1) A keeper shall pay a lantern fee of five per cent on each sale."
+    body2 = "901. (1) A keeper shall pay a lantern fee of seven per cent on each sale."
+    body3 = "902. (1) A boat master shall file a harbour slip within thirty days."
+    _write_invented_statutes(statutes_root, {
+        "act:1961:901:v1": ("1961", "901", 1, "2020-04-01", body1),
+        "act:1961:901:v2": ("1961", "901", 2, "2024-07-01", body2),
+        "act:1961:902:v1": ("1961", "902", 1, "2020-04-01", body3),
+    })
+    items = [
+        {
+            "item_id": "D-003-b",
+            "slot_id": "D-003",
+            "split": "dev",
+            "act": "1961",
+            "unit": "901",
+            "question": "As in force on 1 April 2023, is the lantern fee five per cent under section 901?",
+            "dated": True,
+            "should_abstain": False,
+            "abstain_category": None,
+            "gold_record_id": "act:1961:901:v1",
+            "notes": "",
+            "nuggets": [{"record_id": "act:1961:901:v1", "start": body1.index("lantern fee of five per cent"), "end": body1.index("lantern fee of five per cent") + len("lantern fee of five per cent")}],
+        },
+        {
+            "item_id": "D-006-a",
+            "slot_id": "D-006",
+            "split": "dev",
+            "act": "1961",
+            "unit": "901",
+            "question": "As in force on 1 August 2024, does section 901 fix a lantern fee of seven per cent?",
+            "dated": True,
+            "should_abstain": False,
+            "abstain_category": None,
+            "gold_record_id": "act:1961:901:v2",
+            "notes": "",
+            "nuggets": [{"record_id": "act:1961:901:v2", "start": body2.index("lantern fee of seven per cent"), "end": body2.index("lantern fee of seven per cent") + len("lantern fee of seven per cent")}],
+        },
+        {
+            "item_id": "D-009-b",
+            "slot_id": "D-009",
+            "split": "dev",
+            "act": "1961",
+            "unit": "902",
+            "question": "As in force on 1 April 2023, is a harbour slip required under section 902?",
+            "dated": True,
+            "should_abstain": False,
+            "abstain_category": None,
+            "gold_record_id": "act:1961:902:v1",
+            "notes": "",
+            "nuggets": [{"record_id": "act:1961:902:v1", "start": 28, "end": 68}],
+        },
+        {
+            "item_id": "D-013-a",
+            "slot_id": "D-013",
+            "split": "dev",
+            "act": "1961",
+            "unit": "902",
+            "question": "As in force on 1 April 2030, does section 902 apply to harbour slips?",
+            "dated": True,
+            "should_abstain": True,
+            "abstain_category": "stale",
+            "gold_record_id": None,
+            "notes": "",
+            "nuggets": [],
+        },
+        {
+            "item_id": "D-017-single",
+            "slot_id": "D-017",
+            "split": "dev",
+            "act": "1961",
+            "unit": "902",
+            "question": "As in force on 1 April 2023, what must a boat master file under section 902?",
+            "dated": True,
+            "should_abstain": False,
+            "abstain_category": None,
+            "gold_record_id": "act:1961:902:v1",
+            "notes": "",
+            "nuggets": [{"record_id": "act:1961:902:v1", "start": body3.index("boat master shall file"), "end": body3.index("boat master shall file") + len("boat master shall file")}],
+        },
+    ]
+    dev_path = tmp_path / "DEV.jsonl"
+    dev_sha = _write_jsonl(dev_path, items)
+    verdicts_obj = verdict_record(
+        "dev",
+        dev_sha,
+        {"D-003-b": "yes", "D-006-a": "no", "D-009-b": "yes"},
+    )
+    verdicts_bytes = json_bytes(verdicts_obj)
+    verdicts_path = tmp_path / "verdicts_dev.json"
+    verdicts_path.write_bytes(verdicts_bytes)
+    verdicts_sha = hashlib.sha256(verdicts_bytes).hexdigest()
+    seal_path = tmp_path / "TEST-SEAL.json"
+    seal_path.write_text(
+        json.dumps({"dev_items_sha256": dev_sha, "dev_verdicts_sha256": verdicts_sha}),
+        encoding="utf-8",
+    )
+    scorer_file = tmp_path / "bench_score.py"
+    scorer_file.write_text("# scorer v1\n", encoding="utf-8")
+    return {
+        "statutes_root": statutes_root,
+        "dev_path": dev_path,
+        "dev_sha": dev_sha,
+        "verdicts_path": verdicts_path,
+        "seal_path": seal_path,
+        "items": items,
+        "scorer_file": scorer_file,
+        "local_runs_dir": tmp_path / "local_runs",
+        "public_runs_dir": tmp_path / "public_runs",
+    }
+
+
+def test_dev_lock_rejects_bad_split_id_and_hash(tmp_path):
+    bad_split = tmp_path / "bad_split.jsonl"
+    sha1 = _write_jsonl(bad_split, [{"item_id": "D-001-a", "split": "test", "question": "q"}])
+    seal1 = tmp_path / "seal1.json"
+    seal1.write_text(json.dumps({"dev_items_sha256": sha1}), encoding="utf-8")
+    with pytest.raises(ValueError, match="split"):
+        bench_run.load_locked_dev_items(dev_path=bad_split, seal_path=seal1)
+
+    bad_id = tmp_path / "bad_id.jsonl"
+    sha2 = _write_jsonl(bad_id, [{"item_id": "T-001-a", "split": "dev", "question": "q"}])
+    seal2 = tmp_path / "seal2.json"
+    seal2.write_text(json.dumps({"dev_items_sha256": sha2}), encoding="utf-8")
+    with pytest.raises(ValueError, match="D-"):
+        bench_run.load_locked_dev_items(dev_path=bad_id, seal_path=seal2)
+
+    seal_bad = tmp_path / "seal_bad.json"
+    seal_bad.write_text(json.dumps({"dev_items_sha256": "0" * 64}), encoding="utf-8")
+    with pytest.raises(ValueError, match="SHA-256"):
+        bench_run.load_locked_dev_items(dev_path=bad_id, seal_path=seal_bad)
+
+
+@pytest.mark.parametrize("bad_name", ["ab", "A-bc", "bad name", "x" * 61, "a/b"])
+def test_validate_run_name_rejects_bad(bad_name):
+    with pytest.raises(ValueError):
+        bench_run.validate_run_name(bad_name)
+
+
+@pytest.mark.parametrize("bad_rep", [0, 4, -1, True])
+def test_validate_repeats_rejects_bad(bad_rep):
+    with pytest.raises(ValueError):
+        bench_run.validate_repeats(bad_rep)
+
+
+def test_dry_run_prints_counts_only_and_writes_nothing(tmp_path):
+    env = _setup_mini_env(tmp_path)
+    lines: list[str] = []
+    rc = bench_run.run_command(
+        "pilot-test",
+        "pilot",
+        2,
+        False,
+        dev_path=env["dev_path"],
+        seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"],
+        local_runs_dir=env["local_runs_dir"],
+        emit=lines.append,
+    )
+    assert rc == 0
+    assert not env["local_runs_dir"].exists()
+    out = "\n".join(lines)
+    assert "Questions: 5, repeats: 2" in out
+    assert "Likely cost" in out and "Highest cost" in out
+    assert "lantern fee" not in out.lower()
+    assert "harbour slip" not in out.lower()
+
+
+def test_estimate_formulas():
+    est = bench_run.estimate_prompts([4000, 6000], repeats=2)
+    assert est["max_chars"] == 6000
+    assert est["avg_chars"] == 5000.0
+    likely_in = 2 * (1000.0 + 1500.0)
+    likely_out = 2 * 2 * 1500
+    exp_likely_usd = (likely_in * 0.15 + likely_out * 0.60) / 1_000_000.0
+    assert est["likely_usd"] == pytest.approx(exp_likely_usd)
+    assert est["likely_inr"] == pytest.approx(exp_likely_usd * 93.5)
+
+    high_in = 2 * ((2 * 4000 / 3.0 + 8192) + (2 * 6000 / 3.0 + 8192))
+    high_out = 2 * 2 * (2 * 8192)
+    exp_high_usd = (high_in * 0.15 + high_out * 0.60) / 1_000_000.0
+    assert est["highest_usd"] == pytest.approx(exp_high_usd)
+    assert est["highest_inr"] == pytest.approx(exp_high_usd * 93.5)
+
+
+def test_live_order_git_env_and_yes_confirmation(tmp_path, monkeypatch):
+    env = _setup_mini_env(tmp_path)
+    called = False
+
+    def fake_call(*_args, **_kwargs):
+        nonlocal called
+        called = True
+        return _make_fake_result("ABSTAIN: UNCLEAR")
+
+    # 1. Dirty git stops before asking for YES.
+    def dirty_git(_root):
+        raise ValueError("git working tree is not clean")
+
+    with pytest.raises(ValueError, match="not clean"):
+        bench_run.run_command(
+            "live-test", "pilot", 1, True,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+            git_check_fn=dirty_git, call_text_fn=fake_call, input_fn=lambda _p: "YES",
+        )
+    assert not called
+
+    # 2. Missing env prints yes/no only and stops.
+    monkeypatch.delenv("AZURE_OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("AZURE_OPENAI_ENDPOINT", raising=False)
+    lines: list[str] = []
+    with pytest.raises(ValueError, match="missing Azure"):
+        bench_run.run_command(
+            "live-test", "pilot", 1, True,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+            git_check_fn=lambda _r: "commit1", call_text_fn=fake_call,
+            input_fn=lambda _p: "YES", emit=lines.append,
+        )
+    assert "Key set: no" in lines
+    assert "Endpoint set: no" in lines
+    assert not called
+
+    # 3. Not typing exact YES aborts cleanly without writing or calling.
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "invented-key-never-printed")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://demo.openai.azure.com")
+    lines2: list[str] = []
+    rc = bench_run.run_command(
+        "live-test", "pilot", 1, True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        git_check_fn=lambda _r: "commit1", call_text_fn=fake_call,
+        input_fn=lambda _p: "yes", emit=lines2.append,
+    )
+    assert rc == 1
+    assert "invented-key-never-printed" not in "\n".join(lines2)
+    assert not called
+    assert not env["local_runs_dir"].exists()
+
+
+def test_live_separate_caches_manifest_resume_commit_and_llm_error(tmp_path, monkeypatch):
+    env = _setup_mini_env(tmp_path)
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "invented-key")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://demo.openai.azure.com")
+
+    seen_cache_dirs: list[Path] = []
+    call_count = 0
+
+    def fake_call(messages, *, provider, model, max_tokens, reasoning_effort, cache_dir):
+        nonlocal call_count
+        call_count += 1
+        seen_cache_dirs.append(Path(cache_dir))
+        # Fail once on repeat 2, item 1 to test exit 1 + resume.
+        if call_count == 6:
+            raise llm_call.LLMError("simulated network failure")
+        return _make_fake_result("ABSTAIN: NOT_FOUND")
+
+    hashes = {
+        k: (env["dev_sha"] if k == bench_run.DEV_HASH_KEY else "a" * 64)
+        for k in bench_run.MANIFEST_HASH_PATHS
+    }
+
+    lines1: list[str] = []
+    rc1 = bench_run.run_command(
+        "resume-test", "pilot", 2, True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        git_check_fn=lambda _r: "commit_one",
+        manifest_hashes_fn=lambda _r: dict(hashes),
+        call_text_fn=fake_call, input_fn=lambda _p: "YES", emit=lines1.append,
+    )
+    assert rc1 == 1
+    assert call_count == 6
+    assert "ABSTAIN: NOT_FOUND" not in "\n".join(lines1)
+    assert any("LLMError" in line for line in lines1)
+
+    # Resume with a DIFFERENT git commit and SAME hashes, larger N=3 -> goes on!
+    rc2 = bench_run.run_command(
+        "resume-test", "pilot", 3, True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        git_check_fn=lambda _r: "commit_two_different",
+        manifest_hashes_fn=lambda _r: dict(hashes),
+        call_text_fn=fake_call, input_fn=lambda _p: "YES", emit=lambda _s: None,
+    )
+    assert rc2 == 0
+    # 5 finished from rep1 skipped + 1 failed on rep2 + 9 remaining (rep2: 5, rep3: 5) = 6 + 10 = 16.
+    assert call_count == 16
+    assert (env["local_runs_dir"] / "resume-test" / "rep1" / "calls") in seen_cache_dirs
+    assert (env["local_runs_dir"] / "resume-test" / "rep2" / "calls") in seen_cache_dirs
+    assert (env["local_runs_dir"] / "resume-test" / "rep3" / "calls") in seen_cache_dirs
+    manifest = json.loads((env["local_runs_dir"] / "resume-test" / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["repeats"] == 3
+    assert manifest["git_commit"] == "commit_one"
+
+    # Changed hash refuses to continue.
+    bad_hashes = dict(hashes)
+    bad_hashes["divergence/bench_passages.py"] = "b" * 64
+    with pytest.raises(ValueError, match="manifest mismatch"):
+        bench_run.run_command(
+            "resume-test", "pilot", 3, True,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+            git_check_fn=lambda _r: "commit_one",
+            manifest_hashes_fn=lambda _r: bad_hashes,
+            call_text_fn=fake_call, input_fn=lambda _p: "YES", emit=lambda _s: None,
+        )
+
+
+# ---------------------------------------------------------------- C6: score & public file privacy
+
+def test_score_public_file_privacy_scored_with_and_checks(tmp_path, monkeypatch):
+    env = _setup_mini_env(tmp_path)
+    monkeypatch.setenv("AZURE_OPENAI_API_KEY", "invented-key")
+    monkeypatch.setenv("AZURE_OPENAI_ENDPOINT", "https://demo.openai.azure.com")
+
+    # Replies include: right Yes, WRONG Yes (verdict is no), right Yes, abstain, and failed check!
+    scripted = {
+        "D-003-b": [
+            'ANSWER: Yes, lantern fee applies.\nQUOTE [P1]: "lantern fee of five per cent"',
+        ],
+        "D-006-a": [
+            # Wrong Yes/No word (verdict is "no") + a quote that passes check.
+            'ANSWER: Yes, wrong polarity lantern answer.\nQUOTE [P2]: "lantern fee of seven per cent"',
+        ],
+        "D-009-b": [
+            # Fails check both tries (invented Yes answer + bad quote).
+            'ANSWER: No, fabricated harbour text.\nQUOTE [P1]: "not present in this passage at all"',
+            'ANSWER: Yes, fabricated harbour text.\nQUOTE [P1]: "still not present in this passage"',
+        ],
+        "D-013-a": [
+            "ABSTAIN: BEYOND_CORPUS",
+        ],
+        "D-017-single": [
+            'ANSWER: Harbour slip.\nQUOTE [P1]: "boat master shall file"',
+        ],
+    }
+
+    def fake_call(messages, *, provider, model, max_tokens, reasoning_effort, cache_dir):
+        user_msg = messages[-1]["content"]
+        # Pick scripted reply by matching item question or retry turn.
+        if len(messages) > 2:
+            # Second try for D-009-b.
+            return _make_fake_result(scripted["D-009-b"][1], finish_reason="stop", attempts=2)
+        for iid, item in ((it["item_id"], it) for it in env["items"]):
+            if item["question"] in user_msg:
+                fr = "length" if iid == "D-017-single" else "stop"
+                return _make_fake_result(scripted[iid][0], finish_reason=fr)
+        raise AssertionError("unexpected prompt")
+
+    run_hashes = {
+        k: (env["dev_sha"] if k == bench_run.DEV_HASH_KEY else "c" * 64)
+        for k in bench_run.MANIFEST_HASH_PATHS
+    }
+    rc = bench_run.run_command(
+        "score-test", "pilot", 1, True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        git_check_fn=lambda _r: "commit_abc",
+        manifest_hashes_fn=lambda _r: dict(run_hashes),
+        call_text_fn=fake_call, input_fn=lambda _p: "YES", emit=lambda _s: None,
+    )
+    assert rc == 0
+
+    # Different scorer hash MUST NOT stop scoring; saved as scored_with next to run hashes.
+    new_scorer_sha = sha256_lf(env["scorer_file"])
+    assert new_scorer_sha != run_hashes[bench_run.SCORER_HASH_KEY]
+
+    lines: list[str] = []
+    rc_s = bench_run.score_command(
+        "score-test", True,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+        local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+        bench_score_path=env["scorer_file"], emit=lines.append,
+    )
+    assert rc_s == 0
+
+    pub_path = env["public_runs_dir"] / "score-test.json"
+    raw_pub = pub_path.read_text(encoding="utf-8")
+    pub = json.loads(raw_pub)
+    assert list(pub.keys())[0] == "note"
+    assert pub["note"] == "DEV, for tuning, not a result"
+    assert pub["manifest"]["scored_with"] == new_scorer_sha
+    assert pub["manifest"]["hashes"][bench_run.SCORER_HASH_KEY] == "c" * 64
+
+    # No standalone yes/no word anywhere in the public file or console output.
+    assert re.search(r"\b(?:yes|no)\b", raw_pub, re.IGNORECASE) is None
+    console = "\n".join(lines)
+    assert re.search(r"\b(?:yes|no)\b", console, re.IGNORECASE) is None
+
+    # No 5-word run from any passage, question, or reply appears in the public file.
+    pub_grams = _five_word_grams(raw_pub)
+    texts_to_check = [item["question"] for item in env["items"]]
+    for reps in scripted.values():
+        texts_to_check.extend(reps)
+    for body_file in (env["statutes_root"] / "_local_text").rglob("*.txt"):
+        texts_to_check.append(body_file.read_text(encoding="utf-8"))
+    for txt in texts_to_check:
+        assert pub_grams.isdisjoint(_five_word_grams(txt))
+
+    # Failed quote recorded as {"found": false}; passed quotes have record_id/start/end/sha256.
+    by_id = {r["item_id"]: r for r in pub["replies"]}
+    assert by_id["D-009-b"]["failed"] is True
+    assert by_id["D-009-b"]["quotes"] == [{"found": False}]
+    assert by_id["D-003-b"]["quotes"][0]["record_id"] == "act:1961:901:v1"
+    assert set(by_id["D-003-b"]["quotes"][0]) == {"record_id", "start", "end", "sha256"}
+    assert by_id["D-006-a"]["outcome"] == "wrong"
+    assert "VERDICT" in by_id["D-006-a"]["reasons"]
+    assert pub["counts"]["second_tries"] == 1
+    assert pub["counts"]["failed_checks"] == 1
+    assert pub["counts"]["cut"] == 1
+    assert pub["counts"]["network_retries"] == 1
+
+    # Refuse to overwrite existing public file.
+    with pytest.raises(FileExistsError):
+        bench_run.score_command(
+            "score-test", True,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+            local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+            bench_score_path=env["scorer_file"], emit=lambda _s: None,
+        )
+
+    # Different DEV.jsonl hash in manifest STOPS scoring.
+    mpath = env["local_runs_dir"] / "score-test" / "manifest.json"
+    orig_manifest = json.loads(mpath.read_text(encoding="utf-8"))
+    bad_manifest = json.loads(json.dumps(orig_manifest))
+    bad_manifest["hashes"][bench_run.DEV_HASH_KEY] = "0" * 64
+    mpath.write_text(json.dumps(bad_manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="DEV.jsonl"):
+        bench_run.score_command(
+            "score-test", False,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+            local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+            bench_score_path=env["scorer_file"], emit=lambda _s: None,
+        )
+    mpath.write_text(json.dumps(orig_manifest), encoding="utf-8")
+
+    # Tampered saved final_check stops and names ONLY item_id and repeat.
+    rpath = env["local_runs_dir"] / "score-test" / "rep1" / "D-003-b.json"
+    saved = json.loads(rpath.read_text(encoding="utf-8"))
+    orig_saved = json.loads(json.dumps(saved))
+    saved["failed"] = True
+    rpath.write_text(json.dumps(saved), encoding="utf-8")
+    with pytest.raises(ValueError) as exc_info:
+        bench_run.score_command(
+            "score-test", False,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+            local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+            bench_score_path=env["scorer_file"], emit=lambda _s: None,
+        )
+    assert "D-003-b" in str(exc_info.value)
+    assert "repeat 1" in str(exc_info.value)
+    assert "lantern" not in str(exc_info.value).lower()
+    rpath.write_text(json.dumps(orig_saved), encoding="utf-8")
+
+    # Missing reply file stops scoring.
+    rpath.unlink()
+    with pytest.raises(ValueError, match="missing saved reply"):
+        bench_run.score_command(
+            "score-test", False,
+            dev_path=env["dev_path"], seal_path=env["seal_path"],
+            verdicts_path=env["verdicts_path"], statutes_root=env["statutes_root"],
+            local_runs_dir=env["local_runs_dir"], public_runs_dir=env["public_runs_dir"],
+            bench_score_path=env["scorer_file"], emit=lambda _s: None,
+        )
+
+
+def _real_dev_inputs_present() -> bool:
+    local_dir = DEFAULT_STATUTES_ROOT / "_local_text"
+    return local_dir.is_dir() and any(local_dir.rglob("*.txt")) and DEFAULT_VERDICTS_DEV.is_file()
+
+
+@pytest.mark.skipif(not _real_dev_inputs_present(), reason="local statute texts or DEV verdicts absent")
+def test_real_dev_dry_run_pilot_and_tuning_counts_only():
+    lines_p: list[str] = []
+    assert bench_run.run_command("pilot-b", "pilot", 1, False, emit=lines_p.append) == 0
+    assert any("Questions: 5, repeats: 1" in ln for ln in lines_p)
+    lines_t: list[str] = []
+    assert bench_run.run_command("dev-b", "tuning", 3, False, emit=lines_t.append) == 0
+    assert any("Questions: 30, repeats: 3" in ln for ln in lines_t)

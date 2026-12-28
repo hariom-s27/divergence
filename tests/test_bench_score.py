@@ -669,3 +669,30 @@ def test_b2_3_189_words_ambiguous_piece_inside_and_outside():
     res_bad = score_reply(item, parsed_bad, False, passages, records, None, budget=180)
     assert res_bad.outcome == "wrong"
     assert res_bad.reasons == ["NOT_COVERED"]
+
+
+# ---------------------------------------------------------------- C1 number rules (11 tests)
+
+@pytest.mark.parametrize(
+    "text, exp_rates, exp_money, exp_dates, exp_durations",
+    [
+        ("ten thousand crore", set(), {Fraction(100_000_000_000)}, set(), set()),
+        ("one lakh crore rupees", set(), {Fraction(1_000_000_000_000)}, set(), set()),
+        ("\u20b91.5 lakh crore", set(), {Fraction(1_500_000_000_000)}, set(), set()),
+        ("one thousand crore rupees", set(), {Fraction(10_000_000_000)}, set(), set()),
+        ("ten thousand crore fifty lakh rupees", set(), {Fraction(100_005_000_000)}, set(), set()),
+        ("Rs. 2,500 crore", set(), {Fraction(25_000_000_000)}, set(), set()),
+        ("one hundred and fifty lakh rupees", set(), {Fraction(15_000_000)}, set(), set()),
+        ("twenty lakh and 2,50,000", set(), {Fraction(2_000_000)}, set(), set()),
+        ("twenty lakh and 2024-25", set(), {Fraction(2_000_000)}, set(), set()),
+        ("two lakh and fifty rupees", set(), {Fraction(200_050)}, set(), set()),
+        ("Rs 1 lakh 20 thousand and 500", set(), {Fraction(120_500)}, set(), set()),
+    ],
+)
+def test_c1_read_values_and_durations(text: str, exp_rates, exp_money, exp_dates, exp_durations):
+    rates, money, dates = read_values(text)
+    durations = read_durations(text)
+    assert rates == exp_rates
+    assert money == exp_money
+    assert dates == exp_dates
+    assert durations == exp_durations

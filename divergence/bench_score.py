@@ -138,8 +138,7 @@ _WORD_VAL = rf"(?:(?:{_TENS_ALT})(?:[-\s]+(?:one|two|three|four|five|six|seven|e
 _NUM_ATOM = rf"(?:{_DIGIT_NUM}|{_WORD_VAL})"
 _NUM_BODY = (
     rf"{_NUM_ATOM}"
-    rf"(?:\s+(?:{_SCALE_ALT})(?:(?:\s+and)?\s+{_NUM_ATOM})*)*"
-    rf"(?:\s+(?:{_SCALE_ALT}))?"
+    rf"(?:\s+(?:{_SCALE_ALT})+(?:(?:\s+and)?\s+{_NUM_ATOM})*)*"
 )
 _NUM_SEQ_RE = re.compile(rf"(?<![a-z0-9./]){_NUM_BODY}(?![a-z0-9])")
 _DIGIT_OR_WORD_RE = re.compile(rf"{_DIGIT_NUM}|{_WORD_VAL}|{_SCALE_ALT}|and")
@@ -409,6 +408,25 @@ def _split_number_groups(phrase: str) -> list[tuple[Fraction, int, int, int, boo
             current = (current if current else Fraction(1)) * 100
         elif tok in _BIG_SCALES:
             scale = SCALE_WORDS[tok]
+            if (
+                current == 0
+                and g_start == m.start()
+                and groups
+                and groups[-1][1] > 0
+                and scale > groups[-1][1]
+                and phrase[groups[-1][3]:m.start()] != ""
+                and phrase[groups[-1][3]:m.start()].strip(" ") == ""
+            ):
+                prev_val, _prev_rank, prev_gs, _prev_ge, prev_ind = groups[-1]
+                groups[-1] = (
+                    prev_val * scale,
+                    scale,
+                    prev_gs,
+                    m.end(),
+                    prev_ind or (tok in INDIAN_SCALES),
+                )
+                g_start = None
+                continue
             current = (current if current else Fraction(1)) * scale
             groups.append((current, scale, g_start, m.end(), tok in INDIAN_SCALES))
             current = Fraction(0)
@@ -422,12 +440,34 @@ def _split_number_groups(phrase: str) -> list[tuple[Fraction, int, int, int, boo
 
 def _combine_descending(
     groups: list[tuple[Fraction, int, int, int, bool]],
+    phrase: str = "",
+    full_text: str = "",
+    offset: int = 0,
 ) -> list[tuple[Fraction, int, int, int, bool]]:
-    """Join consecutive groups only when the next group's unit_rank is strictly smaller."""
+    """Join consecutive groups only when the next group's unit_rank is strictly smaller.
+
+    A unitless following number (rank == 0) joins only if its value is strictly smaller
+    than the preceding unit rank, and never if it ends in digits followed directly by '-'
+    and a digit.
+    """
     combined: list[tuple[Fraction, int, int, int, bool]] = []
     for val, rank, gs, ge, has_ind in groups:
         if combined and rank < combined[-1][1]:
-            prev_val, _prev_rank, prev_gs, _prev_ge, prev_ind = combined[-1]
+            prev_val, prev_rank, prev_gs, _prev_ge, prev_ind = combined[-1]
+            if rank == 0:
+                if val >= prev_rank:
+                    combined.append((val, rank, gs, ge, has_ind))
+                    continue
+                end_abs = offset + ge
+                if (
+                    phrase
+                    and phrase[ge - 1:ge].isdigit()
+                    and end_abs + 1 < len(full_text)
+                    and full_text[end_abs] == "-"
+                    and full_text[end_abs + 1].isdigit()
+                ):
+                    combined.append((val, rank, gs, ge, has_ind))
+                    continue
             combined[-1] = (prev_val + val, rank, prev_gs, ge, prev_ind or has_ind)
         else:
             combined.append((val, rank, gs, ge, has_ind))
@@ -513,21 +553,21 @@ def _extract_values(text: str) -> tuple[set[Fraction], set[Fraction], set[date],
     # 5. Money: currency prefix, rupee(s) suffix, standalone lakh/crore.
     work = "".join(chars)
     for m in MONEY_PREFIX_RE.finditer(work):
-        chunks = _combine_descending(_split_number_groups(m.group(1)))
+        chunks = _combine_descending(_split_number_groups(m.group(1)), m.group(1), work, m.start(1))
         val, _rank, _gs, ge, _ind = chunks[0]
         money.add(val)
         _mask_spans(chars, m.start(), m.start(1) + ge)
 
     work = "".join(chars)
     for m in MONEY_SUFFIX_RE.finditer(work):
-        chunks = _combine_descending(_split_number_groups(m.group(1)))
+        chunks = _combine_descending(_split_number_groups(m.group(1)), m.group(1), work, m.start(1))
         val, _rank, gs, _ge, _ind = chunks[-1]
         money.add(val)
         _mask_spans(chars, m.start(1) + gs, m.end())
 
     work = "".join(chars)
     for m in MONEY_SCALE_RE.finditer(work):
-        chunks = _combine_descending(_split_number_groups(m.group(0)))
+        chunks = _combine_descending(_split_number_groups(m.group(0)), m.group(0), work, m.start())
         for val, _rank, gs, ge, has_ind in chunks:
             if has_ind:
                 money.add(val)
