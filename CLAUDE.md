@@ -24,7 +24,7 @@ If a request conflicts with a rule here, stop and ask the owner.
 - Printing or typing API keys: not in commands, files, chat, logs or screenshots.
   Check a key only with [bool]$env:FEATHERLESS_API_KEY.
 - meta-llama/* models: they return 403 on this account (D43).
-- Fallback providers (D44). Featherless only; never switch provider silently.
+- Fallback providers (D44). The old pipeline uses Featherless only; the benchmark arms use Azure only (D79 amendment of 29 December 2026). Never switch provider silently.
 - LLM-as-judge scoring. Scores come from deterministic code.
 - Deleting or overwriting any file without the owner's explicit yes for that file, by name.
 

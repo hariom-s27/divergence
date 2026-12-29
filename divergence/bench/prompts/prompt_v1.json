@@ -1,0 +1,12 @@
+{
+ "prompt_version": 1,
+ "system": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember.",
+ "passage_head": "[{pid}] Income-tax Act, {act} | section {unit} | in force from {start}",
+ "message": "LAW PASSAGES\n\n{passages}\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\n{question}\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>",
+ "no_reply": "(no reply)",
+ "retry": {
+  "FORM": "Your reply did not have one of the two allowed forms. Reply again in one of them.",
+  "QUOTE": "At least one quote does not stand word for word in the passage you named. Reply again and copy the words exactly.",
+  "YES_NO": "This question can be answered with yes or no. Reply again and begin the ANSWER line with Yes or No."
+ }
+}

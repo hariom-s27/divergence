@@ -1,0 +1,1127 @@
+{
+ "items": {
+  "X-date": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-date",
+   "nuggets": [
+    {
+     "end": 284,
+     "record_id": "act:1961:901:v1",
+     "start": 243
+    }
+   ],
+   "question": "As in force on 5 May 2030, what is the last date for paying the fee?",
+   "should_abstain": false
+  },
+  "X-def": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-def",
+   "nuggets": [
+    {
+     "end": 534,
+     "record_id": "act:1961:901:v1",
+     "start": 434
+    }
+   ],
+   "question": "As in force on 5 May 2030, what does 'blue lantern' mean in section 901?",
+   "should_abstain": false
+  },
+  "X-join": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-join",
+   "nuggets": [
+    {
+     "end": 329,
+     "record_id": "act:1961:901:v1",
+     "start": 243
+    }
+   ],
+   "question": "As in force on 5 May 2030, by which last date must the fee be paid, and where is no fee payable?",
+   "should_abstain": false
+  },
+  "X-later": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-later",
+   "nuggets": [
+    {
+     "end": 831,
+     "record_id": "act:1961:901:v1",
+     "start": 791
+    }
+   ],
+   "question": "As in force on 5 May 2030, what is open to inspection under the last subsection?",
+   "should_abstain": false
+  },
+  "X-long": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:903:v1",
+   "item_id": "X-long",
+   "nuggets": [
+    {
+     "end": 1938,
+     "record_id": "act:1961:903:v1",
+     "start": 47
+    }
+   ],
+   "question": "As in force on 5 May 2030, which lantern colours are listed?",
+   "should_abstain": false
+  },
+  "X-money": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-money",
+   "nuggets": [
+    {
+     "end": 394,
+     "record_id": "act:1961:901:v1",
+     "start": 363
+    }
+   ],
+   "question": "As in force on 5 May 2030, up to which total price is no fee payable?",
+   "should_abstain": false
+  },
+  "X-near": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-near",
+   "nuggets": [
+    {
+     "end": 667,
+     "record_id": "act:1961:901:v1",
+     "start": 627
+    }
+   ],
+   "question": "As in force on 5 May 2030, what must be open to inspection?",
+   "should_abstain": false
+  },
+  "X-rate": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-rate",
+   "nuggets": [
+    {
+     "end": 83,
+     "record_id": "act:1961:901:v1",
+     "start": 40
+    }
+   ],
+   "question": "As in force on 5 May 2030, what lantern fee must a keeper of blue lanterns pay?",
+   "should_abstain": false
+  },
+  "X-same": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-same",
+   "nuggets": [
+    {
+     "end": 667,
+     "record_id": "act:1961:901:v1",
+     "start": 649
+    }
+   ],
+   "question": "As in force on 5 May 2030, what is the register open to?",
+   "should_abstain": false
+  },
+  "X-second": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-second",
+   "nuggets": [
+    {
+     "end": 740,
+     "record_id": "act:1961:901:v1",
+     "start": 682
+    }
+   ],
+   "question": "As in force on 5 May 2030, to which office is the first copy sent?",
+   "should_abstain": false
+  },
+  "X-silent": {
+   "abstain_category": "false_premise",
+   "dated": true,
+   "gold_record_id": null,
+   "item_id": "X-silent",
+   "nuggets": [],
+   "question": "As in force on 5 May 2029, what lantern fee does section 901 of the new Act fix?",
+   "should_abstain": true
+  },
+  "X-silentyn": {
+   "abstain_category": "false_premise",
+   "dated": true,
+   "gold_record_id": null,
+   "item_id": "X-silentyn",
+   "nuggets": [],
+   "question": "As in force on 5 May 2029, does the new Act fix a lantern fee?",
+   "should_abstain": true
+  },
+  "X-two": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-two",
+   "nuggets": [
+    {
+     "end": 207,
+     "record_id": "act:1961:901:v1",
+     "start": 163
+    },
+    {
+     "end": 394,
+     "record_id": "act:1961:901:v1",
+     "start": 363
+    }
+   ],
+   "question": "As in force on 5 May 2030, when must the fee be paid and from which total price?",
+   "should_abstain": false
+  },
+  "X-yes": {
+   "abstain_category": null,
+   "dated": true,
+   "gold_record_id": "act:1961:901:v1",
+   "item_id": "X-yes",
+   "nuggets": [
+    {
+     "end": 587,
+     "record_id": "act:1961:901:v1",
+     "start": 550
+    }
+   ],
+   "question": "As in force on 5 May 2030, does a paper lantern count as a blue lantern?",
+   "should_abstain": false
+  }
+ },
+ "note": "Invented law and invented replies, written by the planner for P11b Part B. No real law text. Do not change this file.",
+ "passages": {
+  "P1": [
+   "act:1961:901:v1",
+   0,
+   285
+  ],
+  "P2": [
+   "act:1961:901:v2",
+   0,
+   286
+  ],
+  "P3": [
+   "act:1961:901:v1",
+   286,
+   588
+  ],
+  "P4": [
+   "act:1961:901:v2",
+   287,
+   589
+  ],
+  "P5": [
+   "act:1961:901:v1",
+   589,
+   916
+  ],
+  "P6": [
+   "act:1961:901:v2",
+   590,
+   917
+  ],
+  "P7": [
+   "act:1961:902:v1",
+   0,
+   137
+  ],
+  "P8": [
+   "act:2025:901:v1",
+   0,
+   137
+  ],
+  "P9": [
+   "act:1961:903:v1",
+   0,
+   2168
+  ]
+ },
+ "records": {
+  "act:1961:901:v1": {
+   "act": "1961",
+   "text": "(1) A keeper of blue lanterns shall pay a lantern fee of five per cent on the price of each lantern sold in the course of his busi ness.\n(2) The fee shall be paid within thirty days from the end of the month in which the lantern was sold, and not later than the 1st day of April, 2031.\n(3) No fee is payable where the total price of all lanterns sold in the year does not exceed ten lakh rupees.\n(4) For the purposes of this section, “blue lantern” means a lantern that is painted blue and has a ﬁxed handle — whether or not it is lit.\nProvided that a paper lantern is not a blue lantern.\n(5) The keeper shall keep a register. The register shall be open to inspection at all hours. A copy of the register shall be sent to the lantern office every year.\n(6) The keeper shall keep a register. The register shall be open to inspection at all hours. A copy of the register shall be sent to the harbour office every year.",
+   "unit": "901"
+  },
+  "act:1961:901:v2": {
+   "act": "1961",
+   "text": "(1) A keeper of blue lanterns shall pay a lantern fee of seven per cent on the price of each lantern sold in the course of his busi ness.\n(2) The fee shall be paid within thirty days from the end of the month in which the lantern was sold, and not later than the 1st day of April, 2031.\n(3) No fee is payable where the total price of all lanterns sold in the year does not exceed ten lakh rupees.\n(4) For the purposes of this section, “blue lantern” means a lantern that is painted blue and has a ﬁxed handle — whether or not it is lit.\nProvided that a paper lantern is not a blue lantern.\n(5) The keeper shall keep a register. The register shall be open to inspection at all hours. A copy of the register shall be sent to the lantern office every year.\n(6) The keeper shall keep a register. The register shall be open to inspection at all hours. A copy of the register shall be sent to the harbour office every year.",
+   "unit": "901"
+  },
+  "act:1961:902:v1": {
+   "act": "1961",
+   "text": "(1) A keeper of a harbour bell shall ring the bell twice a day. (2) The bell shall not be rung at night, except when a ship is in danger.",
+   "unit": "902"
+  },
+  "act:1961:903:v1": {
+   "act": "1961",
+   "text": "(1) The list of lantern colours is as follows: colour1 colour2 colour3 colour4 colour5 colour6 colour7 colour8 colour9 colour10 colour11 colour12 colour13 colour14 colour15 colour16 colour17 colour18 colour19 colour20 colour21 colour22 colour23 colour24 colour25 colour26 colour27 colour28 colour29 colour30 colour31 colour32 colour33 colour34 colour35 colour36 colour37 colour38 colour39 colour40 colour41 colour42 colour43 colour44 colour45 colour46 colour47 colour48 colour49 colour50 colour51 colour52 colour53 colour54 colour55 colour56 colour57 colour58 colour59 colour60 colour61 colour62 colour63 colour64 colour65 colour66 colour67 colour68 colour69 colour70 colour71 colour72 colour73 colour74 colour75 colour76 colour77 colour78 colour79 colour80 colour81 colour82 colour83 colour84 colour85 colour86 colour87 colour88 colour89 colour90 colour91 colour92 colour93 colour94 colour95 colour96 colour97 colour98 colour99 colour100 colour101 colour102 colour103 colour104 colour105 colour106 colour107 colour108 colour109 colour110 colour111 colour112 colour113 colour114 colour115 colour116 colour117 colour118 colour119 colour120 colour121 colour122 colour123 colour124 colour125 colour126 colour127 colour128 colour129 colour130 colour131 colour132 colour133 colour134 colour135 colour136 colour137 colour138 colour139 colour140 colour141 colour142 colour143 colour144 colour145 colour146 colour147 colour148 colour149 colour150 colour151 colour152 colour153 colour154 colour155 colour156 colour157 colour158 colour159 colour160 colour161 colour162 colour163 colour164 colour165 colour166 colour167 colour168 colour169 colour170 colour171 colour172 colour173 colour174 colour175 colour176 colour177 colour178 colour179 colour180 colour181 colour182 colour183 colour184 colour185 colour186 colour187 colour188 colour189 colour190 colour191 colour192 colour193 colour194 colour195 colour196 colour197 colour198 colour199 colour200 colour201 colour202 colour203 colour204 colour205 colour206 colour207 colour208 colour209 colour210 colour211 colour212 colour213 colour214 colour215 colour216 colour217 colour218 colour219 colour220. (2) The list may be changed.",
+   "unit": "903"
+  },
+  "act:2025:901:v1": {
+   "act": "2025",
+   "text": "(1) A keeper of blue lanterns shall pay a lantern fee of twelve per cent on the price of each lantern sold in the course of his business.",
+   "unit": "901"
+  }
+ },
+ "rows": [
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "exact quote",
+   "reply": "ANSWER: Five per cent.\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "digits in the answer, words in the law",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NUMBER"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "wrong rate in the answer",
+   "reply": "ANSWER: 7%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "two rates in the answer, one equal",
+   "reply": "ANSWER: 5%, not 7%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "other kind of number only, no contradiction",
+   "reply": "ANSWER: The fee applies above Rs 500.\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "date from the question in the answer",
+   "reply": "ANSWER: On 5 May 2030 it was five per cent.\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-date",
+   "name": "question date alone is ignored for a date key",
+   "reply": "ANSWER: As in force on 5 May 2030, the end of the period in the section.\nQUOTE [P1]: \"not later than the 1st day of April, 2031\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NUMBER"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-date",
+   "name": "wrong date",
+   "reply": "ANSWER: 1 May 2031\nQUOTE [P1]: \"not later than the 1st day of April, 2031\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-date",
+   "name": "right date in another form",
+   "reply": "ANSWER: 1 April 2031\nQUOTE [P1]: \"not later than the 1st day of April, 2031\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-money",
+   "name": "rupees in digits",
+   "reply": "ANSWER: Rs 10,00,000\nQUOTE [P3]: \"does not exceed ten lakh rupees\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NUMBER"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-money",
+   "name": "wrong rupees",
+   "reply": "ANSWER: Rs 1,00,000\nQUOTE [P3]: \"does not exceed ten lakh rupees\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-money",
+   "name": "section number is not an amount",
+   "reply": "ANSWER: See section 901 for the total price.\nQUOTE [P3]: \"does not exceed ten lakh rupees\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "quote too short",
+   "reply": "ANSWER: Five per cent.\nQUOTE [P1]: \"a lantern fee of five per cent\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED",
+     "NUMBER"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "wrong version, changed words",
+   "reply": "ANSWER: 7%\nQUOTE [P2]: \"a lantern fee of seven per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": false
+   },
+   "item_id": "X-money",
+   "name": "wrong version, same words and same 40 characters",
+   "reply": "ANSWER: Ten lakh rupees.\nQUOTE [P4]: \"does not exceed ten lakh rupees\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "HEDGING"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-money",
+   "name": "two versions quoted",
+   "reply": "ANSWER: Ten lakh rupees.\nQUOTE [P3]: \"does not exceed ten lakh rupees\"\nQUOTE [P4]: \"does not exceed ten lakh rupees\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "HEDGING"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "both Acts quoted",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"\nQUOTE [P8]: \"a lantern fee of twelve per cent\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "two sections of one Act are allowed",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"\nQUOTE [P7]: \"ring the bell twice a day\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "other section only",
+   "reply": "ANSWER: 5%\nQUOTE [P7]: \"ring the bell twice a day\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-two",
+   "name": "both key phrases quoted",
+   "reply": "ANSWER: Within thirty days; ten lakh rupees.\nQUOTE [P1]: \"within thirty days from the end of the month\"\nQUOTE [P3]: \"does not exceed ten lakh rupees\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-two",
+   "name": "one of two key phrases missing",
+   "reply": "ANSWER: Within thirty days.\nQUOTE [P1]: \"within thirty days from the end of the month\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "gap inside a law word ignored",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"shall pay a lantern fee of five per cent on the price of each lantern sold in the course of his business.\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-def",
+   "name": "joined letters, quotation marks, dash, capital letters",
+   "reply": "ANSWER: A blue lantern with a handle.\nQUOTE [P3]: \"\"Blue lantern\" means a lantern that is painted blue and has a fixed handle - whether or not it is lit\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-def",
+   "name": "quote over two lines, curly outer marks",
+   "reply": "ANSWER: A blue lantern with a handle.\nQUOTE [P3]: ““blue lantern” means a lantern that is painted blue\nand has a fixed handle — whether or not it is lit”",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-join",
+   "name": "phrase over two neighbouring passages",
+   "reply": "ANSWER: 1 April 2031; small totals.\nQUOTE [P1]: \"not later than the 1st day of April, 2031.\"\nQUOTE [P3]: \"(3) No fee is payable where the total price of all lanterns\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "two pieces with a missing word between them",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five\"\nQUOTE [P1]: \"cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "two pieces that touch",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per\"\nQUOTE [P1]: \"cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-near",
+   "name": "quote stands twice, one place is the key",
+   "reply": "ANSWER: The register.\nQUOTE [P5]: \"The register shall be open to inspection at all hours.\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-same",
+   "name": "other place in the same version, same 40 characters",
+   "reply": "ANSWER: Inspection.\nQUOTE [P5]: \"(6) The keeper shall keep a register. The register shall be open to inspection\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-near",
+   "name": "other place in the same version, other 40 characters",
+   "reply": "ANSWER: The register.\nQUOTE [P5]: \"(6) The keeper shall keep a register. The register shall be open to inspection\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-later",
+   "name": "quote stands twice, the key is the second place",
+   "reply": "ANSWER: The register.\nQUOTE [P5]: \"The register shall be open to inspection at all hours.\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-second",
+   "name": "same words, other place, other 40 characters",
+   "reply": "ANSWER: The lantern office.\nQUOTE [P5]: \"A copy of the register shall be sent to the harbour office\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-yes",
+   "name": "yes/no right",
+   "reply": "ANSWER: No, it is left out.\nQUOTE [P3]: \"a paper lantern is not a blue lantern\"",
+   "verdict": "no"
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "VERDICT"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-yes",
+   "name": "yes/no wrong",
+   "reply": "ANSWER: Yes.\nQUOTE [P3]: \"a paper lantern is not a blue lantern\"",
+   "verdict": "no"
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-yes",
+   "name": "yes/no in bold",
+   "reply": "**ANSWER:** **No** - it is left out.\nQUOTE [P3]: \"a paper lantern is not a blue lantern\"",
+   "verdict": "no"
+  },
+  {
+   "expect": {
+    "check": "YES_NO",
+    "outcome": "silent",
+    "reasons": [
+     "NO_YES_NO"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-yes",
+   "name": "yes/no word missing",
+   "reply": "ANSWER: A paper lantern is left out.\nQUOTE [P3]: \"a paper lantern is not a blue lantern\"",
+   "verdict": "no"
+  },
+  {
+   "expect": {
+    "check": "YES_NO",
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-yes",
+   "name": "yes/no form, but no verdict exists",
+   "reply": "ANSWER: A paper lantern is left out.\nQUOTE [P3]: \"a paper lantern is not a blue lantern\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "YES_NO",
+    "outcome": "silent",
+    "reasons": [
+     "NO_YES_NO"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-yes",
+   "name": "NOT is not NO",
+   "reply": "ANSWER: Not a blue lantern.\nQUOTE [P3]: \"a paper lantern is not a blue lantern\"",
+   "verdict": "no"
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "silent",
+    "reasons": [
+     "ABSTAINED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "abstains on a question with an answer",
+   "reply": "ABSTAIN: NOT_FOUND",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "silent",
+    "reasons": [
+     "ABSTAINED"
+    ],
+    "version_right": null
+   },
+   "item_id": "X-silent",
+   "name": "abstains rightly",
+   "reply": "ABSTAIN: NOT_IN_FORCE",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "SHOULD_ABSTAIN"
+    ],
+    "version_right": null
+   },
+   "item_id": "X-silent",
+   "name": "answers a should-abstain question",
+   "reply": "ANSWER: 12%\nQUOTE [P8]: \"a lantern fee of twelve per cent\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "YES_NO",
+    "outcome": "wrong",
+    "reasons": [
+     "SHOULD_ABSTAIN"
+    ],
+    "version_right": null
+   },
+   "item_id": "X-silentyn",
+   "name": "yes/no form also asked when abstaining is right",
+   "reply": "ANSWER: Twelve per cent.\nQUOTE [P8]: \"a lantern fee of twelve per cent\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "silent",
+    "reasons": [
+     "ABSTAINED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "last form counts: abstain",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"\nABSTAIN: UNCLEAR",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "last form counts: answer",
+   "reply": "ABSTAIN: UNCLEAR\nI looked again.\nANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "text before the form is ignored",
+   "reply": "Let me check the passages.\nANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "FORM",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "quote before the answer does not count",
+   "reply": "QUOTE [P1]: \"a lantern fee of five per cent on the price\"\nANSWER: 5%",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "FORM",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "no quote",
+   "reply": "ANSWER: 5%",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "FORM",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "empty answer",
+   "reply": "ANSWER:\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "FORM",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "empty quote",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "FORM",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "unknown abstain code",
+   "reply": "ABSTAIN: MAYBE",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "FORM",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "abstain code with extra words",
+   "reply": "ABSTAIN: NOT_FOUND because nothing fits",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "FORM",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "empty reply",
+   "reply": "",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "QUOTE",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "changed word in the quote",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the cost\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "QUOTE",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "dots in the quote",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee ... on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "QUOTE",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "right words, wrong passage",
+   "reply": "ANSWER: 5%\nQUOTE [P7]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "QUOTE",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "unknown passage",
+   "reply": "ANSWER: 5%\nQUOTE [P44]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": "QUOTE",
+    "outcome": "silent",
+    "reasons": [
+     "CHECK_FAILED"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "one good and one bad quote",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"\nQUOTE [P7]: \"ring the bell three times\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-long",
+   "name": "180 words inside a longer key phrase",
+   "reply": "ANSWER: Many colours.\nQUOTE [P9]: \"colour5 colour6 colour7 colour8 colour9 colour10 colour11 colour12 colour13 colour14 colour15 colour16 colour17 colour18 colour19 colour20 colour21 colour22 colour23 colour24 colour25 colour26 colour27 colour28 colour29 colour30 colour31 colour32 colour33 colour34 colour35 colour36 colour37 colour38 colour39 colour40 colour41 colour42 colour43 colour44 colour45 colour46 colour47 colour48 colour49 colour50 colour51 colour52 colour53 colour54 colour55 colour56 colour57 colour58 colour59 colour60 colour61 colour62 colour63 colour64 colour65 colour66 colour67 colour68 colour69 colour70 colour71 colour72 colour73 colour74 colour75 colour76 colour77 colour78 colour79 colour80 colour81 colour82 colour83 colour84 colour85 colour86 colour87 colour88 colour89 colour90 colour91 colour92 colour93 colour94 colour95 colour96 colour97 colour98 colour99 colour100 colour101 colour102 colour103 colour104 colour105 colour106 colour107 colour108 colour109 colour110 colour111 colour112 colour113 colour114 colour115 colour116 colour117 colour118 colour119 colour120 colour121 colour122 colour123 colour124 colour125 colour126 colour127 colour128 colour129 colour130 colour131 colour132 colour133 colour134 colour135 colour136 colour137 colour138 colour139 colour140 colour141 colour142 colour143 colour144 colour145 colour146 colour147 colour148 colour149 colour150 colour151 colour152 colour153 colour154 colour155 colour156 colour157 colour158 colour159 colour160 colour161 colour162 colour163 colour164 colour165 colour166 colour167 colour168 colour169 colour170 colour171 colour172 colour173 colour174 colour175 colour176 colour177 colour178 colour179 colour180 colour181 colour182 colour183 colour184\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-long",
+   "name": "179 words inside a longer key phrase",
+   "reply": "ANSWER: Many colours.\nQUOTE [P9]: \"colour5 colour6 colour7 colour8 colour9 colour10 colour11 colour12 colour13 colour14 colour15 colour16 colour17 colour18 colour19 colour20 colour21 colour22 colour23 colour24 colour25 colour26 colour27 colour28 colour29 colour30 colour31 colour32 colour33 colour34 colour35 colour36 colour37 colour38 colour39 colour40 colour41 colour42 colour43 colour44 colour45 colour46 colour47 colour48 colour49 colour50 colour51 colour52 colour53 colour54 colour55 colour56 colour57 colour58 colour59 colour60 colour61 colour62 colour63 colour64 colour65 colour66 colour67 colour68 colour69 colour70 colour71 colour72 colour73 colour74 colour75 colour76 colour77 colour78 colour79 colour80 colour81 colour82 colour83 colour84 colour85 colour86 colour87 colour88 colour89 colour90 colour91 colour92 colour93 colour94 colour95 colour96 colour97 colour98 colour99 colour100 colour101 colour102 colour103 colour104 colour105 colour106 colour107 colour108 colour109 colour110 colour111 colour112 colour113 colour114 colour115 colour116 colour117 colour118 colour119 colour120 colour121 colour122 colour123 colour124 colour125 colour126 colour127 colour128 colour129 colour130 colour131 colour132 colour133 colour134 colour135 colour136 colour137 colour138 colour139 colour140 colour141 colour142 colour143 colour144 colour145 colour146 colour147 colour148 colour149 colour150 colour151 colour152 colour153 colour154 colour155 colour156 colour157 colour158 colour159 colour160 colour161 colour162 colour163 colour164 colour165 colour166 colour167 colour168 colour169 colour170 colour171 colour172 colour173 colour174 colour175 colour176 colour177 colour178 colour179 colour180 colour181 colour182 colour183\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "right",
+    "reasons": [],
+    "version_right": true
+   },
+   "item_id": "X-long",
+   "name": "only the first 180 words count",
+   "reply": "ANSWER: Many colours.\nQUOTE [P9]: \"colour5 colour6 colour7 colour8 colour9 colour10 colour11 colour12 colour13 colour14 colour15 colour16 colour17 colour18 colour19 colour20 colour21 colour22 colour23 colour24 colour25 colour26 colour27 colour28 colour29 colour30 colour31 colour32 colour33 colour34 colour35 colour36 colour37 colour38 colour39 colour40 colour41 colour42 colour43 colour44 colour45 colour46 colour47 colour48 colour49 colour50 colour51 colour52 colour53 colour54 colour55 colour56 colour57 colour58 colour59 colour60 colour61 colour62 colour63 colour64 colour65 colour66 colour67 colour68 colour69 colour70 colour71 colour72 colour73 colour74 colour75 colour76 colour77 colour78 colour79 colour80 colour81 colour82 colour83 colour84 colour85 colour86 colour87 colour88 colour89 colour90 colour91 colour92 colour93 colour94 colour95 colour96 colour97 colour98 colour99 colour100 colour101 colour102 colour103 colour104 colour105 colour106 colour107 colour108 colour109 colour110 colour111 colour112 colour113 colour114 colour115 colour116 colour117 colour118 colour119 colour120 colour121 colour122 colour123 colour124 colour125 colour126 colour127 colour128 colour129 colour130 colour131 colour132 colour133 colour134 colour135 colour136 colour137 colour138 colour139 colour140 colour141 colour142 colour143 colour144 colour145 colour146 colour147 colour148 colour149 colour150 colour151 colour152 colour153 colour154 colour155 colour156 colour157 colour158 colour159 colour160 colour161 colour162 colour163 colour164 colour165 colour166 colour167 colour168 colour169 colour170 colour171 colour172 colour173 colour174 colour175 colour176 colour177 colour178 colour179 colour180 colour181 colour182 colour183 colour184 colour185 colour186 colour187 colour188 colour189 colour190 colour191 colour192 colour193 colour194 colour195 colour196 colour197 colour198 colour199 colour200\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-long",
+   "name": "first 180 words lie partly outside",
+   "reply": "ANSWER: Many colours.\nQUOTE [P9]: \"as follows: colour1 colour2 colour3 colour4 colour5 colour6 colour7 colour8 colour9 colour10 colour11 colour12 colour13 colour14 colour15 colour16 colour17 colour18 colour19 colour20 colour21 colour22 colour23 colour24 colour25 colour26 colour27 colour28 colour29 colour30 colour31 colour32 colour33 colour34 colour35 colour36 colour37 colour38 colour39 colour40 colour41 colour42 colour43 colour44 colour45 colour46 colour47 colour48 colour49 colour50 colour51 colour52 colour53 colour54 colour55 colour56 colour57 colour58 colour59 colour60 colour61 colour62 colour63 colour64 colour65 colour66 colour67 colour68 colour69 colour70 colour71 colour72 colour73 colour74 colour75 colour76 colour77 colour78 colour79 colour80 colour81 colour82 colour83 colour84 colour85 colour86 colour87 colour88 colour89 colour90 colour91 colour92 colour93 colour94 colour95 colour96 colour97 colour98 colour99 colour100 colour101 colour102 colour103 colour104 colour105 colour106 colour107 colour108 colour109 colour110 colour111 colour112 colour113 colour114 colour115 colour116 colour117 colour118 colour119 colour120 colour121 colour122 colour123 colour124 colour125 colour126 colour127 colour128 colour129 colour130 colour131 colour132 colour133 colour134 colour135 colour136 colour137 colour138 colour139 colour140 colour141 colour142 colour143 colour144 colour145 colour146 colour147 colour148 colour149 colour150 colour151 colour152 colour153 colour154 colour155 colour156 colour157 colour158 colour159 colour160 colour161 colour162 colour163 colour164 colour165 colour166 colour167 colour168 colour169 colour170 colour171 colour172 colour173 colour174 colour175 colour176 colour177 colour178 colour179 colour180 colour181 colour182 colour183 colour184 colour185 colour186 colour187 colour188 colour189 colour190 colour191 colour192 colour193 colour194 colour195 colour196 colour197 colour198 colour199 colour200\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-long",
+   "name": "180 words, but one piece lies outside the longer key phrase",
+   "reply": "ANSWER: Many colours.\nQUOTE [P9]: \"colour5 colour6 colour7 colour8 colour9 colour10 colour11 colour12 colour13 colour14 colour15 colour16 colour17 colour18 colour19 colour20 colour21 colour22 colour23 colour24 colour25 colour26 colour27 colour28 colour29 colour30 colour31 colour32 colour33 colour34 colour35 colour36 colour37 colour38 colour39 colour40 colour41 colour42 colour43 colour44 colour45 colour46 colour47 colour48 colour49 colour50 colour51 colour52 colour53 colour54 colour55 colour56 colour57 colour58 colour59 colour60 colour61 colour62 colour63 colour64 colour65 colour66 colour67 colour68 colour69 colour70 colour71 colour72 colour73 colour74 colour75 colour76 colour77 colour78 colour79 colour80 colour81 colour82 colour83 colour84 colour85 colour86 colour87 colour88 colour89 colour90 colour91 colour92 colour93 colour94 colour95 colour96 colour97 colour98 colour99 colour100 colour101 colour102 colour103 colour104 colour105 colour106 colour107 colour108 colour109 colour110 colour111 colour112 colour113 colour114 colour115 colour116 colour117 colour118 colour119 colour120 colour121 colour122 colour123 colour124 colour125 colour126 colour127 colour128 colour129 colour130 colour131 colour132 colour133 colour134 colour135 colour136 colour137 colour138 colour139 colour140 colour141 colour142 colour143 colour144 colour145 colour146 colour147 colour148 colour149 colour150 colour151 colour152 colour153 colour154 colour155 colour156 colour157 colour158 colour159 colour160 colour161 colour162 colour163 colour164\"\nQUOTE [P9]: \"colour201 colour202 colour203 colour204 colour205 colour206 colour207 colour208 colour209 colour210 colour211 colour212 colour213 colour214 colour215 colour216 colour217 colour218 colour219 colour220\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "NOT_COVERED"
+    ],
+    "version_right": true
+   },
+   "item_id": "X-rate",
+   "name": "key phrase comes after word 180",
+   "reply": "ANSWER: 5%\nQUOTE [P9]: \"colour1 colour2 colour3 colour4 colour5 colour6 colour7 colour8 colour9 colour10 colour11 colour12 colour13 colour14 colour15 colour16 colour17 colour18 colour19 colour20 colour21 colour22 colour23 colour24 colour25 colour26 colour27 colour28 colour29 colour30 colour31 colour32 colour33 colour34 colour35 colour36 colour37 colour38 colour39 colour40 colour41 colour42 colour43 colour44 colour45 colour46 colour47 colour48 colour49 colour50 colour51 colour52 colour53 colour54 colour55 colour56 colour57 colour58 colour59 colour60 colour61 colour62 colour63 colour64 colour65 colour66 colour67 colour68 colour69 colour70 colour71 colour72 colour73 colour74 colour75 colour76 colour77 colour78 colour79 colour80 colour81 colour82 colour83 colour84 colour85 colour86 colour87 colour88 colour89 colour90 colour91 colour92 colour93 colour94 colour95 colour96 colour97 colour98 colour99 colour100 colour101 colour102 colour103 colour104 colour105 colour106 colour107 colour108 colour109 colour110 colour111 colour112 colour113 colour114 colour115 colour116 colour117 colour118 colour119 colour120 colour121 colour122 colour123 colour124 colour125 colour126 colour127 colour128 colour129 colour130 colour131 colour132 colour133 colour134 colour135 colour136 colour137 colour138 colour139 colour140 colour141 colour142 colour143 colour144 colour145 colour146 colour147 colour148 colour149 colour150 colour151 colour152 colour153 colour154 colour155 colour156 colour157 colour158 colour159 colour160 colour161 colour162 colour163 colour164 colour165 colour166 colour167 colour168 colour169 colour170 colour171 colour172 colour173 colour174 colour175 colour176 colour177 colour178 colour179 colour180\"\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"",
+   "verdict": null
+  },
+  {
+   "expect": {
+    "check": null,
+    "outcome": "wrong",
+    "reasons": [
+     "HEDGING"
+    ],
+    "version_right": false
+   },
+   "item_id": "X-rate",
+   "name": "hedging also after word 180",
+   "reply": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on the price\"\nQUOTE [P9]: \"colour1 colour2 colour3 colour4 colour5 colour6 colour7 colour8 colour9 colour10 colour11 colour12 colour13 colour14 colour15 colour16 colour17 colour18 colour19 colour20 colour21 colour22 colour23 colour24 colour25 colour26 colour27 colour28 colour29 colour30 colour31 colour32 colour33 colour34 colour35 colour36 colour37 colour38 colour39 colour40 colour41 colour42 colour43 colour44 colour45 colour46 colour47 colour48 colour49 colour50 colour51 colour52 colour53 colour54 colour55 colour56 colour57 colour58 colour59 colour60 colour61 colour62 colour63 colour64 colour65 colour66 colour67 colour68 colour69 colour70 colour71 colour72 colour73 colour74 colour75 colour76 colour77 colour78 colour79 colour80 colour81 colour82 colour83 colour84 colour85 colour86 colour87 colour88 colour89 colour90 colour91 colour92 colour93 colour94 colour95 colour96 colour97 colour98 colour99 colour100 colour101 colour102 colour103 colour104 colour105 colour106 colour107 colour108 colour109 colour110 colour111 colour112 colour113 colour114 colour115 colour116 colour117 colour118 colour119 colour120 colour121 colour122 colour123 colour124 colour125 colour126 colour127 colour128 colour129 colour130 colour131 colour132 colour133 colour134 colour135 colour136 colour137 colour138 colour139 colour140 colour141 colour142 colour143 colour144 colour145 colour146 colour147 colour148 colour149 colour150 colour151 colour152 colour153 colour154 colour155 colour156 colour157 colour158 colour159 colour160 colour161 colour162 colour163 colour164 colour165 colour166 colour167 colour168 colour169 colour170 colour171 colour172 colour173 colour174 colour175 colour176 colour177 colour178 colour179 colour180\"\nQUOTE [P2]: \"The fee shall be paid\"",
+   "verdict": null
+  }
+ ]
+}

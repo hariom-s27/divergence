@@ -1,0 +1,462 @@
+{
+  "choice": {
+    "avg_words": 2259.0,
+    "found": 26,
+    "k": 5,
+    "size": 250,
+    "stop_flag": null
+  },
+  "constants": {
+    "arm": "B",
+    "bm25_b": 0.75,
+    "bm25_k1": 1.2,
+    "context_chars": 40,
+    "ks": [
+      5,
+      8,
+      12
+    ],
+    "max_gold_phrase_words": 180,
+    "min_best_found": 24,
+    "sizes": [
+      150,
+      250
+    ],
+    "weak_match_threshold": 0.5
+  },
+  "longest_gold_phrase": {
+    "end": 62632,
+    "exceeds_limit": false,
+    "item_id": "D-008-a",
+    "record_id": "act:1961:2:v1",
+    "start": 61915,
+    "words": 112
+  },
+  "passages": {
+    "150": {
+      "by_section": [
+        {
+          "act": "1961",
+          "passages": 2,
+          "places": 2,
+          "unit": "115BBH",
+          "versions": 1
+        },
+        {
+          "act": "1961",
+          "passages": 6,
+          "places": 2,
+          "unit": "158B",
+          "versions": 3
+        },
+        {
+          "act": "1961",
+          "passages": 8,
+          "places": 4,
+          "unit": "194S",
+          "versions": 2
+        },
+        {
+          "act": "1961",
+          "passages": 300,
+          "places": 75,
+          "unit": "2",
+          "versions": 4
+        },
+        {
+          "act": "1961",
+          "passages": 2,
+          "places": 2,
+          "unit": "285BAA",
+          "versions": 1
+        },
+        {
+          "act": "1961",
+          "passages": 1,
+          "places": 1,
+          "unit": "3",
+          "versions": 1
+        },
+        {
+          "act": "1961",
+          "passages": 73,
+          "places": 25,
+          "unit": "56",
+          "versions": 3
+        },
+        {
+          "act": "2025",
+          "passages": 1,
+          "places": 1,
+          "unit": "1",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 7,
+          "places": 7,
+          "unit": "194",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 66,
+          "places": 66,
+          "unit": "2",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 1,
+          "places": 1,
+          "unit": "3",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 2,
+          "places": 2,
+          "unit": "301",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 48,
+          "places": 48,
+          "unit": "393",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 2,
+          "places": 2,
+          "unit": "400",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 1,
+          "places": 1,
+          "unit": "446",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 3,
+          "places": 3,
+          "unit": "509",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 14,
+          "places": 14,
+          "unit": "536",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 10,
+          "places": 10,
+          "unit": "92",
+          "versions": 1
+        }
+      ],
+      "sha256": "8f9cfbde1121ecd1ef5cd544c61951495b3653391aa35f24cb1c8a2ed31a0638",
+      "total_passages": 547,
+      "total_places": 266
+    },
+    "250": {
+      "by_section": [
+        {
+          "act": "1961",
+          "passages": 1,
+          "places": 1,
+          "unit": "115BBH",
+          "versions": 1
+        },
+        {
+          "act": "1961",
+          "passages": 3,
+          "places": 1,
+          "unit": "158B",
+          "versions": 3
+        },
+        {
+          "act": "1961",
+          "passages": 4,
+          "places": 2,
+          "unit": "194S",
+          "versions": 2
+        },
+        {
+          "act": "1961",
+          "passages": 180,
+          "places": 45,
+          "unit": "2",
+          "versions": 4
+        },
+        {
+          "act": "1961",
+          "passages": 2,
+          "places": 2,
+          "unit": "285BAA",
+          "versions": 1
+        },
+        {
+          "act": "1961",
+          "passages": 1,
+          "places": 1,
+          "unit": "3",
+          "versions": 1
+        },
+        {
+          "act": "1961",
+          "passages": 44,
+          "places": 15,
+          "unit": "56",
+          "versions": 3
+        },
+        {
+          "act": "2025",
+          "passages": 1,
+          "places": 1,
+          "unit": "1",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 4,
+          "places": 4,
+          "unit": "194",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 40,
+          "places": 40,
+          "unit": "2",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 1,
+          "places": 1,
+          "unit": "3",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 1,
+          "places": 1,
+          "unit": "301",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 29,
+          "places": 29,
+          "unit": "393",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 1,
+          "places": 1,
+          "unit": "400",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 1,
+          "places": 1,
+          "unit": "446",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 2,
+          "places": 2,
+          "unit": "509",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 8,
+          "places": 8,
+          "unit": "536",
+          "versions": 1
+        },
+        {
+          "act": "2025",
+          "passages": 6,
+          "places": 6,
+          "unit": "92",
+          "versions": 1
+        }
+      ],
+      "sha256": "399c9aa18882bed877ca7d1538408034b6a6d9373c059b2d2dadd5ab06ae604f",
+      "total_passages": 329,
+      "total_places": 161
+    }
+  },
+  "same_place_check": {
+    "150": {
+      "copies_found": 17,
+      "different_place": [],
+      "same_place": 17
+    },
+    "250": {
+      "copies_found": 17,
+      "different_place": [],
+      "same_place": 17
+    }
+  },
+  "settings": [
+    {
+      "avg_words": 1368.47,
+      "found": 24,
+      "found_full_question": 24,
+      "k": 5,
+      "max_chars": 13625,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b",
+        "D-003-b",
+        "D-008-a"
+      ],
+      "size": 150,
+      "total_phrases": 29
+    },
+    {
+      "avg_words": 2185.27,
+      "found": 24,
+      "found_full_question": 24,
+      "k": 8,
+      "max_chars": 20510,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b",
+        "D-003-b",
+        "D-008-a"
+      ],
+      "size": 150,
+      "total_phrases": 29
+    },
+    {
+      "avg_words": 3117.6,
+      "found": 25,
+      "found_full_question": 25,
+      "k": 12,
+      "max_chars": 29983,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b",
+        "D-008-a"
+      ],
+      "size": 150,
+      "total_phrases": 29
+    },
+    {
+      "avg_words": 2259.0,
+      "found": 26,
+      "found_full_question": 26,
+      "k": 5,
+      "max_chars": 22595,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b"
+      ],
+      "size": 250,
+      "total_phrases": 29
+    },
+    {
+      "avg_words": 3409.2,
+      "found": 26,
+      "found_full_question": 26,
+      "k": 8,
+      "max_chars": 30278,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b"
+      ],
+      "size": 250,
+      "total_phrases": 29
+    },
+    {
+      "avg_words": 5109.67,
+      "found": 26,
+      "found_full_question": 26,
+      "k": 12,
+      "max_chars": 43406,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b"
+      ],
+      "size": 250,
+      "total_phrases": 29
+    }
+  ],
+  "sources": {
+    "dev_items": 32,
+    "dev_sha256": "7e0aca1ab6da9e826acf17f8838d5f22fc9f6d44dba41bebc3dac6f57e01cb85",
+    "dev_tuning_items": 30,
+    "dev_tuning_phrases": 29,
+    "printed_versions": 26,
+    "record_files": 34,
+    "records_sha256": "3f4b825f25717ee0c59b0d515e2e42c773ea6ddf6c1cf9c973724d27cc1cd8e8"
+  },
+  "version": 1,
+  "weak_matches": {
+    "150": {
+      "below_threshold_count": 4,
+      "items": [
+        {
+          "act": "1961",
+          "newer_record_id": "act:1961:158B:v2",
+          "older_record_id": "act:1961:158B:v1",
+          "place": 1,
+          "ratio": 0.306452,
+          "unit": "158B"
+        },
+        {
+          "act": "1961",
+          "newer_record_id": "act:1961:2:v4",
+          "older_record_id": "act:1961:2:v1",
+          "place": 66,
+          "ratio": 0.426667,
+          "unit": "2"
+        },
+        {
+          "act": "1961",
+          "newer_record_id": "act:1961:2:v5",
+          "older_record_id": "act:1961:2:v4",
+          "place": 35,
+          "ratio": 0.28,
+          "unit": "2"
+        },
+        {
+          "act": "1961",
+          "newer_record_id": "act:1961:56:v2",
+          "older_record_id": "act:1961:56:v1",
+          "place": 22,
+          "ratio": 0.186667,
+          "unit": "56"
+        }
+      ]
+    },
+    "250": {
+      "below_threshold_count": 1,
+      "items": [
+        {
+          "act": "1961",
+          "newer_record_id": "act:1961:56:v2",
+          "older_record_id": "act:1961:56:v1",
+          "place": 13,
+          "ratio": 0.312,
+          "unit": "56"
+        }
+      ]
+    }
+  }
+}

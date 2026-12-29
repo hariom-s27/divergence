@@ -715,6 +715,457 @@ def call_json(system, user_content, model_key, max_tokens=4096, node_name="node"
     )
 
 
+# ----------------------------------------------------------------------
+# Text calls (P11b Part C — D79 amendment, 29 December 2026)
+# ----------------------------------------------------------------------
+# Kept completely separate from PROVIDERS and call_json() so the old
+# pipeline stays Featherless-only and untouched (D44).
+
+TEXT_PROVIDERS = {
+    "azure": {
+        "key_env": "DIVERGENCE_AZURE_KEY",
+        "endpoint_env": "DIVERGENCE_AZURE_ENDPOINT",
+    },
+}
+
+_TEXT_FORBIDDEN_ENV = (
+    "DIVERGENCE_TEMPERATURE",
+    "DIVERGENCE_SEED",
+    "DIVERGENCE_DEV",
+    "DIVERGENCE_PROVIDER",
+)
+_TEXT_MAX_ATTEMPTS = 5
+_TEXT_RETRY_WAITS = (5, 10, 20, 40)
+_TEXT_TIMEOUT_S = 300
+_AZURE_HOST_SUFFIXES = (".openai.azure.com", ".services.ai.azure.com")
+_FROZEN_DIR_NAMES = ("replay_cache", "runs", "corpus")
+_TEXT_RESULT_KEYS = (
+    "text",
+    "finish_reason",
+    "model_requested",
+    "model_returned",
+    "reasoning_effort",
+    "max_tokens",
+    "in_tokens",
+    "out_tokens",
+    "reasoning_tokens",
+    "system_fingerprint",
+    "called_at",
+    "elapsed_s",
+    "attempts",
+    "reasoning_text",
+    "cached",
+    "block_label",
+    "flagged",
+)
+
+_BLOCK_LABEL_RE = re.compile(r"\blabel\s+(['\"])([A-Za-z0-9 _-]{1,60})\1", re.IGNORECASE)
+
+
+def _check_text_cache_dir(cache_dir):
+    from pathlib import Path
+
+    target = Path(cache_dir).resolve()
+    here = Path(__file__).resolve().parent
+    for name in _FROZEN_DIR_NAMES:
+        frozen = (here / name).resolve()
+        if target == frozen or frozen in target.parents:
+            raise LLMError(
+                "Refusing cache_dir inside frozen directory divergence/%s: %s"
+                % (name, target)
+            )
+    return target
+
+
+def _text_cache_key(provider, model, messages, max_tokens, reasoning_effort):
+    import hashlib
+
+    payload = json.dumps(
+        {
+            "provider": provider,
+            "model": model,
+            "messages": messages,
+            "max_tokens": max_tokens,
+            "reasoning_effort": reasoning_effort,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _validate_azure_endpoint(endpoint):
+    from urllib.parse import urlparse
+
+    addr = (endpoint or "").strip()
+    if not addr:
+        raise LLMError("DIVERGENCE_AZURE_ENDPOINT is not set.")
+    parsed = urlparse(addr)
+    if parsed.scheme.lower() != "https":
+        raise LLMError("DIVERGENCE_AZURE_ENDPOINT must use https.")
+    if parsed.username is not None or parsed.password is not None:
+        raise LLMError("DIVERGENCE_AZURE_ENDPOINT must not contain userinfo.")
+    if parsed.path not in ("", "/") or parsed.params or parsed.query or parsed.fragment:
+        raise LLMError("DIVERGENCE_AZURE_ENDPOINT must be a bare host URL (trailing '/' allowed).")
+    host = (parsed.hostname or "").lower()
+    if not any(host.endswith(suf) and len(host) > len(suf) for suf in _AZURE_HOST_SUFFIXES):
+        raise LLMError(
+            "DIVERGENCE_AZURE_ENDPOINT host must end with %s."
+            % " or ".join(_AZURE_HOST_SUFFIXES)
+        )
+    return addr.rstrip("/") + "/openai/v1/"
+
+
+def _text_status_of(exc):
+    status = getattr(exc, "status_code", None)
+    if status is None:
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+    return status
+
+
+def _is_content_filter_error(exc, status):
+    if status != 400:
+        return False
+    if getattr(exc, "code", None) == "content_filter":
+        return True
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        if body.get("code") == "content_filter":
+            return True
+        inner = body.get("error")
+        if isinstance(inner, dict) and inner.get("code") == "content_filter":
+            return True
+        choices = body.get("choices")
+        if isinstance(choices, list) and any(
+            isinstance(ch, dict) and ch.get("finish_reason") == "content_filter"
+            for ch in choices
+        ):
+            return True
+    return False
+
+
+def _label_from_message(msg):
+    if not isinstance(msg, str):
+        return None
+    match = _BLOCK_LABEL_RE.search(msg)
+    if not match:
+        return None
+    label = match.group(2).strip()
+    return label or None
+
+
+def _filtered_categories(mapping):
+    if not isinstance(mapping, dict):
+        return []
+    return sorted(
+        name
+        for name, info in mapping.items()
+        if name != "error" and isinstance(info, dict) and info.get("filtered") is True
+    )
+
+
+def _flagged_categories(cfr):
+    if not isinstance(cfr, dict):
+        return []
+    return sorted(
+        name
+        for name, info in cfr.items()
+        if name != "error"
+        and isinstance(info, dict)
+        and info.get("detected") is True
+        and info.get("filtered") is not True
+    )
+
+
+def _blocked_choice_cfr(body):
+    if not isinstance(body, dict):
+        return None
+    choices = body.get("choices")
+    if not isinstance(choices, list):
+        return None
+    for ch in choices:
+        if isinstance(ch, dict) and ch.get("finish_reason") == "content_filter":
+            cfr = ch.get("content_filter_results")
+            if isinstance(cfr, dict):
+                return cfr
+    return None
+
+
+def _extract_block_label(choice_cfr=None, body=None, exc_text=None):
+    messages = []
+    has_body_msg = False
+    if isinstance(choice_cfr, dict):
+        cfr_err = choice_cfr.get("error")
+        if isinstance(cfr_err, dict) and isinstance(cfr_err.get("message"), str):
+            messages.append(cfr_err["message"])
+            has_body_msg = True
+    if isinstance(body, dict):
+        body_err = body.get("error")
+        if isinstance(body_err, dict) and isinstance(body_err.get("message"), str):
+            messages.append(body_err["message"])
+            has_body_msg = True
+        if isinstance(body.get("message"), str):
+            messages.append(body["message"])
+            has_body_msg = True
+    if not has_body_msg and isinstance(exc_text, str):
+        messages.append(exc_text)
+    for msg in messages:
+        label = _label_from_message(msg)
+        if label:
+            return label
+
+    cats = _filtered_categories(choice_cfr)
+    if cats:
+        return ",".join(cats)
+    if isinstance(body, dict):
+        for container in (body.get("error"), body):
+            if not isinstance(container, dict):
+                continue
+            inner = container.get("innererror")
+            if not isinstance(inner, dict):
+                continue
+            cats = _filtered_categories(inner.get("content_filter_result"))
+            if cats:
+                return ",".join(cats)
+    return "unknown"
+
+
+def _is_text_retryable(exc, status):
+    if status in RETRYABLE:
+        return True
+    if isinstance(exc, (ConnectionError, TimeoutError)):
+        return True
+    for cls in type(exc).__mro__:
+        if cls.__name__ in ("APIConnectionError", "APITimeoutError"):
+            return True
+    return False
+
+
+def _redact_secret(message, secret):
+    if secret:
+        return str(message).replace(secret, "***")
+    return str(message)
+
+
+def _load_text_cache(cache_path):
+    try:
+        raw = cache_path.read_text(encoding="utf-8")
+        data = json.loads(raw)
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        raise LLMError("Damaged cache file %s: %s" % (cache_path.name, exc)) from None
+    if not isinstance(data, dict):
+        raise LLMError("Damaged cache file %s: root must be a JSON object" % cache_path.name)
+    missing = [k for k in _TEXT_RESULT_KEYS if k not in data]
+    if missing or "messages" not in data:
+        raise LLMError(
+            "Damaged cache file %s: missing keys %s"
+            % (cache_path.name, ", ".join(missing + (["messages"] if "messages" not in data else [])))
+        )
+    result = {k: data[k] for k in _TEXT_RESULT_KEYS}
+    result["cached"] = True
+    return result
+
+
+def _save_text_cache(cache_path, result, messages):
+    import tempfile
+
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    record = dict(result)
+    record["messages"] = messages
+    payload = json.dumps(record, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=str(cache_path.parent),
+            prefix=".%s." % cache_path.stem,
+            suffix=".tmp",
+            delete=False,
+            newline="\n",
+        ) as stream:
+            tmp_path = stream.name
+            stream.write(payload)
+            stream.flush()
+        os.replace(tmp_path, str(cache_path))
+    except Exception:
+        if tmp_path is not None and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise
+
+
+def _make_text_client(provider):
+    cfg = TEXT_PROVIDERS[provider]
+    raw_key = os.environ.get(cfg["key_env"], "")
+    if not raw_key.strip():
+        raise LLMError("%s is not set." % cfg["key_env"])
+    base_url = _validate_azure_endpoint(os.environ.get(cfg["endpoint_env"], ""))
+    try:
+        import openai
+    except ImportError:
+        raise LLMError("pip install openai") from None
+    c = openai.OpenAI(
+        api_key=raw_key,
+        base_url=base_url,
+        max_retries=0,
+        timeout=_TEXT_TIMEOUT_S,
+    )
+    return c, raw_key
+
+
+def call_text(messages, *, provider, model, max_tokens, reasoning_effort,
+              cache_dir, client=None, sleep=time.sleep):
+    """Call a text-completion benchmark provider with caching and bounded retries."""
+    from datetime import datetime, timezone
+
+    for env_name in _TEXT_FORBIDDEN_ENV:
+        if env_name in os.environ:
+            raise LLMError(
+                "call_text refuses to run while %s is set." % env_name
+            )
+
+    if provider not in TEXT_PROVIDERS:
+        raise LLMError(
+            "Unknown text provider %r. Known: %s"
+            % (provider, ", ".join(sorted(TEXT_PROVIDERS)))
+        )
+
+    cache_root = _check_text_cache_dir(cache_dir)
+    key = _text_cache_key(provider, model, messages, max_tokens, reasoning_effort)
+    cache_path = cache_root / ("%s.json" % key)
+
+    if cache_path.exists():
+        return _load_text_cache(cache_path)
+
+    if replay_cache.is_replay_mode():
+        raise LLMError(
+            "[%s] %s DIVERGENCE_REPLAY=1 but no cached response for key %s..."
+            % (provider, model, key[:16])
+        )
+
+    cfg = TEXT_PROVIDERS[provider]
+    if client is None:
+        active_client, secret = _make_text_client(provider)
+    else:
+        active_client = client
+        secret = os.environ.get(cfg["key_env"], "")
+
+    started = time.perf_counter()
+    for attempt in range(1, _TEXT_MAX_ATTEMPTS + 1):
+        called_at = datetime.now(timezone.utc).isoformat()
+        try:
+            resp = active_client.chat.completions.create(
+                model=model,
+                messages=messages,
+                max_completion_tokens=max_tokens,
+                reasoning_effort=reasoning_effort,
+            )
+        except Exception as exc:
+            status = _text_status_of(exc)
+            body = getattr(exc, "body", None)
+            if _is_content_filter_error(exc, status):
+                usage = body.get("usage") if isinstance(body, dict) else None
+                in_tokens = (usage.get("prompt_tokens") or 0) if isinstance(usage, dict) else 0
+                out_tokens = (usage.get("completion_tokens") or 0) if isinstance(usage, dict) else 0
+                model_returned = body.get("model") if isinstance(body, dict) else None
+                choice_cfr = _blocked_choice_cfr(body)
+                block_label = _extract_block_label(
+                    choice_cfr=choice_cfr, body=body, exc_text=str(exc)
+                )
+                result = {
+                    "text": "",
+                    "finish_reason": "content_filter",
+                    "model_requested": model,
+                    "model_returned": model_returned,
+                    "reasoning_effort": reasoning_effort,
+                    "max_tokens": max_tokens,
+                    "in_tokens": in_tokens,
+                    "out_tokens": out_tokens,
+                    "reasoning_tokens": None,
+                    "system_fingerprint": None,
+                    "called_at": called_at,
+                    "elapsed_s": round(time.perf_counter() - started, 3),
+                    "attempts": attempt,
+                    "reasoning_text": None,
+                    "cached": False,
+                    "block_label": block_label,
+                    "flagged": [],
+                }
+                _save_text_cache(cache_path, result, messages)
+                return result
+            if not _is_text_retryable(exc, status) or attempt == _TEXT_MAX_ATTEMPTS:
+                if isinstance(body, dict) and "choices" in body:
+                    choices = body.get("choices")
+                    if isinstance(choices, list):
+                        reasons = [
+                            ch.get("finish_reason") if isinstance(ch, dict) else None
+                            for ch in choices
+                        ]
+                    else:
+                        reasons = None
+                    safe_msg = _redact_secret(
+                        "provider=%s model=%s status=%s finish_reasons=%s"
+                        % (provider, model, status, reasons),
+                        secret,
+                    )
+                    raise LLMError(safe_msg) from None
+                safe_msg = _redact_secret(exc, secret)
+                raise LLMError(
+                    "provider=%s model=%s status=%s: %s"
+                    % (provider, model, status, safe_msg)
+                ) from None
+            sleep(_TEXT_RETRY_WAITS[attempt - 1])
+            continue
+
+        choice = resp.choices[0]
+        finish_reason = getattr(choice, "finish_reason", None)
+        choice_cfr = getattr(choice, "content_filter_results", None)
+        msg_obj = choice.message
+        if finish_reason == "content_filter":
+            text = ""
+            block_label = _extract_block_label(choice_cfr=choice_cfr)
+            flagged = []
+        else:
+            content = getattr(msg_obj, "content", None)
+            text = "" if content is None else content
+            block_label = None
+            flagged = _flagged_categories(choice_cfr)
+        usage = getattr(resp, "usage", None)
+        in_tokens = (getattr(usage, "prompt_tokens", None) or 0) if usage is not None else 0
+        out_tokens = (getattr(usage, "completion_tokens", None) or 0) if usage is not None else 0
+        details = getattr(usage, "completion_tokens_details", None) if usage is not None else None
+        reasoning_tokens = getattr(details, "reasoning_tokens", None) if details is not None else None
+        reasoning_text = getattr(msg_obj, "reasoning_content", None)
+        if reasoning_text is None:
+            reasoning_text = getattr(msg_obj, "reasoning", None)
+
+        result = {
+            "text": text,
+            "finish_reason": finish_reason,
+            "model_requested": model,
+            "model_returned": getattr(resp, "model", None),
+            "reasoning_effort": reasoning_effort,
+            "max_tokens": max_tokens,
+            "in_tokens": in_tokens,
+            "out_tokens": out_tokens,
+            "reasoning_tokens": reasoning_tokens,
+            "system_fingerprint": getattr(resp, "system_fingerprint", None),
+            "called_at": called_at,
+            "elapsed_s": round(time.perf_counter() - started, 3),
+            "attempts": attempt,
+            "reasoning_text": reasoning_text,
+            "cached": False,
+            "block_label": block_label,
+            "flagged": flagged,
+        }
+        _save_text_cache(cache_path, result, messages)
+        return result
+
+
 if __name__ == "__main__":
     print("provider :", provider_name())
     for k in ("small", "large", "adversarial"):

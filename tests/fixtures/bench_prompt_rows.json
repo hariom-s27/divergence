@@ -1,0 +1,926 @@
+{
+ "prompt_version": 1,
+ "records": {
+  "act:1961:901:v1": {
+   "act": "1961",
+   "unit": "901",
+   "start": "2020-04-01",
+   "text": "901. (1) A keeper shall pay a lantern fee of five per cent on each sale. (2) The fee {passages} shall be paid within ten days."
+  },
+  "act:1961:901:v2": {
+   "act": "1961",
+   "unit": "901",
+   "start": "2024-07-01",
+   "text": "901. (1) A keeper shall pay a lantern fee of seven per cent on each sale. (2) The fee shall be paid within ten days."
+  },
+  "act:2025:77": {
+   "act": "2025",
+   "unit": "77",
+   "start": "2026-04-01",
+   "text": "77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}."
+  }
+ },
+ "places": [
+  [
+   [
+    "act:1961:901:v1",
+    0,
+    72
+   ],
+   [
+    "act:1961:901:v2",
+    0,
+    73
+   ]
+  ],
+  [
+   [
+    "act:2025:77",
+    0,
+    80
+   ]
+  ],
+  [
+   [
+    "act:1961:901:v1",
+    73,
+    126
+   ],
+   [
+    "act:1961:901:v2",
+    74,
+    116
+   ]
+  ]
+ ],
+ "rows": [
+  {
+   "name": "right at once",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ]
+    ],
+    "first_check": null,
+    "final_check": null,
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "wrong form, then right",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "The fee was five per cent.",
+     "finish_reason": "stop"
+    },
+    {
+     "text": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "The fee was five per cent."
+      },
+      {
+       "role": "user",
+       "content": "Your reply did not have one of the two allowed forms. Reply again in one of them."
+      }
+     ]
+    ],
+    "first_check": "FORM",
+    "final_check": null,
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "wrong quote, then right",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "ANSWER: 6%\nQUOTE [P1]: \"a lantern fee of six per cent on each sale\"",
+     "finish_reason": "stop"
+    },
+    {
+     "text": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "ANSWER: 6%\nQUOTE [P1]: \"a lantern fee of six per cent on each sale\""
+      },
+      {
+       "role": "user",
+       "content": "At least one quote does not stand word for word in the passage you named. Reply again and copy the words exactly."
+      }
+     ]
+    ],
+    "first_check": "QUOTE",
+    "final_check": null,
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "no yes or no, then right",
+   "question": "As in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "ANSWER: The keeper pays 5%.\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    },
+    {
+     "text": "ANSWER: Yes, 5%.\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "ANSWER: The keeper pays 5%.\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\""
+      },
+      {
+       "role": "user",
+       "content": "This question can be answered with yes or no. Reply again and begin the ANSWER line with Yes or No."
+      }
+     ]
+    ],
+    "first_check": "YES_NO",
+    "final_check": null,
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "wrong form, then wrong quote",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "Five per cent.",
+     "finish_reason": "stop"
+    },
+    {
+     "text": "ANSWER: 6%\nQUOTE [P1]: \"a lantern fee of six per cent on each sale\"",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "Five per cent."
+      },
+      {
+       "role": "user",
+       "content": "Your reply did not have one of the two allowed forms. Reply again in one of them."
+      }
+     ]
+    ],
+    "first_check": "FORM",
+    "final_check": "QUOTE",
+    "failed": true,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "two times no yes or no",
+   "question": "As in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "ANSWER: The keeper pays.\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    },
+    {
+     "text": "ANSWER: The keeper pays.\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "ANSWER: The keeper pays.\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\""
+      },
+      {
+       "role": "user",
+       "content": "This question can be answered with yes or no. Reply again and begin the ANSWER line with Yes or No."
+      }
+     ]
+    ],
+    "first_check": "YES_NO",
+    "final_check": "YES_NO",
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "no yes or no, then wrong form",
+   "question": "As in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "ANSWER: The keeper pays.\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    },
+    {
+     "text": "Sorry.",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, does a keeper pay a lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "ANSWER: The keeper pays.\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\""
+      },
+      {
+       "role": "user",
+       "content": "This question can be answered with yes or no. Reply again and begin the ANSWER line with Yes or No."
+      }
+     ]
+    ],
+    "first_check": "YES_NO",
+    "final_check": "FORM",
+    "failed": true,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "abstains at once",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "ABSTAIN: UNCLEAR",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ]
+    ],
+    "first_check": null,
+    "final_check": null,
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "wrong quote, then abstains",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "ANSWER: 6%\nQUOTE [P1]: \"a lantern fee of six per cent on each sale\"",
+     "finish_reason": "stop"
+    },
+    {
+     "text": "ABSTAIN: NOT_FOUND",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "ANSWER: 6%\nQUOTE [P1]: \"a lantern fee of six per cent on each sale\""
+      },
+      {
+       "role": "user",
+       "content": "At least one quote does not stand word for word in the passage you named. Reply again and copy the words exactly."
+      }
+     ]
+    ],
+    "first_check": "QUOTE",
+    "final_check": null,
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "blocked two times",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "",
+     "finish_reason": "content_filter"
+    },
+    {
+     "text": "",
+     "finish_reason": "content_filter"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "(no reply)"
+      },
+      {
+       "role": "user",
+       "content": "Your reply did not have one of the two allowed forms. Reply again in one of them."
+      }
+     ]
+    ],
+    "first_check": "FORM",
+    "final_check": "FORM",
+    "failed": true,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "cut off, then right",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "ANSWER: 5%\nQUOTE [P1",
+     "finish_reason": "length"
+    },
+    {
+     "text": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "ANSWER: 5%\nQUOTE [P1"
+      },
+      {
+       "role": "user",
+       "content": "Your reply did not have one of the two allowed forms. Reply again in one of them."
+      }
+     ]
+    ],
+    "first_check": "FORM",
+    "final_check": null,
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  },
+  {
+   "name": "empty, then right",
+   "question": "As in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?",
+   "replies": [
+    {
+     "text": "   ",
+     "finish_reason": "stop"
+    },
+    {
+     "text": "ANSWER: 5%\nQUOTE [P1]: \"a lantern fee of five per cent on each sale\"",
+     "finish_reason": "stop"
+    }
+   ],
+   "expect": {
+    "calls": [
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      }
+     ],
+     [
+      {
+       "role": "system",
+       "content": "You answer questions about Indian income-tax law. Use only the law passages in the message. Do not use anything you remember."
+      },
+      {
+       "role": "user",
+       "content": "LAW PASSAGES\n\n[P1] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n901. (1) A keeper shall pay a lantern fee of five per cent on each sale.\n\n[P2] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n901. (1) A keeper shall pay a lantern fee of seven per cent on each sale.\n\n[P3] Income-tax Act, 2025 | section 77 | in force from 1 April 2026\n77. No lantern fee is payable for\na harbour lantern, “as defined” in {question}.\n\n[P4] Income-tax Act, 1961 | section 901 | in force from 1 April 2020\n(2) The fee {passages} shall be paid within ten days.\n\n[P5] Income-tax Act, 1961 | section 901 | in force from 1 July 2024\n(2) The fee shall be paid within ten days.\n\nRULES\n1. The same section may be shown in several versions. Use the version that was in force on the date or in the year of the question.\n2. Quote from one version only. Quotes from two versions of a section, or from both Acts, count as wrong.\n3. Copy every quote exactly from one passage. Leave nothing out and do not use \"...\". If you need two passages, write two QUOTE lines.\n4. Quote all the words that the answer needs, but not more than 180 words in total.\n5. If the question can be answered with yes or no, the ANSWER line must begin with Yes or No.\n6. If you cannot give an answer, write one ABSTAIN line with one code:\n   NOT_IN_FORCE: the question asks about law that was not in force on the date.\n   NO_DATE: the question gives no date and no year.\n   BEYOND_CORPUS: see rule 7.\n   UNCLEAR: the passages do not settle which text applies.\n   NOT_FOUND: the passages do not contain the answer.\n7. The law text was checked up to 15 November 2026. If the question is about a later date, write ABSTAIN: BEYOND_CORPUS.\n\nQUESTION\nAs in force on 31 January 2024, what was the lantern fee under section 901(1) of the Income-tax Act, 1961?\n\nReply in one of these two forms and write nothing else.\n\nANSWER: <short answer>\nQUOTE [<passage id>]: \"<exact words from that passage>\"\n\nor\n\nABSTAIN: <code>"
+      },
+      {
+       "role": "assistant",
+       "content": "(no reply)"
+      },
+      {
+       "role": "user",
+       "content": "Your reply did not have one of the two allowed forms. Reply again in one of them."
+      }
+     ]
+    ],
+    "first_check": "FORM",
+    "final_check": null,
+    "failed": false,
+    "passages": {
+     "P1": [
+      "act:1961:901:v1",
+      0,
+      72
+     ],
+     "P2": [
+      "act:1961:901:v2",
+      0,
+      73
+     ],
+     "P3": [
+      "act:2025:77",
+      0,
+      80
+     ],
+     "P4": [
+      "act:1961:901:v1",
+      73,
+      126
+     ],
+     "P5": [
+      "act:1961:901:v2",
+      74,
+      116
+     ]
+    }
+   }
+  }
+ ]
+}
