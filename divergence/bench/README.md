@@ -188,7 +188,7 @@ What is public when:
 Commands:
 
 ```
-python -m divergence.bench_run run --name NAME --questions pilot|tuning --repeats N
+python -m divergence.bench_run run --name NAME --questions pilot|tuning --repeats N --prompt 1|2
 python -m divergence.bench_run score --name NAME [--write]
 python -m divergence.bench_score --selftest-dev
 ```

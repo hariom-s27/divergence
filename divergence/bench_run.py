@@ -1,6 +1,6 @@
 """P11b Part C: Arm B prompt builder, single-question runner, run and score CLI.
 
-Fixed settings (D79 amendment, 29 December 2026): Arm B, prompt v1, provider azure,
+Fixed settings (D79 amendment, 29 December 2026): Arm B, prompt v1 or v2, provider azure,
 model gpt-oss-120b, reasoning effort medium, max_tokens 8192, DEV.jsonl only.
 Never prints or writes question text, law text, verdicts, Yes/No answer words, or keys.
 """
@@ -44,7 +44,7 @@ from divergence.bench_verdict import verdict_faults
 
 # Fixed benchmark configuration (no CLI overrides).
 ARM = "B"
-PROMPT_VERSION = 1
+PROMPT_VERSIONS: tuple[int, ...] = (1, 2)
 PROVIDER = "azure"
 MODEL = "gpt-oss-120b"
 REASONING_EFFORT = "medium"
@@ -83,19 +83,27 @@ LOCAL_RUNS_DIR = PKG_DIR / "bench" / "_local" / "dev_runs"
 PUBLIC_RUNS_DIR = PKG_DIR / "bench" / "dev_runs"
 BENCH_SCORE_PATH = PKG_DIR / "bench_score.py"
 
-MANIFEST_HASH_PATHS: tuple[str, ...] = (
-    "divergence/bench_run.py",
-    "divergence/bench_passages.py",
-    "divergence/bench_reader.py",
-    "divergence/bench_score.py",
-    "divergence/llm_call.py",
-    "divergence/bench/prompts/prompt_v1.json",
-    "divergence/bench/items/DEV.jsonl",
-    "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
-    "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
-    "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
-    "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
-)
+def validate_prompt_version(version: int) -> int:
+    if isinstance(version, bool) or not isinstance(version, int) or version not in PROMPT_VERSIONS:
+        raise ValueError(f"unknown prompt version: {version!r}")
+    return version
+
+
+def manifest_hash_paths(prompt_version: int) -> tuple[str, ...]:
+    version = validate_prompt_version(prompt_version)
+    return (
+        "divergence/bench_run.py",
+        "divergence/bench_passages.py",
+        "divergence/bench_reader.py",
+        "divergence/bench_score.py",
+        "divergence/llm_call.py",
+        f"divergence/bench/prompts/prompt_v{version}.json",
+        "divergence/bench/items/DEV.jsonl",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
+    )
 DEV_HASH_KEY = "divergence/bench/items/DEV.jsonl"
 SCORER_HASH_KEY = "divergence/bench_score.py"
 AMENDMENT_RELS: tuple[str, ...] = (
@@ -200,10 +208,17 @@ def _check_prompt_budget(messages: Sequence[Mapping[str, str]]) -> int:
 
 # ---------------------------------------------------------------- C3: prompt & Arm B
 
-def load_prompt(version: int = PROMPT_VERSION, *, prompt_dir: Path = PROMPT_DIR) -> dict:
+def load_prompt(version: int, *, prompt_dir: Path = PROMPT_DIR) -> dict:
     """Load prompt_v<N>.json from divergence/bench/prompts/."""
-    path = Path(prompt_dir) / f"prompt_v{version}.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    checked = validate_prompt_version(version)
+    path = Path(prompt_dir) / f"prompt_v{checked}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    file_version = data.get("prompt_version")
+    if isinstance(file_version, bool) or not isinstance(file_version, int) or file_version != checked:
+        raise ValueError(
+            f"prompt file {path.name} has prompt_version {file_version!r}, expected {checked}"
+        )
+    return data
 
 
 def build_messages(
@@ -430,11 +445,12 @@ def estimate_prompts(char_counts: Sequence[int], repeats: int) -> dict:
     }
 
 
-def format_estimate(est: Mapping) -> str:
+def format_estimate(est: Mapping, prompt_version: int) -> str:
+    version = validate_prompt_version(prompt_version)
     lines = [
         f"Questions: {est['questions']}, repeats: {est['repeats']} "
         f"(total question-repeats: {est['questions'] * est['repeats']})",
-        f"Settings: arm={ARM}, prompt=v{PROMPT_VERSION}, provider={PROVIDER}, "
+        f"Settings: arm={ARM}, prompt=v{version}, provider={PROVIDER}, "
         f"model={MODEL}, effort={REASONING_EFFORT}, max_tokens={MAX_TOKENS}",
         f"Longest prompt: {est['max_chars']} chars "
         f"(est tokens: {est['max_tok_4']:.1f} at /4, {est['max_tok_3']:.1f} at /3)",
@@ -477,9 +493,9 @@ def _check_git_clean_and_amendment(repo_root: Path) -> str:
     return head.stdout.strip()
 
 
-def _manifest_hashes(repo_root: Path) -> dict[str, str]:
+def _manifest_hashes(repo_root: Path, prompt_version: int) -> dict[str, str]:
     root = Path(repo_root)
-    return {rel: sha256_lf(root / rel) for rel in MANIFEST_HASH_PATHS}
+    return {rel: sha256_lf(root / rel) for rel in manifest_hash_paths(prompt_version)}
 
 
 def build_manifest(
@@ -489,15 +505,17 @@ def build_manifest(
     item_ids: Sequence[str],
     repeats: int,
     *,
+    prompt_version: int,
     started_at: str | None = None,
     hashes: dict[str, str] | None = None,
 ) -> dict:
+    version = validate_prompt_version(prompt_version)
     return {
         "git_commit": git_commit,
-        "hashes": hashes if hashes is not None else _manifest_hashes(repo_root),
+        "hashes": hashes if hashes is not None else _manifest_hashes(repo_root, version),
         "settings": {
             "arm": ARM,
-            "prompt_version": PROMPT_VERSION,
+            "prompt_version": version,
             "passage_size": PASSAGE_SIZE,
             "place_k": PLACE_K,
             "provider": PROVIDER,
@@ -560,6 +578,7 @@ def run_command(
     repeats: int,
     live: bool,
     *,
+    prompt_version: int,
     dev_path: Path = DEV_ITEMS_PATH,
     seal_path: Path = DEFAULT_SEAL,
     statutes_root: Path = DEFAULT_STATUTES_ROOT,
@@ -575,10 +594,11 @@ def run_command(
     """Execute the `run` subcommand (dry run by default, paid run with --live)."""
     validate_run_name(name)
     validate_repeats(repeats)
+    version = validate_prompt_version(prompt_version)
 
     all_items, _dev_sha = load_locked_dev_items(dev_path=dev_path, seal_path=seal_path)
     selected_items = select_questions(all_items, questions_set)
-    prompt = load_prompt(PROMPT_VERSION, prompt_dir=prompt_dir)
+    prompt = load_prompt(version, prompt_dir=prompt_dir)
     versions = load_printed_versions(statutes_root=statutes_root, expected_count=None if statutes_root != DEFAULT_STATUTES_ROOT else 26)
     passages = build_passages(versions, PASSAGE_SIZE)
     index = PassageIndex(versions, passages)
@@ -587,7 +607,7 @@ def run_command(
     est = estimate_prompts(char_counts, repeats)
 
     if not live:
-        emit(format_estimate(est))
+        emit(format_estimate(est, version))
         emit("Dry run only: nothing written, no model called.")
         return 0
 
@@ -603,7 +623,7 @@ def run_command(
     if not (has_key and has_endpoint):
         raise ValueError("missing Azure key or endpoint environment variable")
 
-    emit(format_estimate(est))
+    emit(format_estimate(est, version))
     try:
         typed = input_fn("Type YES to start live run: ")
     except EOFError:
@@ -620,6 +640,7 @@ def run_command(
         questions_set,
         [item["item_id"] for item in selected_items],
         repeats,
+        prompt_version=version,
         hashes=manifest_hashes_fn(repo_root) if manifest_hashes_fn is not None else None,
     )
     _check_or_create_manifest(manifest_path, candidate)
@@ -788,6 +809,7 @@ def score_command(
     if not manifest_path.is_file():
         raise ValueError(f"missing manifest for run {name!r}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    prompt_version = validate_prompt_version(manifest.get("settings", {}).get("prompt_version"))
 
     all_items, dev_sha = load_locked_dev_items(dev_path=dev_path, seal_path=seal_path)
     expected_dev_sha = manifest.get("hashes", {}).get(DEV_HASH_KEY)
@@ -965,6 +987,7 @@ def score_command(
     }
 
     emit(f"Run: {name} (repeats={repeats}, questions={len(item_ids)})")
+    emit(f"Prompt: v{prompt_version}")
     emit(f"Scorer at run: {manifest.get('hashes', {}).get(SCORER_HASH_KEY)}")
     emit(f"Scored with:   {scored_with}")
     for metric in (
@@ -1034,6 +1057,7 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--name", required=True)
     p_run.add_argument("--questions", required=True, choices=("pilot", "tuning"))
     p_run.add_argument("--repeats", required=True, type=int)
+    p_run.add_argument("--prompt", required=True, type=int, choices=PROMPT_VERSIONS)
     p_run.add_argument("--live", action="store_true")
 
     p_score = sub.add_parser("score", help="score a completed local DEV run")
@@ -1043,7 +1067,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "run":
-            return run_command(args.name, args.questions, args.repeats, args.live)
+            return run_command(
+                args.name,
+                args.questions,
+                args.repeats,
+                args.live,
+                prompt_version=args.prompt,
+            )
         return score_command(args.name, args.write)
     except (OSError, KeyError, TypeError, ValueError, FileExistsError) as exc:
         print(f"bench_run: ERROR {exc}", file=sys.stderr)
