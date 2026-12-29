@@ -1,7 +1,7 @@
-"""P11b Part C: Arm B prompt builder, single-question runner, run and score CLI.
+"""P11b Part C / P11d Part A: prompt builder, single-question runner, run and score CLI.
 
-Fixed settings (D79 amendment, 29 December 2026): Arm B, prompt v1 or v2, provider azure,
-model gpt-oss-120b, reasoning effort medium, max_tokens 8192, DEV.jsonl only.
+Fixed settings (D79 amendments, 29 December 2026): arms B, D and E, prompt v1 or v2,
+provider azure, model gpt-oss-120b, reasoning effort medium, max_tokens 8192, DEV.jsonl only.
 Never prints or writes question text, law text, verdicts, Yes/No answer words, or keys.
 """
 from __future__ import annotations
@@ -20,7 +20,20 @@ from pathlib import Path
 from typing import Callable, Mapping, Sequence
 
 from divergence import llm_call
-from divergence.bench_d79_facts import _has_note_tag, load_dev_items, sha256_lf
+from divergence.bench_arms import (
+    ARMS,
+    decide_e,
+    last_days,
+    load_records,
+    rules_code,
+    validate_arm,
+)
+from divergence.bench_d79_facts import (
+    _has_note_tag,
+    load_dev_items,
+    sha256_lf,
+    sha256_records_dir,
+)
 from divergence.bench_passages import (
     DEFAULT_STATUTES_ROOT,
     Passage,
@@ -41,9 +54,9 @@ from divergence.bench_score import (
     summarize,
 )
 from divergence.bench_verdict import verdict_faults
+from divergence.statute_schema import CORPUS_CHECKED_THROUGH
 
-# Fixed benchmark configuration (no CLI overrides).
-ARM = "B"
+# Fixed benchmark configuration (arm and prompt chosen via CLI).
 PROMPT_VERSIONS: tuple[int, ...] = (1, 2)
 PROVIDER = "azure"
 MODEL = "gpt-oss-120b"
@@ -79,9 +92,12 @@ AMENDMENT_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29.md"
 AMENDMENT_2_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-2.md"
 AMENDMENT_3_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-3.md"
 AMENDMENT_4_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-4.md"
+AMENDMENT_5_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-5.md"
 LOCAL_RUNS_DIR = PKG_DIR / "bench" / "_local" / "dev_runs"
 PUBLIC_RUNS_DIR = PKG_DIR / "bench" / "dev_runs"
 BENCH_SCORE_PATH = PKG_DIR / "bench_score.py"
+BENCH_ARMS_PATH = PKG_DIR / "bench_arms.py"
+BENCH_READER_PATH = PKG_DIR / "bench_reader.py"
 
 def validate_prompt_version(version: int) -> int:
     if isinstance(version, bool) or not isinstance(version, int) or version not in PROMPT_VERSIONS:
@@ -103,14 +119,21 @@ def manifest_hash_paths(prompt_version: int) -> tuple[str, ...]:
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-5.md",
+        "divergence/bench_arms.py",
+        "divergence/statute_lookup.py",
+        "divergence/statute_schema.py",
+        "divergence/statutes/records",
     )
 DEV_HASH_KEY = "divergence/bench/items/DEV.jsonl"
 SCORER_HASH_KEY = "divergence/bench_score.py"
+RECORDS_HASH_KEY = "divergence/statutes/records"
 AMENDMENT_RELS: tuple[str, ...] = (
     "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-29-5.md",
 )
 PUBLIC_NOTE = "DEV, for tuning, not a result"
 
@@ -226,6 +249,7 @@ def build_messages(
     places: Sequence[Sequence[object]],
     versions: Mapping[str, object],
     prompt: Mapping,
+    end_days: Mapping[str, date | None] | None = None,
 ) -> tuple[list[dict[str, str]], dict[str, list]]:
     """Build chat messages and {passage_id: [record_id, start, end]} from question text only."""
     if not isinstance(question_text, str):
@@ -251,6 +275,12 @@ def build_messages(
                 prompt["passage_head"],
                 {"pid": pid, "act": act, "unit": unit, "start": start_fmt},
             )
+            if end_days is not None:
+                end_day = end_days[rid]
+                if end_day is not None:
+                    head = f"{head} to {_format_date(end_day)}"
+                else:
+                    head = f"{head}, no end date known on {_format_date(CORPUS_CHECKED_THROUGH)}"
             blocks.append(f"{head}\n{text[start:end]}")
             passage_map[pid] = [rid, start, end]
 
@@ -308,12 +338,13 @@ def run_one_question(
     versions: Mapping[str, object],
     prompt: Mapping,
     call_fn: Callable[[list[dict[str, str]]], dict],
+    end_days: Mapping[str, date | None] | None = None,
 ) -> dict:
     """Run one question with at most one retry when a check fails."""
     if not isinstance(question_text, str):
         raise TypeError("run_one_question expects question_text as str, never an item dict")
 
-    messages, passage_map = build_messages(question_text, places, versions, prompt)
+    messages, passage_map = build_messages(question_text, places, versions, prompt, end_days)
     records = _records_for_check(versions)
 
     _check_prompt_budget(messages)
@@ -445,12 +476,26 @@ def estimate_prompts(char_counts: Sequence[int], repeats: int) -> dict:
     }
 
 
-def format_estimate(est: Mapping, prompt_version: int) -> str:
+def format_estimate(
+    est: Mapping,
+    prompt_version: int,
+    *,
+    arm: str,
+    silent_count: int = 0,
+) -> str:
+    checked_arm = validate_arm(arm)
     version = validate_prompt_version(prompt_version)
+    total_questions = est["questions"] + silent_count
     lines = [
-        f"Questions: {est['questions']}, repeats: {est['repeats']} "
-        f"(total question-repeats: {est['questions'] * est['repeats']})",
-        f"Settings: arm={ARM}, prompt=v{version}, provider={PROVIDER}, "
+        f"Questions: {total_questions}, repeats: {est['repeats']} "
+        f"(total question-repeats: {total_questions * est['repeats']})",
+    ]
+    if checked_arm == "E":
+        lines.append(
+            f"Silent by code, no model call: {silent_count} of {total_questions} questions"
+        )
+    lines.extend([
+        f"Settings: arm={checked_arm}, prompt=v{version}, provider={PROVIDER}, "
         f"model={MODEL}, effort={REASONING_EFFORT}, max_tokens={MAX_TOKENS}",
         f"Longest prompt: {est['max_chars']} chars "
         f"(est tokens: {est['max_tok_4']:.1f} at /4, {est['max_tok_3']:.1f} at /3)",
@@ -462,7 +507,7 @@ def format_estimate(est: Mapping, prompt_version: int) -> str:
         f"${est['likely_usd']:.4f} / Rs. {est['likely_inr']:.2f}",
         f"Highest cost (2 calls, /3, {MAX_TOKENS} out each + first reply as input): "
         f"${est['highest_usd']:.4f} / Rs. {est['highest_inr']:.2f}",
-    ]
+    ])
     return "\n".join(lines)
 
 
@@ -495,7 +540,14 @@ def _check_git_clean_and_amendment(repo_root: Path) -> str:
 
 def _manifest_hashes(repo_root: Path, prompt_version: int) -> dict[str, str]:
     root = Path(repo_root)
-    return {rel: sha256_lf(root / rel) for rel in manifest_hash_paths(prompt_version)}
+    out: dict[str, str] = {}
+    for rel in manifest_hash_paths(prompt_version):
+        target = root / rel
+        if rel == RECORDS_HASH_KEY:
+            out[rel] = sha256_records_dir(target)
+        else:
+            out[rel] = sha256_lf(target)
+    return out
 
 
 def build_manifest(
@@ -505,16 +557,18 @@ def build_manifest(
     item_ids: Sequence[str],
     repeats: int,
     *,
+    arm: str,
     prompt_version: int,
     started_at: str | None = None,
     hashes: dict[str, str] | None = None,
 ) -> dict:
+    checked_arm = validate_arm(arm)
     version = validate_prompt_version(prompt_version)
     return {
         "git_commit": git_commit,
         "hashes": hashes if hashes is not None else _manifest_hashes(repo_root, version),
         "settings": {
-            "arm": ARM,
+            "arm": checked_arm,
             "prompt_version": version,
             "passage_size": PASSAGE_SIZE,
             "place_k": PLACE_K,
@@ -559,17 +613,37 @@ def _build_all_prompts(
     versions: Mapping,
     index: PassageIndex,
     prompt: Mapping,
-) -> tuple[list[list[Sequence[Passage]]], list[int]]:
+    *,
+    arm: str,
+    records: Mapping[str, Mapping] | None = None,
+    end_days: Mapping[str, date | None] | None = None,
+) -> tuple[list[tuple[list[Sequence[Passage]], str | None]], list[int]]:
     visible_all = frozenset(versions.keys())
-    all_places: list[list[Sequence[Passage]]] = []
+    all_plans: list[tuple[list[Sequence[Passage]], str | None]] = []
     char_counts: list[int] = []
     for item in selected_items:
         q_text = item["question"]
-        places = arm_b_places(q_text, index, visible_all)
-        messages, _passage_map = build_messages(q_text, places, versions, prompt)
+        if arm == "E":
+            assert records is not None
+            visible, e_code = decide_e(q_text, records)
+            if e_code is not None:
+                all_plans.append(([], e_code))
+                continue
+            missing = sorted(visible - visible_all)
+            if missing:
+                raise ValueError(
+                    f"arm E record(s) without loaded text: {', '.join(missing)}"
+                )
+            places = arm_b_places(q_text, index, visible)
+        else:
+            places = arm_b_places(q_text, index, visible_all)
+        msg_end_days = end_days if arm == "D" else None
+        messages, _passage_map = build_messages(
+            q_text, places, versions, prompt, msg_end_days
+        )
         char_counts.append(_check_prompt_budget(messages))
-        all_places.append(places)
-    return all_places, char_counts
+        all_plans.append((places, None))
+    return all_plans, char_counts
 
 
 def run_command(
@@ -578,6 +652,7 @@ def run_command(
     repeats: int,
     live: bool,
     *,
+    arm: str,
     prompt_version: int,
     dev_path: Path = DEV_ITEMS_PATH,
     seal_path: Path = DEFAULT_SEAL,
@@ -594,20 +669,32 @@ def run_command(
     """Execute the `run` subcommand (dry run by default, paid run with --live)."""
     validate_run_name(name)
     validate_repeats(repeats)
+    checked_arm = validate_arm(arm)
     version = validate_prompt_version(prompt_version)
 
     all_items, _dev_sha = load_locked_dev_items(dev_path=dev_path, seal_path=seal_path)
     selected_items = select_questions(all_items, questions_set)
     prompt = load_prompt(version, prompt_dir=prompt_dir)
     versions = load_printed_versions(statutes_root=statutes_root, expected_count=None if statutes_root != DEFAULT_STATUTES_ROOT else 26)
+    meta_records = load_records(statutes_root) if checked_arm in ("D", "E") else None
+    end_days = last_days(meta_records) if checked_arm == "D" and meta_records is not None else None
     passages = build_passages(versions, PASSAGE_SIZE)
     index = PassageIndex(versions, passages)
 
-    all_places, char_counts = _build_all_prompts(selected_items, versions, index, prompt)
+    all_plans, char_counts = _build_all_prompts(
+        selected_items,
+        versions,
+        index,
+        prompt,
+        arm=checked_arm,
+        records=meta_records,
+        end_days=end_days,
+    )
+    silent_count = sum(1 for _places, code in all_plans if code is not None)
     est = estimate_prompts(char_counts, repeats)
 
     if not live:
-        emit(format_estimate(est, version))
+        emit(format_estimate(est, version, arm=checked_arm, silent_count=silent_count))
         emit("Dry run only: nothing written, no model called.")
         return 0
 
@@ -623,7 +710,7 @@ def run_command(
     if not (has_key and has_endpoint):
         raise ValueError("missing Azure key or endpoint environment variable")
 
-    emit(format_estimate(est, version))
+    emit(format_estimate(est, version, arm=checked_arm, silent_count=silent_count))
     try:
         typed = input_fn("Type YES to start live run: ")
     except EOFError:
@@ -640,6 +727,7 @@ def run_command(
         questions_set,
         [item["item_id"] for item in selected_items],
         repeats,
+        arm=checked_arm,
         prompt_version=version,
         hashes=manifest_hashes_fn(repo_root) if manifest_hashes_fn is not None else None,
     )
@@ -652,14 +740,33 @@ def run_command(
     for rep in range(1, repeats + 1):
         rep_dir = run_dir / f"rep{rep}"
         cache_dir = rep_dir / "calls"
-        for item, places in zip(selected_items, all_places):
+        for item, (places, e_code) in zip(selected_items, all_plans):
             iid = item["item_id"]
             result_path = rep_dir / f"{iid}.json"
+            finish_code = ""
             if result_path.is_file():
                 saved = json.loads(result_path.read_text(encoding="utf-8"))
                 calls = saved["calls"]
                 first_check = saved["first_check"]
                 final_check = saved["final_check"]
+                if not calls:
+                    finish_code = parse_reply(saved["final_text"]).abstain_code or "NONE"
+            elif e_code is not None:
+                saved = {
+                    "item_id": iid,
+                    "repeat": rep,
+                    "passages": {},
+                    "first_check": None,
+                    "final_check": None,
+                    "failed": False,
+                    "calls": [],
+                    "final_text": f"ABSTAIN: {e_code}",
+                }
+                _atomic_write_json(result_path, saved, sort_keys=False)
+                calls = []
+                first_check = None
+                final_check = None
+                finish_code = e_code
             else:
                 def _call_one(msgs, _cache=cache_dir):
                     return active_call_text(
@@ -673,7 +780,7 @@ def run_command(
 
                 try:
                     outcome = run_one_question(
-                        item["question"], places, versions, prompt, _call_one
+                        item["question"], places, versions, prompt, _call_one, end_days
                     )
                 except llm_call.LLMError as exc:
                     emit(f"bench_run: LLMError on {iid} rep{rep}: {exc}")
@@ -699,7 +806,7 @@ def run_command(
             total_in += q_in
             total_out += q_out
             usd, inr = _tokens_cost(total_in, total_out)
-            finishes = ",".join(str(c.get("finish_reason")) for c in calls)
+            finishes = ",".join(str(c.get("finish_reason")) for c in calls) if calls else finish_code
             checks = f"{first_check or 'OK'}->{final_check or 'OK'}"
             emit(
                 f"{iid} rep{rep} calls={len(calls)} checks={checks} "
@@ -793,6 +900,7 @@ def score_command(
     name: str,
     write: bool,
     *,
+    rules: bool = False,
     dev_path: Path = DEV_ITEMS_PATH,
     seal_path: Path = DEFAULT_SEAL,
     verdicts_path: Path = DEFAULT_VERDICTS_DEV,
@@ -809,6 +917,9 @@ def score_command(
     if not manifest_path.is_file():
         raise ValueError(f"missing manifest for run {name!r}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    arm = validate_arm(manifest.get("settings", {}).get("arm"))
+    if rules and arm != "B":
+        raise ValueError("--rules is only allowed for runs of arm B")
     prompt_version = validate_prompt_version(manifest.get("settings", {}).get("prompt_version"))
 
     all_items, dev_sha = load_locked_dev_items(dev_path=dev_path, seal_path=seal_path)
@@ -824,6 +935,7 @@ def score_command(
     expected_count = 26 if statutes_root == DEFAULT_STATUTES_ROOT else None
     versions = load_printed_versions(statutes_root=statutes_root, expected_count=expected_count)
     records = _records_for_check(versions)
+    meta_records = load_records(statutes_root) if arm == "E" else None
 
     sec_counts: dict[tuple[str, str], int] = {}
     for ver in versions.values():
@@ -845,7 +957,7 @@ def score_command(
             if sec_counts.get((ver.act, ver.unit), 0) > 1:
                 multi_version_ids.add(item["item_id"])
 
-    out_path = Path(public_runs_dir) / f"{name}.json"
+    out_path = Path(public_runs_dir) / (f"{name}-rules.json" if rules else f"{name}.json")
     if write and out_path.exists():
         raise FileExistsError(f"refusing to overwrite existing file: {out_path}")
 
@@ -859,6 +971,7 @@ def score_command(
     cut = 0
     network_retries = 0
     quotes_other_piece = 0
+    by_code_count = 0
     total_in = 0
     total_out = 0
     total_reasoning = 0
@@ -875,8 +988,35 @@ def score_command(
             passage_map = saved["passages"]
             item = item_by_id[iid]
 
-            last_text = calls[-1]["text"]
-            parsed = parse_reply(last_text)
+            if arm == "E":
+                assert meta_records is not None
+                _expected_vis, expected_code = decide_e(item["question"], meta_records)
+                if not calls:
+                    if expected_code is None:
+                        raise ValueError(
+                            f"saved reply does not fit the arm for {iid} repeat {rep}"
+                        )
+                    last_text = saved["final_text"]
+                    parsed = parse_reply(last_text)
+                    if parsed.kind != "ABSTAIN" or parsed.abstain_code != expected_code:
+                        raise ValueError(
+                            f"saved reply does not fit the arm for {iid} repeat {rep}"
+                        )
+                else:
+                    if expected_code is not None:
+                        raise ValueError(
+                            f"saved reply does not fit the arm for {iid} repeat {rep}"
+                        )
+                    last_text = calls[-1]["text"]
+                    parsed = parse_reply(last_text)
+            else:
+                if not calls:
+                    raise ValueError(
+                        f"saved reply does not fit the arm for {iid} repeat {rep}"
+                    )
+                last_text = calls[-1]["text"]
+                parsed = parse_reply(last_text)
+
             recomputed_final_check = check_reply(parsed, passage_map, records, item["question"])
             recomputed_failed = recomputed_final_check in ("FORM", "QUOTE")
             if (
@@ -884,6 +1024,17 @@ def score_command(
                 or recomputed_failed != saved.get("failed")
             ):
                 raise ValueError(f"saved check mismatch for {iid} repeat {rep}")
+
+            by_code = arm == "E" and not calls
+            if rules:
+                r_code = rules_code(item["question"])
+                if r_code is not None:
+                    parsed = ParsedReply(kind="ABSTAIN", abstain_code=r_code)
+                    recomputed_final_check = None
+                    recomputed_failed = False
+                    by_code = True
+            if by_code:
+                by_code_count += 1
 
             score = score_reply(
                 item,
@@ -955,6 +1106,7 @@ def score_command(
                 },
                 "attempts": attempts_list,
                 "quotes": quote_prov,
+                "by_code": by_code,
             })
 
     summary = summarize(selected_items, results_by_id, multi_version_ids)
@@ -978,6 +1130,7 @@ def score_command(
         "cut": cut,
         "network_retries": network_retries,
         "quotes_other_piece": quotes_other_piece,
+        "by_code": by_code_count,
         "in_tokens": total_in,
         "out_tokens": total_out,
         "reasoning_tokens": reasoning_total_out,
@@ -986,7 +1139,9 @@ def score_command(
         "cost_inr": round(inr, 4),
     }
 
+    arm_label = "B + rules" if rules else arm
     emit(f"Run: {name} (repeats={repeats}, questions={len(item_ids)})")
+    emit(f"Arm: {arm_label}")
     emit(f"Prompt: v{prompt_version}")
     emit(f"Scorer at run: {manifest.get('hashes', {}).get(SCORER_HASH_KEY)}")
     emit(f"Scored with:   {scored_with}")
@@ -1009,7 +1164,7 @@ def score_command(
     emit(
         f"Counts: failed_checks={failed_checks}, second_tries={second_tries}, "
         f"blocked={blocked}, cut={cut}, network_retries={network_retries}, "
-        f"quotes_other_piece={quotes_other_piece}"
+        f"quotes_other_piece={quotes_other_piece}, by_code={by_code_count}"
     )
     emit(
         f"Blocked by: {json.dumps(blocked_by, sort_keys=True)}, "
@@ -1034,6 +1189,14 @@ def score_command(
             "started_at": manifest["started_at"],
             "repeats": repeats,
         }
+        if rules:
+            out_manifest["rules"] = {
+                "based_on": name,
+                "hashes": {
+                    "divergence/bench_arms.py": sha256_lf(BENCH_ARMS_PATH),
+                    "divergence/bench_reader.py": sha256_lf(BENCH_READER_PATH),
+                },
+            }
         doc = {
             "note": PUBLIC_NOTE,
             "manifest": out_manifest,
@@ -1053,16 +1216,18 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_run = sub.add_parser("run", help="dry-run estimate or live DEV run for Arm B")
+    p_run = sub.add_parser("run", help="dry-run estimate or live DEV run for arms B, D, or E")
     p_run.add_argument("--name", required=True)
     p_run.add_argument("--questions", required=True, choices=("pilot", "tuning"))
     p_run.add_argument("--repeats", required=True, type=int)
     p_run.add_argument("--prompt", required=True, type=int, choices=PROMPT_VERSIONS)
+    p_run.add_argument("--arm", required=True, choices=ARMS)
     p_run.add_argument("--live", action="store_true")
 
     p_score = sub.add_parser("score", help="score a completed local DEV run")
     p_score.add_argument("--name", required=True)
     p_score.add_argument("--write", action="store_true")
+    p_score.add_argument("--rules", action="store_true")
 
     args = parser.parse_args(argv)
     try:
@@ -1072,9 +1237,10 @@ def main(argv: list[str] | None = None) -> int:
                 args.questions,
                 args.repeats,
                 args.live,
+                arm=args.arm,
                 prompt_version=args.prompt,
             )
-        return score_command(args.name, args.write)
+        return score_command(args.name, args.write, rules=args.rules)
     except (OSError, KeyError, TypeError, ValueError, FileExistsError) as exc:
         print(f"bench_run: ERROR {exc}", file=sys.stderr)
         return 1

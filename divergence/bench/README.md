@@ -178,22 +178,24 @@ What is public when:
 - `python -m divergence.bench_d79_sim --rounds N`: runs the power and interval simulation and prints progress and summary without writing.
 - `python -m divergence.bench_d79_sim --write --date YYYY-MM-DD`: runs 10,000 rounds per setting/cell and writes `audit/<date>_d79_simulation.json` (refuses to overwrite or write non-10,000 rounds into `audit/`).
 
-## Arm B on DEV (P11b)
+## Arms on DEV (P11b, P11d)
 
 - `bench_passages.py`: builds version-aligned passages, runs BM25 place search, and writes the DEV search report.
 - `bench_reader.py`: reads Act, effective date, and search text from a question string only.
+- `bench_arms.py`: defines arms B, D and E, computes last in-force days, and selects rule/arm-E abstentions.
 - `bench_score.py`: parses, checks, scores, and summarizes replies deterministically (plus `--selftest-dev`).
-- `bench_run.py`: builds Arm B prompts, runs DEV questions, and scores saved DEV runs.
+- `bench_run.py`: builds the prompts of arms B, D and E, runs DEV questions, and scores saved DEV runs.
+- Arm D adds each passage's last in-force day; arm E searches only versions `statute_lookup` marks `FOUND` and abstains by code when none remain; "B + rules" replaces a saved arm B reply with `ABSTAIN` when one of the three D79 rules fires.
 
 Commands:
 
 ```
-python -m divergence.bench_run run --name NAME --questions pilot|tuning --repeats N --prompt 1|2
-python -m divergence.bench_run score --name NAME [--write]
+python -m divergence.bench_run run --name NAME --questions pilot|tuning --repeats N --prompt 1|2 --arm B|D|E
+python -m divergence.bench_run score --name NAME [--write] [--rules]
 python -m divergence.bench_score --selftest-dev
 ```
 
 - `run` without `--live` only prints an estimate and makes no model call.
 - `--live` costs money and needs the owner's yes before running.
 - Local law text must be on the machine to run or run `--selftest-dev`.
-- Rules stand in `divergence/DECISION-D79.md` and its four amendments (`DECISION-D79-AMENDMENT-2026-12-29*.md`).
+- Rules stand in `divergence/DECISION-D79.md` and its five amendments (`DECISION-D79-AMENDMENT-2026-12-29*.md`).

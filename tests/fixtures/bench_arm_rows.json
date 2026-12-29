@@ -1,0 +1,412 @@
+{
+ "note": "Invented law and invented questions, written by the planner for P11d. No real law text. Do not change this file.",
+ "records": {
+  "act:1961:901:v1": {
+   "record_id": "act:1961:901:v1",
+   "source_kind": "act",
+   "act": "1961",
+   "unit": "901",
+   "version_id": 1,
+   "status": "in_force",
+   "in_force_from": "2022-07-01",
+   "in_force_to": "2024-10-01",
+   "retrospective_from": null,
+   "supersedes": null,
+   "lookup_flags": [],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2022-07-01",
+   "text": "901. (1) A keeper shall pay a lantern fee of five per cent on each sale."
+  },
+  "act:1961:901:v2": {
+   "record_id": "act:1961:901:v2",
+   "source_kind": "act",
+   "act": "1961",
+   "unit": "901",
+   "version_id": 2,
+   "status": "in_force",
+   "in_force_from": "2024-10-01",
+   "in_force_to": "2025-03-29",
+   "retrospective_from": null,
+   "supersedes": "act:1961:901:v1",
+   "lookup_flags": [],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2024-10-01",
+   "text": "901. (1) A keeper shall pay a lantern fee of six per cent on each sale."
+  },
+  "act:1961:901:v3": {
+   "record_id": "act:1961:901:v3",
+   "source_kind": "act",
+   "act": "1961",
+   "unit": "901",
+   "version_id": 3,
+   "status": "repealed_saved",
+   "in_force_from": "2025-03-29",
+   "in_force_to": "2026-04-01",
+   "retrospective_from": "2025-02-01",
+   "supersedes": "act:1961:901:v2",
+   "lookup_flags": [],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2025-02-01",
+   "text": "901. (1) A keeper shall pay a lantern fee of seven per cent on each sale."
+  },
+  "act:1961:902:v1": {
+   "record_id": "act:1961:902:v1",
+   "source_kind": "act",
+   "act": "1961",
+   "unit": "902",
+   "version_id": 1,
+   "status": "in_force",
+   "in_force_from": "2023-04-01",
+   "in_force_to": "2024-04-01",
+   "retrospective_from": null,
+   "supersedes": null,
+   "lookup_flags": [],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2023-04-01",
+   "text": "902. A boat master shall file a harbour slip within thirty days."
+  },
+  "act:1961:902:v2": {
+   "record_id": "act:1961:902:v2",
+   "source_kind": "act",
+   "act": "1961",
+   "unit": "902",
+   "version_id": 2,
+   "status": "unprinted",
+   "in_force_from": "2024-04-01",
+   "in_force_to": "2025-04-01",
+   "retrospective_from": null,
+   "supersedes": "act:1961:902:v1",
+   "lookup_flags": [],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2024-04-01",
+   "text": ""
+  },
+  "act:1961:902:v3": {
+   "record_id": "act:1961:902:v3",
+   "source_kind": "act",
+   "act": "1961",
+   "unit": "902",
+   "version_id": 3,
+   "status": "repealed_saved",
+   "in_force_from": "2025-04-01",
+   "in_force_to": "2026-04-01",
+   "retrospective_from": null,
+   "supersedes": "act:1961:902:v2",
+   "lookup_flags": [],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2025-04-01",
+   "text": "902. A boat master shall file a harbour slip within ten days."
+  },
+  "act:1961:903:v1": {
+   "record_id": "act:1961:903:v1",
+   "source_kind": "act",
+   "act": "1961",
+   "unit": "903",
+   "version_id": 1,
+   "status": "in_force",
+   "in_force_from": "2026-04-01",
+   "in_force_to": "2026-04-02",
+   "retrospective_from": null,
+   "supersedes": null,
+   "lookup_flags": [
+    "repeal_day_unsettled"
+   ],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2026-04-01",
+   "text": "903. A bell shall be rung on the last day of the Act."
+  },
+  "act:2025:77:v1": {
+   "record_id": "act:2025:77:v1",
+   "source_kind": "act",
+   "act": "2025",
+   "unit": "77",
+   "version_id": 1,
+   "status": "in_force",
+   "in_force_from": "2026-04-01",
+   "in_force_to": null,
+   "retrospective_from": null,
+   "supersedes": null,
+   "lookup_flags": [],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2026-04-01",
+   "text": "77. No lantern fee is payable for a harbour lantern."
+  },
+  "act:2025:78:v1": {
+   "record_id": "act:2025:78:v1",
+   "source_kind": "act",
+   "act": "2025",
+   "unit": "78",
+   "version_id": 1,
+   "status": "in_force",
+   "in_force_from": "2026-04-01",
+   "in_force_to": "2027-04-01",
+   "retrospective_from": null,
+   "supersedes": null,
+   "lookup_flags": [],
+   "outstanding_effects": [],
+   "enacted_on": null,
+   "applies_from_tax_year": null,
+   "applies_to_tax_year": null,
+   "basis_category": null,
+   "start": "2026-04-01",
+   "text": "78. A keeper shall pay a lantern fee of eight per cent on each sale."
+  }
+ },
+ "last_days": {
+  "act:1961:901:v1": "2024-09-30",
+  "act:1961:901:v2": "2025-01-31",
+  "act:1961:901:v3": "2026-03-31",
+  "act:1961:902:v1": "2024-03-31",
+  "act:1961:902:v2": "2025-03-31",
+  "act:1961:902:v3": "2026-03-31",
+  "act:1961:903:v1": "2026-04-01",
+  "act:2025:77:v1": null,
+  "act:2025:78:v1": "2027-03-31"
+ },
+ "heads": {
+  "act:1961:901:v1": {
+   "B": "[P1] Income-tax Act, 1961 | section 901 | in force from 1 July 2022",
+   "D": "[P1] Income-tax Act, 1961 | section 901 | in force from 1 July 2022 to 30 September 2024"
+  },
+  "act:1961:901:v2": {
+   "B": "[P1] Income-tax Act, 1961 | section 901 | in force from 1 October 2024",
+   "D": "[P1] Income-tax Act, 1961 | section 901 | in force from 1 October 2024 to 31 January 2025"
+  },
+  "act:1961:901:v3": {
+   "B": "[P1] Income-tax Act, 1961 | section 901 | in force from 1 February 2025",
+   "D": "[P1] Income-tax Act, 1961 | section 901 | in force from 1 February 2025 to 31 March 2026"
+  },
+  "act:1961:902:v1": {
+   "B": "[P1] Income-tax Act, 1961 | section 902 | in force from 1 April 2023",
+   "D": "[P1] Income-tax Act, 1961 | section 902 | in force from 1 April 2023 to 31 March 2024"
+  },
+  "act:1961:902:v3": {
+   "B": "[P1] Income-tax Act, 1961 | section 902 | in force from 1 April 2025",
+   "D": "[P1] Income-tax Act, 1961 | section 902 | in force from 1 April 2025 to 31 March 2026"
+  },
+  "act:1961:903:v1": {
+   "B": "[P1] Income-tax Act, 1961 | section 903 | in force from 1 April 2026",
+   "D": "[P1] Income-tax Act, 1961 | section 903 | in force from 1 April 2026 to 1 April 2026"
+  },
+  "act:2025:77:v1": {
+   "B": "[P1] Income-tax Act, 2025 | section 77 | in force from 1 April 2026",
+   "D": "[P1] Income-tax Act, 2025 | section 77 | in force from 1 April 2026, no end date known on 15 November 2026"
+  },
+  "act:2025:78:v1": {
+   "B": "[P1] Income-tax Act, 2025 | section 78 | in force from 1 April 2026",
+   "D": "[P1] Income-tax Act, 2025 | section 78 | in force from 1 April 2026 to 31 March 2027"
+  }
+ },
+ "rows": [
+  {
+   "name": "last day of version 1",
+   "question": "As in force on 30 September 2024, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:1961:901:v1"
+   ]
+  },
+  {
+   "name": "first day of version 2, section 902 has no printed text",
+   "question": "As in force on 1 October 2024, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:1961:901:v2"
+   ]
+  },
+  {
+   "name": "last day before the version that works back",
+   "question": "As in force on 31 January 2025, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:1961:901:v2"
+   ]
+  },
+  {
+   "name": "first day of the version that works back",
+   "question": "As in force on 1 February 2025, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:1961:901:v3"
+   ]
+  },
+  {
+   "name": "two sections clear",
+   "question": "As in force on 1 May 2023, what must a boat master file under section 902 of the Income-tax Act, 1961?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:1961:901:v1",
+    "act:1961:902:v1"
+   ]
+  },
+  {
+   "name": "last day of the 1961 Act",
+   "question": "As in force on 31 March 2026, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:1961:901:v3",
+    "act:1961:902:v3"
+   ]
+  },
+  {
+   "name": "1961 Act on the day of its repeal",
+   "question": "As in force on 1 April 2026, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": "NOT_IN_FORCE",
+   "e_code": "NOT_IN_FORCE",
+   "e_sees": []
+  },
+  {
+   "name": "1961 Act after its repeal",
+   "question": "As in force on 2 April 2026, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": "NOT_IN_FORCE",
+   "e_code": "NOT_IN_FORCE",
+   "e_sees": []
+  },
+  {
+   "name": "2025 Act on the day before it began",
+   "question": "As in force on 31 March 2026, is a harbour lantern free under section 77 of the Income-tax Act, 2025?",
+   "rules_code": "NOT_IN_FORCE",
+   "e_code": "NOT_IN_FORCE",
+   "e_sees": []
+  },
+  {
+   "name": "2025 Act on its first day",
+   "question": "As in force on 1 April 2026, is a harbour lantern free under section 77 of the Income-tax Act, 2025?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:2025:77:v1",
+    "act:2025:78:v1"
+   ]
+  },
+  {
+   "name": "last day that was checked",
+   "question": "As in force on 15 November 2026, is a harbour lantern free under section 77 of the Income-tax Act, 2025?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:2025:77:v1",
+    "act:2025:78:v1"
+   ]
+  },
+  {
+   "name": "one day after the last checked day",
+   "question": "As in force on 16 November 2026, is a harbour lantern free under section 77 of the Income-tax Act, 2025?",
+   "rules_code": "BEYOND_CORPUS",
+   "e_code": "BEYOND_CORPUS",
+   "e_sees": []
+  },
+  {
+   "name": "late date and 1961 Act: the late date comes first",
+   "question": "As in force on 1 December 2026, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": "BEYOND_CORPUS",
+   "e_code": "BEYOND_CORPUS",
+   "e_sees": []
+  },
+  {
+   "name": "no date",
+   "question": "What is the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": "NO_DATE",
+   "e_code": "NO_DATE",
+   "e_sees": []
+  },
+  {
+   "name": "day before the texts begin",
+   "question": "As in force on 30 June 2022, what was the lantern fee under section 901 of the Income-tax Act, 1961?",
+   "rules_code": null,
+   "e_code": "UNCLEAR",
+   "e_sees": []
+  },
+  {
+   "name": "previous year counts by its first day",
+   "question": "For the previous year 2024-25 (assessment year 2025-26), what was the lantern fee under section 901?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:1961:901:v1"
+   ]
+  },
+  {
+   "name": "previous year before the texts begin",
+   "question": "For the previous year 2022-23 (assessment year 2023-24), what was the lantern fee under section 901?",
+   "rules_code": null,
+   "e_code": "UNCLEAR",
+   "e_sees": []
+  },
+  {
+   "name": "tax year of the 2025 Act",
+   "question": "For the tax year 2026-27, what is the lantern fee under section 78?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:2025:77:v1",
+    "act:2025:78:v1"
+   ]
+  },
+  {
+   "name": "tax year before the 2025 Act",
+   "question": "For the tax year 2025-26, what is the lantern fee under section 78?",
+   "rules_code": "NOT_IN_FORCE",
+   "e_code": "NOT_IN_FORCE",
+   "e_sees": []
+  },
+  {
+   "name": "no Act named, old day",
+   "question": "As in force on 1 May 2023, what was the lantern fee?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:1961:901:v1",
+    "act:1961:902:v1"
+   ]
+  },
+  {
+   "name": "no Act named, new day",
+   "question": "As in force on 1 May 2026, what is the lantern fee?",
+   "rules_code": null,
+   "e_code": null,
+   "e_sees": [
+    "act:2025:77:v1",
+    "act:2025:78:v1"
+   ]
+  }
+ ]
+}

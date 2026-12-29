@@ -329,6 +329,7 @@ def test_dry_run_prints_counts_only_and_writes_nothing(tmp_path):
         "pilot",
         2,
         False,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"],
         seal_path=env["seal_path"],
@@ -378,6 +379,7 @@ def test_live_order_git_env_and_yes_confirmation(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="not clean"):
         bench_run.run_command(
             "live-test", "pilot", 1, True,
+            arm="B",
             prompt_version=1,
             dev_path=env["dev_path"], seal_path=env["seal_path"],
             statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -392,6 +394,7 @@ def test_live_order_git_env_and_yes_confirmation(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="missing Azure"):
         bench_run.run_command(
             "live-test", "pilot", 1, True,
+            arm="B",
             prompt_version=1,
             dev_path=env["dev_path"], seal_path=env["seal_path"],
             statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -408,6 +411,7 @@ def test_live_order_git_env_and_yes_confirmation(tmp_path, monkeypatch):
     lines2: list[str] = []
     rc = bench_run.run_command(
         "live-test", "pilot", 1, True,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -445,6 +449,7 @@ def test_live_separate_caches_manifest_resume_commit_and_llm_error(tmp_path, mon
     lines1: list[str] = []
     rc1 = bench_run.run_command(
         "resume-test", "pilot", 2, True,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -460,6 +465,7 @@ def test_live_separate_caches_manifest_resume_commit_and_llm_error(tmp_path, mon
     # Resume with a DIFFERENT git commit and SAME hashes, larger N=3 -> goes on!
     rc2 = bench_run.run_command(
         "resume-test", "pilot", 3, True,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -483,6 +489,7 @@ def test_live_separate_caches_manifest_resume_commit_and_llm_error(tmp_path, mon
     with pytest.raises(ValueError, match="manifest mismatch"):
         bench_run.run_command(
             "resume-test", "pilot", 3, True,
+            arm="B",
             prompt_version=1,
             dev_path=env["dev_path"], seal_path=env["seal_path"],
             statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -539,6 +546,7 @@ def test_score_public_file_privacy_scored_with_and_checks(tmp_path, monkeypatch)
     }
     rc = bench_run.run_command(
         "score-test", "pilot", 1, True,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -665,17 +673,17 @@ def _real_dev_inputs_present() -> bool:
 @pytest.mark.skipif(not _real_dev_inputs_present(), reason="local statute texts or DEV verdicts absent")
 def test_real_dev_dry_run_pilot_and_tuning_counts_only():
     lines_p: list[str] = []
-    assert bench_run.run_command("pilot-b", "pilot", 1, False, prompt_version=1, emit=lines_p.append) == 0
+    assert bench_run.run_command("pilot-b", "pilot", 1, False, arm="B", prompt_version=1, emit=lines_p.append) == 0
     assert any("Questions: 5, repeats: 1" in ln for ln in lines_p)
     lines_t: list[str] = []
-    assert bench_run.run_command("dev-b", "tuning", 3, False, prompt_version=1, emit=lines_t.append) == 0
+    assert bench_run.run_command("dev-b", "tuning", 3, False, arm="B", prompt_version=1, emit=lines_t.append) == 0
     assert any("Questions: 30, repeats: 3" in ln for ln in lines_t)
 
 
 # ---------------------------------------------------------------- C2 E6 stronger tests
 
 def test_fixed_settings():
-    assert bench_run.ARM == "B"
+    assert bench_run.ARMS == ("B", "D", "E")
     assert bench_run.PROMPT_VERSIONS == (1, 2)
     assert bench_run.PROVIDER == "azure"
     assert bench_run.MODEL == "gpt-oss-120b"
@@ -701,6 +709,9 @@ def test_fixed_settings():
     assert bench_run.AMENDMENT_4_PATH == (
         bench_run.PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-4.md"
     )
+    assert bench_run.AMENDMENT_5_PATH == (
+        bench_run.PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-5.md"
+    )
     assert bench_run.manifest_hash_paths(1) == (
         "divergence/bench_run.py",
         "divergence/bench_passages.py",
@@ -713,12 +724,18 @@ def test_fixed_settings():
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-5.md",
+        "divergence/bench_arms.py",
+        "divergence/statute_lookup.py",
+        "divergence/statute_schema.py",
+        "divergence/statutes/records",
     )
     assert bench_run.AMENDMENT_RELS == (
         "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-29-5.md",
     )
     assert bench_score.EDGE_WORDS == frozenset({
         "a", "an", "the", "and", "or", "of", "by", "in", "for", "with",
@@ -730,6 +747,7 @@ def test_fixed_settings():
         "pilot",
         ["D-003-b"],
         1,
+        arm="B",
         prompt_version=1,
         started_at="2026-12-29",
         hashes={k: "a" * 64 for k in bench_run.manifest_hash_paths(1)},
@@ -795,9 +813,9 @@ def _init_temp_git_repo(repo: Path, files: dict[str, str]) -> str:
 
 
 def test_git_clean_and_all_four_amendments_real_repo(tmp_path):
-    am1, am2, am3, am4 = bench_run.AMENDMENT_RELS
+    am1, am2, am3, am4, am5 = bench_run.AMENDMENT_RELS
 
-    # 1. Missing all four amendments.
+    # 1. Missing all five amendments.
     repo_none = tmp_path / "repo_none"
     _init_temp_git_repo(repo_none, {"README.md": "placeholder\n"})
     with pytest.raises(ValueError, match="amendment file is not committed"):
@@ -805,34 +823,43 @@ def test_git_clean_and_all_four_amendments_real_repo(tmp_path):
 
     # 2. Missing first amendment only.
     repo_m1 = tmp_path / "repo_m1"
-    _init_temp_git_repo(repo_m1, {am2: "second\n", am3: "third\n", am4: "fourth\n"})
+    _init_temp_git_repo(repo_m1, {am2: "second\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29.md"):
         bench_run._check_git_clean_and_amendment(repo_m1)
 
     # 3. Missing second amendment only.
     repo_m2 = tmp_path / "repo_m2"
-    _init_temp_git_repo(repo_m2, {am1: "first\n", am3: "third\n", am4: "fourth\n"})
+    _init_temp_git_repo(repo_m2, {am1: "first\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-2.md"):
         bench_run._check_git_clean_and_amendment(repo_m2)
 
     # 4. Missing third amendment only.
     repo_m3 = tmp_path / "repo_m3"
-    _init_temp_git_repo(repo_m3, {am1: "first\n", am2: "second\n", am4: "fourth\n"})
+    _init_temp_git_repo(repo_m3, {am1: "first\n", am2: "second\n", am4: "fourth\n", am5: "fifth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-3.md"):
         bench_run._check_git_clean_and_amendment(repo_m3)
 
     # 5. Missing fourth amendment only.
     repo_m4 = tmp_path / "repo_m4"
-    _init_temp_git_repo(repo_m4, {am1: "first\n", am2: "second\n", am3: "third\n"})
+    _init_temp_git_repo(repo_m4, {am1: "first\n", am2: "second\n", am3: "third\n", am5: "fifth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-4.md"):
         bench_run._check_git_clean_and_amendment(repo_m4)
 
-    # 6. All four committed and clean -> returns exact HEAD hash.
+    # 6. Missing fifth amendment only.
+    repo_m5 = tmp_path / "repo_m5"
+    _init_temp_git_repo(repo_m5, {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n"})
+    with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-5.md"):
+        bench_run._check_git_clean_and_amendment(repo_m5)
+
+    # 7. All five committed and clean -> returns exact HEAD hash.
     repo_ok = tmp_path / "repo_ok"
-    head = _init_temp_git_repo(repo_ok, {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n"})
+    head = _init_temp_git_repo(
+        repo_ok,
+        {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n"},
+    )
     assert bench_run._check_git_clean_and_amendment(repo_ok) == head
 
-    # 7. One new untracked file -> refused as not clean.
+    # 8. One new untracked file -> refused as not clean.
     (repo_ok / "new_file.txt").write_text("untracked\n", encoding="utf-8")
     with pytest.raises(ValueError, match="not clean"):
         bench_run._check_git_clean_and_amendment(repo_ok)
@@ -853,6 +880,7 @@ def test_run_preserves_outer_whitespace_in_saved_reply(tmp_path, monkeypatch):
     }
     rc = bench_run.run_command(
         "ws-test", "pilot", 1, True,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -943,6 +971,7 @@ def test_score_blocked_thinking_tokens_multiversion_and_quote_end(tmp_path, monk
         }
         assert bench_run.run_command(
             run_name, "pilot", 1, True,
+            arm="B",
             prompt_version=1,
             dev_path=env["dev_path"], seal_path=env["seal_path"],
             statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -1106,6 +1135,7 @@ def test_run_and_score_blocked_retry_partial_dropped_and_counts(tmp_path, monkey
     }
     assert bench_run.run_command(
         "c3-retry", "pilot", 1, True,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -1202,6 +1232,7 @@ def test_run_and_score_blocked_twice_fails_silent_check_failed(tmp_path, monkeyp
     }
     assert bench_run.run_command(
         "c3-twice", "pilot", 1, True,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -1295,6 +1326,7 @@ def test_score_quote_from_other_piece_provenance_and_count(tmp_path, monkeypatch
     }
     assert bench_run.run_command(
         "c4-other", "pilot", 1, True,
+        arm="B",
         prompt_version=1,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -1396,8 +1428,8 @@ def test_load_prompt_refuses_mismatched_file_version(tmp_path):
 def test_manifest_hash_paths_and_build_manifest_v2():
     paths1 = bench_run.manifest_hash_paths(1)
     paths2 = bench_run.manifest_hash_paths(2)
-    assert len(paths1) == 11
-    assert len(paths2) == 11
+    assert len(paths1) == 16
+    assert len(paths2) == 16
     assert paths1[5] == "divergence/bench/prompts/prompt_v1.json"
     assert paths2[5] == "divergence/bench/prompts/prompt_v2.json"
     assert "divergence/bench/prompts/prompt_v2.json" not in paths1
@@ -1412,6 +1444,7 @@ def test_manifest_hash_paths_and_build_manifest_v2():
         "pilot",
         ["D-003-b"],
         1,
+        arm="B",
         prompt_version=2,
         started_at="2026-12-29",
     )
@@ -1425,29 +1458,29 @@ def test_manifest_hash_paths_and_build_manifest_v2():
 def test_cli_prompt_switch(monkeypatch):
     calls: list[tuple] = []
 
-    def spy_run(name, questions_set, repeats, live, *, prompt_version):
-        calls.append((name, questions_set, repeats, live, prompt_version))
+    def spy_run(name, questions_set, repeats, live, *, arm, prompt_version):
+        calls.append((name, questions_set, repeats, live, arm, prompt_version))
         return 0
 
     monkeypatch.setattr(bench_run, "run_command", spy_run)
 
     with pytest.raises(SystemExit) as exc_missing:
-        bench_run.main(["run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1"])
+        bench_run.main(["run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--arm", "B"])
     assert exc_missing.value.code == 2
     assert calls == []
 
     with pytest.raises(SystemExit) as exc_bad:
         bench_run.main([
-            "run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--prompt", "3",
+            "run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--prompt", "3", "--arm", "B",
         ])
     assert exc_bad.value.code == 2
     assert calls == []
 
     rc = bench_run.main([
-        "run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--prompt", "2",
+        "run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--prompt", "2", "--arm", "B",
     ])
     assert rc == 0
-    assert calls == [("cli-test", "pilot", 1, False, 2)]
+    assert calls == [("cli-test", "pilot", 1, False, "B", 2)]
 
 
 def test_prompt_v2_run_mismatch_and_score(tmp_path, monkeypatch):
@@ -1458,6 +1491,7 @@ def test_prompt_v2_run_mismatch_and_score(tmp_path, monkeypatch):
     dry_lines: list[str] = []
     assert bench_run.run_command(
         "p2-test", "pilot", 1, False,
+        arm="B",
         prompt_version=2,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -1478,6 +1512,7 @@ def test_prompt_v2_run_mismatch_and_score(tmp_path, monkeypatch):
     live_lines: list[str] = []
     assert bench_run.run_command(
         "p2-test", "pilot", 1, True,
+        arm="B",
         prompt_version=2,
         dev_path=env["dev_path"], seal_path=env["seal_path"],
         statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
@@ -1492,6 +1527,7 @@ def test_prompt_v2_run_mismatch_and_score(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="manifest mismatch in settings"):
         bench_run.run_command(
             "p2-test", "pilot", 1, True,
+            arm="B",
             prompt_version=1,
             dev_path=env["dev_path"], seal_path=env["seal_path"],
             statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
