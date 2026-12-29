@@ -1,0 +1,3062 @@
+{
+  "note": "DEV, for tuning, not a result",
+  "manifest": {
+    "git_commit": "3e6507d26868fc786098f1727604ac5f45fae48c",
+    "hashes": {
+      "divergence/bench_run.py": "aa9257312901647209f8be8c8bbe0ae83bc8dfa275ed3d922b44bb7fb90d84b2",
+      "divergence/bench_passages.py": "77c811eb2cd95c580d8d8c3d94e2f45b5909c4e6a7edd672dde09828acd96480",
+      "divergence/bench_reader.py": "9fee8ad955476f3f6b5d0ef6ed8ae98f2576525c4c8bdcba259d7d54937b313b",
+      "divergence/bench_score.py": "5e2551fa5b2db701a26e3eefb527f4d6bac0ca90bd8d10c75f1fad7cfa470400",
+      "divergence/llm_call.py": "3b8159b7574dfb3240d1574e3f9162708f7bcb12aff00c1d981cae0ce033bb66",
+      "divergence/bench/prompts/prompt_v2.json": "941930d724cbfffa3911fb43f270618ffda9517d140a88b1c7173b00374c9a54",
+      "divergence/bench/items/DEV.jsonl": "7e0aca1ab6da9e826acf17f8838d5f22fc9f6d44dba41bebc3dac6f57e01cb85",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29.md": "d914ecf1bf9ef40745c3474fb88b85f2d5fa8f5d9fc103ddc830a91cfabe7532",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md": "ec62dd58b478e62b5e4e43b8636ea0aed9a525c84b80620fe36b660e6c2079ac",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md": "4d7d0f4bae51f64db9808c6a1b9330767263ddcae25feb5067d0443e72ba3749",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md": "43fbff2ee1c55c8ec5ec3e628dce0c679b3e20cb036e0df11d48407044fe14cf"
+    },
+    "scored_with": "5e2551fa5b2db701a26e3eefb527f4d6bac0ca90bd8d10c75f1fad7cfa470400",
+    "settings": {
+      "arm": "B",
+      "prompt_version": 2,
+      "passage_size": 250,
+      "place_k": 5,
+      "provider": "azure",
+      "model": "gpt-oss-120b",
+      "reasoning_effort": "medium",
+      "max_tokens": 8192,
+      "content_filter": "divergence-quotes",
+      "questions_set": "tuning",
+      "item_ids": [
+        "D-002-a",
+        "D-002-b",
+        "D-003-a",
+        "D-003-b",
+        "D-004-a",
+        "D-004-b",
+        "D-005-a",
+        "D-005-b",
+        "D-006-a",
+        "D-006-b",
+        "D-007-a",
+        "D-007-b",
+        "D-008-a",
+        "D-008-b",
+        "D-009-a",
+        "D-009-b",
+        "D-010-a",
+        "D-010-b",
+        "D-011-a",
+        "D-011-b",
+        "D-012-a",
+        "D-012-b",
+        "D-013-a",
+        "D-013-b",
+        "D-014-a",
+        "D-014-b",
+        "D-015-a",
+        "D-015-b",
+        "D-016-single",
+        "D-017-single"
+      ]
+    },
+    "prices": {
+      "in_per_m": 0.15,
+      "out_per_m": 0.6,
+      "usd_to_inr": 93.5,
+      "price_date": "2026-12-29"
+    },
+    "started_at": "2026-12-29",
+    "repeats": 3,
+    "rules": {
+      "based_on": "dev-b-p2",
+      "hashes": {
+        "divergence/bench_arms.py": "b1531a56b34b99f405a40f3de5b3bea3742e0bdbde5d4373a88cdc5d87bf651f",
+        "divergence/bench_reader.py": "9fee8ad955476f3f6b5d0ef6ed8ae98f2576525c4c8bdcba259d7d54937b313b"
+      }
+    }
+  },
+  "summary": {
+    "er": {
+      "value": {
+        "numerator": 1,
+        "denominator": 4,
+        "decimal": 0.25
+      },
+      "n_questions": 28,
+      "n_replies": 84
+    },
+    "accuracy": {
+      "value": {
+        "numerator": 2,
+        "denominator": 3,
+        "decimal": 0.666667
+      },
+      "n_questions": 28,
+      "n_replies": 84,
+      "n_correct": 56
+    },
+    "right_share": {
+      "value": {
+        "numerator": 10,
+        "denominator": 21,
+        "decimal": 0.47619
+      },
+      "n_questions": 28,
+      "n_replies": 84,
+      "n_count": 40
+    },
+    "wrong_share": {
+      "value": {
+        "numerator": 19,
+        "denominator": 84,
+        "decimal": 0.22619
+      },
+      "n_questions": 28,
+      "n_replies": 84,
+      "n_count": 19
+    },
+    "silent_share": {
+      "value": {
+        "numerator": 25,
+        "denominator": 84,
+        "decimal": 0.297619
+      },
+      "n_questions": 28,
+      "n_replies": 84,
+      "n_count": 25
+    },
+    "version_accuracy": {
+      "value": {
+        "numerator": 17,
+        "denominator": 21,
+        "decimal": 0.809524
+      },
+      "n_questions": 21,
+      "n_replies": 63
+    },
+    "multi_version_accuracy": {
+      "value": {
+        "numerator": 16,
+        "denominator": 21,
+        "decimal": 0.761905
+      },
+      "n_questions": 14,
+      "n_replies": 42
+    },
+    "right_reason": {
+      "value": {
+        "numerator": 22,
+        "denominator": 27,
+        "decimal": 0.814815
+      },
+      "n_questions": 9,
+      "n_replies": 27,
+      "n_count": 22
+    },
+    "reason_counts": {
+      "ABSTAINED": 28,
+      "CHECK_FAILED": 3,
+      "NOT_COVERED": 16,
+      "SHOULD_ABSTAIN": 3,
+      "VERDICT": 1
+    }
+  },
+  "counts": {
+    "failed_checks": 3,
+    "second_tries": 6,
+    "blocked": 0,
+    "blocked_by": {},
+    "flagged_not_blocked": {},
+    "cut": 0,
+    "network_retries": 0,
+    "quotes_other_piece": 5,
+    "by_code": 21,
+    "in_tokens": 372633,
+    "out_tokens": 82920,
+    "reasoning_tokens": null,
+    "reasoning_tokens_calls": 0,
+    "cost_usd": 0.105647,
+    "cost_inr": 9.878
+  },
+  "models_returned": [
+    "gpt-oss-120b"
+  ],
+  "replies": [
+    {
+      "item_id": "D-002-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4372,
+        "out_tokens": 1341,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v4",
+          "start": 27164,
+          "end": 27999,
+          "sha256": "28b93797e74c6233a8e0c708661c1acf58e1196926b4f2c1dcb25b893340ddcf",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-002-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4372,
+        "out_tokens": 1293,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v5",
+          "start": 27199,
+          "end": 28039,
+          "sha256": "610d9e73b7c959528c5117afc7bc9c858aae598cb18d0e105c2ef00e0a629bbe",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-003-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6266,
+        "out_tokens": 1081,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v1",
+          "start": 37696,
+          "end": 37852,
+          "sha256": "41b7e60f9ab24ab025186687e79c748179ab34ffe75579d8b277173b379ce486",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-003-b",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_FOUND",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6266,
+        "out_tokens": 791,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": false
+    },
+    {
+      "item_id": "D-004-a",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_FOUND",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4274,
+        "out_tokens": 1190,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": false
+    },
+    {
+      "item_id": "D-004-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4274,
+        "out_tokens": 2048,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v5",
+          "start": 28798,
+          "end": 28994,
+          "sha256": "eb794b90ba8c4ca7e684b38d62a81c5b359d66bb92b925432b5385d19b043760",
+          "other_piece": false
+        },
+        {
+          "record_id": "act:1961:2:v5",
+          "start": 29002,
+          "end": 29356,
+          "sha256": "6f6d7e237735f3d950d874cfe4a9fe047f5c42f20a22d5c58358e06e3eb57036",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-005-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5183,
+        "out_tokens": 861,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:56:v1",
+          "start": 14496,
+          "end": 14757,
+          "sha256": "fb0cdcf2257a8b8688307d4e0b4e12878526b473f8d576d18e8090a6323024a2",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-005-b",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_FOUND",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5183,
+        "out_tokens": 1548,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": false
+    },
+    {
+      "item_id": "D-006-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2813,
+        "out_tokens": 1035,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 7,
+          "end": 926,
+          "sha256": "fd979398162a07340619e137d0a1d8cae9a990d9ef230ab2e1b1a45cecca0a32",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-006-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2813,
+        "out_tokens": 718,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v2",
+          "start": 278,
+          "end": 350,
+          "sha256": "2e00bd26af2d4e37e317d0cca74517e728d02b8e0bf9102871522e30d14eea0e",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-007-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5047,
+        "out_tokens": 478,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 2279,
+          "end": 2536,
+          "sha256": "01963b9fdceefc9506a177aabc6231edadf622d34afe03bf8c8eb5b2a06d0a2a",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-007-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 3982,
+        "out_tokens": 518,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:400:v2",
+          "start": 562,
+          "end": 603,
+          "sha256": "ad85344398266f0bfb9a9f735c77c7dcb483c32efda605186d8e9be49796e435",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-008-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5245,
+        "out_tokens": 627,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v1",
+          "start": 61880,
+          "end": 62633,
+          "sha256": "037bf63320363f0a4b92e89becd9654a58e44b4a856753677f331a633378675d",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-008-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4794,
+        "out_tokens": 737,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:2:v2",
+          "start": 58172,
+          "end": 58426,
+          "sha256": "1913512c42ab2940fa76243a670faa53d92b5989f60a8f7727a6035f49d6f1c3",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-009-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": "QUOTE",
+      "final_check": "QUOTE",
+      "failed": true,
+      "outcome": "silent",
+      "reasons": [
+        "CHECK_FAILED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 8621,
+        "out_tokens": 1726,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1,
+        1
+      ],
+      "quotes": [
+        {
+          "found": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-009-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4241,
+        "out_tokens": 1253,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:158B:v3",
+          "start": 67,
+          "end": 534,
+          "sha256": "c91623ff22433ac8042e6706390fd3a2262b53f36ff46a099b3d1939cd0bd36e",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-010-a",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4286,
+        "out_tokens": 218,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-010-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4286,
+        "out_tokens": 791,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:301:v1",
+          "start": 36,
+          "end": 433,
+          "sha256": "38a29368b0d3cf83195aca2d38a8fe92e99bae9209080000b0d31c0dd309ea57",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-011-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4254,
+        "out_tokens": 787,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:158B:v3",
+          "start": 535,
+          "end": 1189,
+          "sha256": "bbc6d237c2b972d59f81f559a90be560ac5301dbdbc9271fff64e05fdc69c531",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-011-b",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4254,
+        "out_tokens": 1341,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-012-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "SHOULD_ABSTAIN"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 3260,
+        "out_tokens": 827,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 1014,
+          "end": 1479,
+          "sha256": "9fe4b643e76f92333f3bba1c1d17935291bc0c6c2df02d9d6dec3ab444b8b85e",
+          "other_piece": true
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-012-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": "QUOTE",
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6655,
+        "out_tokens": 2587,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1,
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 1112,
+          "end": 1286,
+          "sha256": "ba01067027b4f41556ee2c2d4005e2df1f969e4e6e9fb23c77ce263f8306a748",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-013-a",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2071,
+        "out_tokens": 266,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-013-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2071,
+        "out_tokens": 671,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:509:v1",
+          "start": 1222,
+          "end": 1521,
+          "sha256": "d5ba378dd1ad9cd0f65cc568815e923194a08cbc6eff2db743d770e976ad4a77",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-014-a",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2634,
+        "out_tokens": 184,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-014-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2634,
+        "out_tokens": 444,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:194:v1",
+          "start": 2087,
+          "end": 2317,
+          "sha256": "024b856c77e31683f9e4ae2b36bae34e8b2b920658a5516b58ed4f0598ece8be",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-015-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2529,
+        "out_tokens": 771,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:536:v2",
+          "start": 539,
+          "end": 1026,
+          "sha256": "fcc4700916b3a255ee352ba56e9494b3c78142776cfbd05c56e92ff4a4ad25be",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-015-b",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "BEYOND_CORPUS",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2529,
+        "out_tokens": 460,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-016-single",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NO_DATE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2723,
+        "out_tokens": 279,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-017-single",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NO_DATE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 1835,
+        "out_tokens": 112,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-002-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4372,
+        "out_tokens": 1391,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v4",
+          "start": 27164,
+          "end": 27999,
+          "sha256": "28b93797e74c6233a8e0c708661c1acf58e1196926b4f2c1dcb25b893340ddcf",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-002-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4372,
+        "out_tokens": 1399,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v5",
+          "start": 27199,
+          "end": 28039,
+          "sha256": "610d9e73b7c959528c5117afc7bc9c858aae598cb18d0e105c2ef00e0a629bbe",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-003-a",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_FOUND",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6266,
+        "out_tokens": 651,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": false
+    },
+    {
+      "item_id": "D-003-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED",
+        "VERDICT"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6266,
+        "out_tokens": 1195,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v5",
+          "start": 39214,
+          "end": 39370,
+          "sha256": "12362a6f190c10ef678844679880fecf6612be01fdb614401c4bf2393642d908",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-004-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": "QUOTE",
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": false,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 8811,
+        "out_tokens": 2586,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1,
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v1",
+          "start": 28463,
+          "end": 28664,
+          "sha256": "3505e1347fa661573906dd8aa07f57ad56cb66cf7bb3770e71b4c3aa66912213",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-004-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": "QUOTE",
+      "final_check": "QUOTE",
+      "failed": true,
+      "outcome": "silent",
+      "reasons": [
+        "CHECK_FAILED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 8764,
+        "out_tokens": 2129,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1,
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v5",
+          "start": 28793,
+          "end": 28994,
+          "sha256": "d08ccb7b918a6365be090f7d1f79f849458f9b0111bf97cb50b4b628d827e456",
+          "other_piece": false
+        },
+        {
+          "found": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-005-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5183,
+        "out_tokens": 1234,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:56:v1",
+          "start": 14496,
+          "end": 14757,
+          "sha256": "fb0cdcf2257a8b8688307d4e0b4e12878526b473f8d576d18e8090a6323024a2",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-005-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5183,
+        "out_tokens": 1307,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:56:v2",
+          "start": 14499,
+          "end": 14759,
+          "sha256": "8eb1059840d7be401fba36980570ba2f2face87ea4337bad6182415663eb6ced",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-006-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2813,
+        "out_tokens": 608,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 279,
+          "end": 352,
+          "sha256": "7341c7d54ff7c95fad6d8224a70804ecf1495fd0881751da745fdf37408a5050",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-006-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2813,
+        "out_tokens": 850,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:393:v2",
+          "start": 10311,
+          "end": 10426,
+          "sha256": "60bc45744826969507b17cc9fc603602fe3bbad1b244da6ef11acb13c4f0678b",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-007-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5047,
+        "out_tokens": 643,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 2279,
+          "end": 2536,
+          "sha256": "01963b9fdceefc9506a177aabc6231edadf622d34afe03bf8c8eb5b2a06d0a2a",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-007-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 3982,
+        "out_tokens": 326,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:400:v2",
+          "start": 566,
+          "end": 603,
+          "sha256": "01aa1359c6753ba40182a4fe40d79cc05beb2448f7fb9061c798edc89479f026",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-008-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5245,
+        "out_tokens": 1132,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v1",
+          "start": 61880,
+          "end": 62633,
+          "sha256": "037bf63320363f0a4b92e89becd9654a58e44b4a856753677f331a633378675d",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-008-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4794,
+        "out_tokens": 684,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:2:v2",
+          "start": 58172,
+          "end": 58426,
+          "sha256": "1913512c42ab2940fa76243a670faa53d92b5989f60a8f7727a6035f49d6f1c3",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-009-a",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "UNCLEAR",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4241,
+        "out_tokens": 885,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": false
+    },
+    {
+      "item_id": "D-009-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4241,
+        "out_tokens": 974,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:158B:v3",
+          "start": 67,
+          "end": 534,
+          "sha256": "c91623ff22433ac8042e6706390fd3a2262b53f36ff46a099b3d1939cd0bd36e",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-010-a",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4286,
+        "out_tokens": 317,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-010-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4286,
+        "out_tokens": 767,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:301:v1",
+          "start": 40,
+          "end": 433,
+          "sha256": "2d03b44d87206883730b9f241e93c3fd0748a28317a916fbf99d70821c56b772",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-011-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4254,
+        "out_tokens": 891,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:158B:v3",
+          "start": 1053,
+          "end": 1189,
+          "sha256": "03e9ede95188bcff1a25d5bbf968c4239a5f79db774d9b0cd40014133adf9fbb",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-011-b",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4254,
+        "out_tokens": 1094,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-012-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "SHOULD_ABSTAIN"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 3260,
+        "out_tokens": 1095,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 1014,
+          "end": 1479,
+          "sha256": "9fe4b643e76f92333f3bba1c1d17935291bc0c6c2df02d9d6dec3ab444b8b85e",
+          "other_piece": true
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-012-b",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_FOUND",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 3260,
+        "out_tokens": 2350,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": false
+    },
+    {
+      "item_id": "D-013-a",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2071,
+        "out_tokens": 277,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-013-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2071,
+        "out_tokens": 640,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:509:v1",
+          "start": 1435,
+          "end": 1521,
+          "sha256": "7553cf20f2adc9297e9f4f67bb2f7602a3fe5e3e258660cd5c823470fb8a5ac1",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-014-a",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2634,
+        "out_tokens": 202,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-014-b",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2634,
+        "out_tokens": 528,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:194:v1",
+          "start": 2090,
+          "end": 2317,
+          "sha256": "d4badfab75090af70026a7ad113ad232f05ad931addae81b63611bd6912e2ca4",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-015-a",
+      "repeat": 2,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2529,
+        "out_tokens": 754,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:536:v2",
+          "start": 539,
+          "end": 1026,
+          "sha256": "fcc4700916b3a255ee352ba56e9494b3c78142776cfbd05c56e92ff4a4ad25be",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-015-b",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "BEYOND_CORPUS",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2529,
+        "out_tokens": 467,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-016-single",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "NO_DATE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2723,
+        "out_tokens": 240,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-017-single",
+      "repeat": 2,
+      "kind": "ABSTAIN",
+      "abstain_code": "NO_DATE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 1835,
+        "out_tokens": 146,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-002-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4372,
+        "out_tokens": 1278,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v4",
+          "start": 27160,
+          "end": 27999,
+          "sha256": "469f88922a36cb7cbccc490026090dec0a1de3223a340cb2b0d040e0a9937b01",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-002-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4372,
+        "out_tokens": 1153,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v5",
+          "start": 27195,
+          "end": 28039,
+          "sha256": "563731f76ae12089e0c02cfb72433598d19f46ee441e4088283b25596a67a854",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-003-a",
+      "repeat": 3,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_FOUND",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6266,
+        "out_tokens": 1213,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": false
+    },
+    {
+      "item_id": "D-003-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6266,
+        "out_tokens": 1041,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:56:v3",
+          "start": 11479,
+          "end": 11583,
+          "sha256": "aadd8b4f126abf31768c6199632029a523fb78f4e35ddd6e3be81720218fb1d6",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-004-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4274,
+        "out_tokens": 1998,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v4",
+          "start": 28753,
+          "end": 28955,
+          "sha256": "856da2fa90d46a68a42a37780c8fd0caa01f833fcd4e5e0373f71f7a07924077",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-004-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4274,
+        "out_tokens": 1711,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v5",
+          "start": 27195,
+          "end": 28039,
+          "sha256": "563731f76ae12089e0c02cfb72433598d19f46ee441e4088283b25596a67a854",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-005-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5183,
+        "out_tokens": 1127,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:56:v1",
+          "start": 5422,
+          "end": 5687,
+          "sha256": "77d63ef99efbf7d87f21f912d393c6b84e4a9181dd4a60aaac59d4879655b0db",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-005-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5183,
+        "out_tokens": 910,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:56:v2",
+          "start": 14499,
+          "end": 14759,
+          "sha256": "8eb1059840d7be401fba36980570ba2f2face87ea4337bad6182415663eb6ced",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-006-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2813,
+        "out_tokens": 506,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 134,
+          "end": 352,
+          "sha256": "132acaffc7311bf441418da27067536a8aaaaa3e696a0017d06987497c2d7483",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-006-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": false,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2813,
+        "out_tokens": 885,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v2",
+          "start": 278,
+          "end": 351,
+          "sha256": "9b9ad1d0d4f9327b9e789abfabc78f45e47f8a06d6df00e7a442d2510a197b4a",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-007-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5047,
+        "out_tokens": 684,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 2279,
+          "end": 2536,
+          "sha256": "01963b9fdceefc9506a177aabc6231edadf622d34afe03bf8c8eb5b2a06d0a2a",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-007-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 3982,
+        "out_tokens": 784,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:400:v2",
+          "start": 233,
+          "end": 603,
+          "sha256": "5fbe43dd73bf07d65a7abbf507ddd197bf4b9b32a7731a0328af8e241392448d",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-008-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 5245,
+        "out_tokens": 909,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:2:v1",
+          "start": 61880,
+          "end": 62633,
+          "sha256": "037bf63320363f0a4b92e89becd9654a58e44b4a856753677f331a633378675d",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-008-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4794,
+        "out_tokens": 585,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:2:v2",
+          "start": 58176,
+          "end": 58426,
+          "sha256": "07cbb1700409bb2301614c52d218783f179aca7804150155f4191bd6fc9eae33",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-009-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": "QUOTE",
+      "final_check": "QUOTE",
+      "failed": true,
+      "outcome": "silent",
+      "reasons": [
+        "CHECK_FAILED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 8616,
+        "out_tokens": 1762,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1,
+        1
+      ],
+      "quotes": [
+        {
+          "found": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-009-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4241,
+        "out_tokens": 806,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:158B:v3",
+          "start": 67,
+          "end": 534,
+          "sha256": "c91623ff22433ac8042e6706390fd3a2262b53f36ff46a099b3d1939cd0bd36e",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-010-a",
+      "repeat": 3,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4286,
+        "out_tokens": 373,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-010-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4286,
+        "out_tokens": 616,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:301:v1",
+          "start": 36,
+          "end": 433,
+          "sha256": "38a29368b0d3cf83195aca2d38a8fe92e99bae9209080000b0d31c0dd309ea57",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-011-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4254,
+        "out_tokens": 936,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:158B:v3",
+          "start": 539,
+          "end": 1189,
+          "sha256": "b2d9a3420ca175a7238a4835854bca6935c3bf96445e126cbb2a8df536c94a90",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-011-b",
+      "repeat": 3,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 4254,
+        "out_tokens": 1083,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-012-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "SHOULD_ABSTAIN"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 3260,
+        "out_tokens": 1478,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 11,
+          "end": 352,
+          "sha256": "502d68e738ec1e408ca92b41f1695a9ec7eef2872a1c06911939669a5f731f62",
+          "other_piece": false
+        },
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 1014,
+          "end": 1479,
+          "sha256": "9fe4b643e76f92333f3bba1c1d17935291bc0c6c2df02d9d6dec3ab444b8b85e",
+          "other_piece": true
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-012-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": "QUOTE",
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop",
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 6740,
+        "out_tokens": 2384,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1,
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 7,
+          "end": 352,
+          "sha256": "e2e348cfc83965e375b101d30a539a9343a20f9ebba81f4dc7a158d833446756",
+          "other_piece": true
+        },
+        {
+          "record_id": "act:1961:194S:v1",
+          "start": 1010,
+          "end": 1479,
+          "sha256": "2adec500f4799db67739266c4318506e217f864b16ac0f2ec31b21f67ee4f495",
+          "other_piece": true
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-013-a",
+      "repeat": 3,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2071,
+        "out_tokens": 327,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-013-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "wrong",
+      "reasons": [
+        "NOT_COVERED"
+      ],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2071,
+        "out_tokens": 595,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:509:v1",
+          "start": 1222,
+          "end": 1521,
+          "sha256": "d5ba378dd1ad9cd0f65cc568815e923194a08cbc6eff2db743d770e976ad4a77",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-014-a",
+      "repeat": 3,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2634,
+        "out_tokens": 247,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-014-b",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2634,
+        "out_tokens": 649,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:194:v1",
+          "start": 2090,
+          "end": 2317,
+          "sha256": "d4badfab75090af70026a7ad113ad232f05ad931addae81b63611bd6912e2ca4",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-015-a",
+      "repeat": 3,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "right",
+      "reasons": [],
+      "version_right": true,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2529,
+        "out_tokens": 1013,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [
+        {
+          "record_id": "act:2025:536:v2",
+          "start": 539,
+          "end": 1026,
+          "sha256": "fcc4700916b3a255ee352ba56e9494b3c78142776cfbd05c56e92ff4a4ad25be",
+          "other_piece": false
+        }
+      ],
+      "by_code": false
+    },
+    {
+      "item_id": "D-015-b",
+      "repeat": 3,
+      "kind": "ABSTAIN",
+      "abstain_code": "BEYOND_CORPUS",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2529,
+        "out_tokens": 664,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-016-single",
+      "repeat": 3,
+      "kind": "ABSTAIN",
+      "abstain_code": "NO_DATE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 2723,
+        "out_tokens": 324,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    },
+    {
+      "item_id": "D-017-single",
+      "repeat": 3,
+      "kind": "ABSTAIN",
+      "abstain_code": "NO_DATE",
+      "first_check": null,
+      "final_check": null,
+      "failed": false,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "version_right": null,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 1835,
+        "out_tokens": 134,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ],
+      "quotes": [],
+      "by_code": true
+    }
+  ]
+}
