@@ -1002,3 +1002,42 @@ def test_c4_j3_wrong_word_beside_escaped_newline_gives_quote():
     reply = 'ANSWER: ok\nQUOTE [P1]: "alpha lantern\\ntax applies daily"'
     parsed = parse_reply(reply)
     assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"
+
+
+# ---------------------------------------------------------------- P11b Part G: extra tests
+
+@pytest.mark.parametrize("word", ("not", "no", "if", "unless", "except", "only", "to", "any"))
+def test_c4_j2_non_edge_words_missing_at_end_not_covered(word: str):
+    phrase = f"lantern fee applies {word}"
+    assert _score_phrase_quote(phrase, "lantern fee applies") == ["NOT_COVERED"]
+
+
+def test_p11b_g_other_version_never_makes_text_count_as_shown():
+    v1_text = "opening words hidden lantern clause"
+    v2_text = "opening words visible bell clause and more"
+    records = {
+        "v1": {"act": "1961", "unit": "901", "text": v1_text},
+        "v2": {"act": "1961", "unit": "901", "text": v2_text},
+    }
+    passages = {
+        "P1": ("v1", 0, 13),
+        "P2": ("v2", 0, len(v2_text)),
+    }
+    assert locate_quote("P1", "hidden lantern clause", passages, records) == (None, [], False)
+    parsed = parse_reply('ANSWER: ok\nQUOTE [P1]: "hidden lantern clause"')
+    assert check_reply(parsed, passages, records, "What applies?") == "QUOTE"
+
+
+@pytest.mark.parametrize(
+    "text, exp_money",
+    [
+        ("five lakh lakh rupees", {Fraction(500_000), Fraction(100_000)}),
+        ("one lakh and 1,00,000 rupees", {Fraction(100_000)}),
+        ("Rs 1 lakh and 500- only", {Fraction(100_500)}),
+    ],
+)
+def test_p11b_g_read_values_extra_amounts(text: str, exp_money):
+    rates, money, dates = read_values(text)
+    assert rates == set()
+    assert money == exp_money
+    assert dates == set()

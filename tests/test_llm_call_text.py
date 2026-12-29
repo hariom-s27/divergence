@@ -1054,3 +1054,22 @@ def test_real_openai_sdk_blocked_error_and_extra_cfr(tmp_path, monkeypatch):
     assert r_ok["text"] == "invented reply"
     assert r_ok["block_label"] is None
     assert r_ok["flagged"] == ["hate", "violence"]
+
+
+def test_content_filter_403_raises_llm_error_and_does_not_cache(tmp_path, monkeypatch):
+    _clear_divergence_env(monkeypatch)
+    cache_dir = tmp_path / "cache"
+    err = FakeStatusError("filtered", status_code=403, code="content_filter")
+    fake = FakeClient([err])
+    with pytest.raises(LLMError):
+        call_text(
+            [{"role": "user", "content": "invented query"}],
+            provider="azure",
+            model="gpt-oss-120b",
+            max_tokens=100,
+            reasoning_effort="medium",
+            cache_dir=cache_dir,
+            client=fake,
+        )
+    assert len(fake.calls) == 1
+    assert list(cache_dir.glob("*.json")) == []

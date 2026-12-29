@@ -23,6 +23,9 @@ date or tax year, and when a model should abstain. Gold comes from deterministic
 | `TEST-SEAL.json` | yes, once sealed | hashes of the TEST, DEV and verdict files, item and key counts |
 | `d79_facts.json` | yes | deterministic D79 counts, definitions and source SHA-256s (no TEST identifiers) |
 | `audit/2026-12-28_d79_simulation.json` | yes | 10,000-round D79 Annex A power and ±0.15 equivalence-interval simulation |
+| `prompts/prompt_v<N>.json` | yes | the shared prompt, one file per version; its hash stands in every run |
+| `dev_runs/<name>.json` | yes | DEV runs for tuning, not results: scores, counts and hashes, no law text, no reply text |
+| `audit/2026-12-29_dev_search.json` | yes | search setting chosen on DEV without a model |
 
 Never put statute text into a public file. Nugget phrases live only under `_local/`.
 
@@ -174,3 +177,23 @@ What is public when:
 - `python -m divergence.bench_d79_facts --fill --sim divergence/bench/audit/2026-12-28_d79_simulation.json --date YYYY-MM-DD`: fills the date and simulation marks in `divergence/DECISION-D79.md` once (requires `rounds == 10000`, matching `slots_sha256`, no leftover `⟦`/`⟧`, and passing `--check`).
 - `python -m divergence.bench_d79_sim --rounds N`: runs the power and interval simulation and prints progress and summary without writing.
 - `python -m divergence.bench_d79_sim --write --date YYYY-MM-DD`: runs 10,000 rounds per setting/cell and writes `audit/<date>_d79_simulation.json` (refuses to overwrite or write non-10,000 rounds into `audit/`).
+
+## Arm B on DEV (P11b)
+
+- `bench_passages.py`: builds version-aligned passages, runs BM25 place search, and writes the DEV search report.
+- `bench_reader.py`: reads Act, effective date, and search text from a question string only.
+- `bench_score.py`: parses, checks, scores, and summarizes replies deterministically (plus `--selftest-dev`).
+- `bench_run.py`: builds Arm B prompts, runs DEV questions, and scores saved DEV runs.
+
+Commands:
+
+```
+python -m divergence.bench_run run --name NAME --questions pilot|tuning --repeats N
+python -m divergence.bench_run score --name NAME [--write]
+python -m divergence.bench_score --selftest-dev
+```
+
+- `run` without `--live` only prints an estimate and makes no model call.
+- `--live` costs money and needs the owner's yes before running.
+- Local law text must be on the machine to run or run `--selftest-dev`.
+- Rules stand in `divergence/DECISION-D79.md` and its four amendments (`DECISION-D79-AMENDMENT-2026-12-29*.md`).
