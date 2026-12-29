@@ -4,8 +4,8 @@ One shared prompt for every arm. D79 (section 2) allows at most 5 versions. The 
 
 | Version | Date | What changed | DEV runs |
 |---|---|---|---|
-| 1 | 29 December 2026 | first version | `dev-b2` (rules before amendment 4), `dev-b3` |
-| 2 | 29 December 2026 | the checks for silence come first and in a fixed order; a new check for a year in which the law started or changed; quote only from the Act that is named; how to pick the version; quote the whole rule with its conditions | `dev-b-p2` |
+| 1 | 29 December 2026 | first version | `dev-b2` (rules before amendment 4), `dev-b3`, `dev-d-p1`, `dev-e-p1` |
+| 2 | 29 December 2026 | the checks for silence come first and in a fixed order; a new check for a year in which the law started or changed; quote only from the Act that is named; how to pick the version; quote the whole rule with its conditions | `dev-b-p2`, `dev-d-p2`, `dev-e-p2` |
 
 ## Why version 2
 
@@ -39,3 +39,16 @@ What to keep in mind:
 - D-011-b and D-012-a are answered in 3 of 3 replies although silence was right. For D-012-a the new check about a law that started inside the year did not help.
 - Abstained on a question that has an answer: 6 of 63 (version 1: 4 of 63).
 - The ER difference of 0.119 is uncertain. When only the chance between replies is simulated, 95% of the differences lie between 0.00 and 0.24. Version 2 was also written after looking at these same questions.
+
+## Choice between version 1 and version 2 (30 December 2026)
+
+For tuning, not a result. ER on the 28 dated DEV questions, 3 repeats, averaged over B, D and E as D79 says:
+
+| Version | B | D | E | Mean |
+|---|---|---|---|---|
+| 1 | 2/21 = 0.095 | 13/84 = 0.155 | 1/6 = 0.167 | 5/36 = 0.139 |
+| 2 | 3/14 = 0.214 | 5/21 = 0.238 | 4/21 = 0.190 | 3/14 = 0.214 |
+
+**Version 2 is chosen.** The difference of 0.075 is uncertain: when the questions are drawn again at random, 95% of the differences lie between -0.01 and 0.16.
+
+No version 3 is planned (P11d-16). The number of right answers hardly changed between the versions (38 to 40 of 63 in all six runs), and each further version fits the prompt more to these 30 questions. The choice becomes final with the freeze.
