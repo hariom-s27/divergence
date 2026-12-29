@@ -564,6 +564,43 @@ def test_invented_runs_for_b_d_e_estimate_mismatch_and_fit(tmp_path, monkeypatch
         p_bd.write_text(orig_bd, encoding="utf-8")
 
 
+def test_arm_d_dry_run_counts_last_days(tmp_path):
+    env = _setup_arm_env(tmp_path)
+    dry_d_lines: list[str] = []
+    assert bench_run.run_command(
+        "dry-d", "pilot", 2, False,
+        arm="D", prompt_version=2,
+        dev_path=env["dev_path"], seal_path=env["seal_path"],
+        statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
+        emit=dry_d_lines.append,
+    ) == 0
+    dry_d_text = "\n".join(dry_d_lines)
+
+    versions = bench_run.load_printed_versions(statutes_root=env["statutes_root"], expected_count=None)
+    records = bench_arms.load_records(env["statutes_root"])
+    end_days = bench_arms.last_days(records)
+    passages = bench_run.build_passages(versions, bench_run.PASSAGE_SIZE)
+    index = bench_run.PassageIndex(versions, passages)
+    visible_all = frozenset(versions.keys())
+
+    chars_with: list[int] = []
+    chars_without: list[int] = []
+    for item in env["items"]:
+        places = bench_run.arm_b_places(item["question"], index, visible_all)
+        msgs_with, _ = bench_run.build_messages(item["question"], places, versions, PROMPT_V2, end_days)
+        msgs_without, _ = bench_run.build_messages(item["question"], places, versions, PROMPT_V2)
+        chars_with.append(sum(len(m["content"]) for m in msgs_with))
+        chars_without.append(sum(len(m["content"]) for m in msgs_without))
+
+    assert len(chars_with) == 5
+    assert len(chars_without) == 5
+    assert sum(chars_with) > sum(chars_without)
+
+    exp_est = bench_run.estimate_prompts(chars_with, 2)
+    assert f"Longest prompt: {exp_est['max_chars']} chars" in dry_d_text
+    assert f"Average prompt: {exp_est['avg_chars']:.1f} chars" in dry_d_text
+
+
 def test_arm_e_errors_when_visible_record_has_no_loaded_text(tmp_path):
     env = _setup_arm_env(tmp_path)
     # Add a metadata-only record with body_chars=0 and status="in_force" so lookup returns FOUND.
@@ -769,11 +806,24 @@ def test_cli_arm_and_rules_switches_and_required_kwonly(monkeypatch):
     assert score_calls == [("cli-test", False, True), ("cli-test", False, False)]
 
 
-# ---------------------------------------------------------------- (i) four committed DEV files
+# ---------------------------------------------------------------- (i) public DEV run files
 
-def test_four_committed_dev_runs_have_arm_b():
-    paths = sorted(PUBLIC_DEV_RUNS_DIR.glob("*.json"))
-    assert len(paths) == 4
-    for path in paths:
+def test_four_named_dev_runs_have_arm_b():
+    for name in ("pilot-b", "dev-b2", "dev-b3", "dev-b-p2"):
+        path = PUBLIC_DEV_RUNS_DIR / f"{name}.json"
         doc = json.loads(path.read_text(encoding="utf-8"))
         assert doc["manifest"]["settings"]["arm"] == "B", path.name
+
+
+def test_dev_runs_arm_and_rules_metadata():
+    for path in sorted(PUBLIC_DEV_RUNS_DIR.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        manifest = doc["manifest"]
+        arm = manifest["settings"]["arm"]
+        assert arm in bench_arms.ARMS, path.name
+        if path.stem.endswith("-rules"):
+            assert arm == "B", path.name
+            assert "rules" in manifest, path.name
+            assert manifest["rules"].get("based_on") == path.stem.removesuffix("-rules"), path.name
+        else:
+            assert "rules" not in manifest, path.name
