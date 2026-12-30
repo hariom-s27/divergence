@@ -26,6 +26,9 @@ date or tax year, and when a model should abstain. Gold comes from deterministic
 | `prompts/prompt_v<N>.json` | yes | the shared prompt, one file per version; its hash stands in every run |
 | `dev_runs/<name>.json` | yes | DEV runs for tuning, not results: scores, counts and hashes, no law text, no reply text |
 | `audit/2026-12-29_dev_search.json` | yes | search setting chosen on DEV without a model |
+| `audit/2026-12-31_p11f_marking_seal.json` | yes | blind marking: counts and hashes of the local key and pages, made before the marking |
+| `audit/2026-12-31_p11f_marking_lock_<marker>_step<1 or 2>.json` | yes | blind marking: hashes of the seal, the locked marks and the files of step 2, one file per lock |
+| `audit/2026-12-31_p11f_marking_result.json` | yes | blind marking: counts, fractions and hashes after both steps are locked |
 
 Never put statute text into a public file. Nugget phrases live only under `_local/`.
 
@@ -198,4 +201,27 @@ python -m divergence.bench_score --selftest-dev
 - `run` without `--live` only prints an estimate and makes no model call.
 - `--live` costs money and needs the owner's yes before running.
 - Local law text must be on the machine to run or run `--selftest-dev`.
-- Rules stand in `divergence/DECISION-D79.md` and its five amendments (`DECISION-D79-AMENDMENT-2026-12-29*.md`).
+- Rules stand in `divergence/DECISION-D79.md` and its seven amendments (`DECISION-D79-AMENDMENT-2026-12-*.md`).
+
+## Blind marking (P11f)
+
+`bench_marking.py` compares the scorer with people (`divergence/DECISION-D79-AMENDMENT-2026-12-31.md`, sections 1 to 3).
+
+```
+python -m divergence.bench_marking make [--dry-run]
+python -m divergence.bench_marking demo
+python -m divergence.bench_marking lock --marker owner|second --step 1|2 --file PATH
+python -m divergence.bench_marking score --second none|step1|both [--write]
+```
+
+- `make` writes the pages of step 1, the key and the public seal file. `--dry-run` prints counts and writes nothing.
+  Without `--dry-run` it needs a clean `git status`.
+- `demo` writes pages with invented questions. `lock --demo` tries the lock on them.
+- `lock` refuses an incomplete file and never overwrites one. Locking step 1 writes the page of step 2.
+- Each lock also writes a public lock file with hashes. **Commit the lock file before you open step 2 or run `score`.**
+- `lock --step 2` and `score` stop if the seal, locked marks, a step 2 key or a step 2 page differ from the lock files.
+- `score` needs both locked steps of the owner. `--second` says which steps the second marker has locked: `none`,
+  `step1` or `both`. It stops if this does not fit the locks; the result file holds the option.
+- Pages, `key.json`, marks and notes stay in `_local/marking/` (git-ignored): they hold law text, questions and
+  answers. The public files (seal, locks, result) hold counts, fractions and hashes only.
+- Do not open the key, run files or reports before step 1 is locked.
