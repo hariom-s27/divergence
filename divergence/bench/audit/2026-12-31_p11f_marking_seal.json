@@ -1,0 +1,26 @@
+{
+  "note": "DEV, for tuning, not a result",
+  "schema": "p11f-seal-v1",
+  "git_commit": "b14453ad0c5b538853a27d0eca232171425808c3",
+  "counts": {
+    "replies": 169,
+    "cases": 74,
+    "questions": 21,
+    "replies_right": 118,
+    "replies_wrong": 51,
+    "cases_right": 47,
+    "cases_wrong": 27,
+    "key_phrases": 29,
+    "cases_answers_differ": 14,
+    "replies_differ_from_shown": 39
+  },
+  "sha256": {
+    "owner_step1.html": "735d5b87379f01d3260e0e2a8c8b2d9c4eead11d7a452c99b1aae8a93d527701",
+    "second_step1.html": "0c6c24584e4b1b3dbbd4d2a1a48a3fb10c57a87d69be6eddce1d6939215312d4",
+    "key.json": "0cd5f8496231f0d83ce922537ca877c7e88b63f7dee86d5035dd7df8c0c0e088",
+    "divergence/bench_marking.py": "57b61e8d4c045c291ca5b6c33cc5af63e3311e637c92b360796a9e2ee963f3ed",
+    "divergence/bench_score.py": "a22ac9030814be0391e894c4c71b0590f3f6948c7f758b3820be8d3f732e0fbd",
+    "divergence/bench/items/DEV.jsonl": "7e0aca1ab6da9e826acf17f8838d5f22fc9f6d44dba41bebc3dac6f57e01cb85",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-31.md": "0c98db895458434a65fa35f340a23ecb5795d576f143ae9b25a00d2fa3920e9d"
+  }
+}
