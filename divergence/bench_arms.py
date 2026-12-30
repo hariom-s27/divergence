@@ -1,4 +1,4 @@
-"""P11d Part A: arm definitions, record loading, last in-force days, and rule/E selectors.
+"""P11d / P11e: arm definitions, record loading, last in-force days, and rule/A/E selectors.
 
 Pure deterministic code: no model calls, no prompts, no item dicts, and no law text.
 """
@@ -26,14 +26,24 @@ from divergence.statute_schema import (
     parse_date,
 )
 
-ARMS: tuple[str, ...] = ("B", "D", "E")
+ARMS: tuple[str, ...] = ("B", "D", "E", "A", "ORACLE", "CLOSED")
 
 
 def validate_arm(arm: str) -> str:
-    """Return arm if it is one of B, D, E; otherwise raise ValueError."""
+    """Return arm if it is one of B, D, E, A, ORACLE, CLOSED; otherwise raise ValueError."""
     if not isinstance(arm, str) or arm not in ARMS:
         raise ValueError(f"unknown arm: {arm!r}")
     return arm
+
+
+def visible_act_2025(versions: Mapping[str, object]) -> frozenset[str]:
+    """Return record IDs of loaded printed versions whose act is '2025' (arm A)."""
+    out: set[str] = set()
+    for rid, ver in versions.items():
+        act = ver["act"] if isinstance(ver, Mapping) else getattr(ver, "act")
+        if str(act) == "2025":
+            out.add(rid)
+    return frozenset(out)
 
 
 def load_records(statutes_root: Path = DEFAULT_STATUTES_ROOT) -> dict[str, dict]:

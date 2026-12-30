@@ -1,6 +1,7 @@
-"""P11b Part C / P11d Part A: prompt builder, single-question runner, run and score CLI.
+"""P11b / P11d / P11e: prompt builder, runner, coverage, rescore-check, and score CLI.
 
-Fixed settings (D79 amendments, 29 December 2026): arms B, D and E, prompt v1 or v2,
+Fixed settings (D79 amendments, 29-30 December 2026): arms B, D, E, A, ORACLE and CLOSED,
+prompt v1 or v2 (A, ORACLE and CLOSED require v2; CLOSED loads prompt_v2_closed.json),
 provider azure, model gpt-oss-120b, reasoning effort medium, max_tokens 8192, DEV.jsonl only.
 Never prints or writes question text, law text, verdicts, Yes/No answer words, or keys.
 """
@@ -27,7 +28,9 @@ from divergence.bench_arms import (
     load_records,
     rules_code,
     validate_arm,
+    visible_act_2025,
 )
+from divergence.bench_oracle import oracle_visible
 from divergence.bench_d79_facts import (
     _has_note_tag,
     load_dev_items,
@@ -38,6 +41,7 @@ from divergence.bench_passages import (
     DEFAULT_STATUTES_ROOT,
     Passage,
     PassageIndex,
+    _is_nugget_covered,
     build_passages,
     load_printed_versions,
 )
@@ -48,10 +52,15 @@ from divergence.bench_score import (
     ParsedReply,
     _cleaned_record,
     check_reply,
+    check_reply_closed,
     locate_quote,
     parse_reply,
+    parse_reply_closed,
     score_reply,
+    score_reply_closed,
     summarize,
+    summarize_closed,
+    value_question_ids,
 )
 from divergence.bench_verdict import verdict_faults
 from divergence.statute_schema import CORPUS_CHECKED_THROUGH
@@ -75,6 +84,17 @@ PILOT_IDS: tuple[str, ...] = (
     "D-017-single",
 )
 EXPECTED_TUNING_COUNT = 30
+EXPECTED_ORACLE_TUNING_COUNT = 21
+EXPECTED_DEV_VALUE_IDS: tuple[str, ...] = (
+    "D-003-b",
+    "D-006-a",
+    "D-006-b",
+    "D-012-b",
+    "D-014-b",
+    "D-015-a",
+)
+# Known old-scorer runs whose old results D79 amendments 2 and 4 keep.
+KNOWN_OLD_SCORER: tuple[str, ...] = ("pilot-b", "dev-b2")
 NAME_RE = re.compile(r"^[a-z0-9_-]{3,60}$")
 
 # Prices (USD per million tokens, INR per USD), dated 2026-12-29.
@@ -93,16 +113,31 @@ AMENDMENT_2_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-2.md"
 AMENDMENT_3_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-3.md"
 AMENDMENT_4_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-4.md"
 AMENDMENT_5_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-5.md"
+AMENDMENT_6_PATH = PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-30.md"
 LOCAL_RUNS_DIR = PKG_DIR / "bench" / "_local" / "dev_runs"
 PUBLIC_RUNS_DIR = PKG_DIR / "bench" / "dev_runs"
+COVERAGE_AUDIT_PATH = PKG_DIR / "bench" / "audit" / "2026-12-30_p11e_coverage.json"
 BENCH_SCORE_PATH = PKG_DIR / "bench_score.py"
 BENCH_ARMS_PATH = PKG_DIR / "bench_arms.py"
 BENCH_READER_PATH = PKG_DIR / "bench_reader.py"
+BENCH_ORACLE_PATH = PKG_DIR / "bench_oracle.py"
+PROMPT_CLOSED_FILENAME = "prompt_v2_closed.json"
+PROMPT_CLOSED_REL = f"divergence/bench/prompts/{PROMPT_CLOSED_FILENAME}"
 
 def validate_prompt_version(version: int) -> int:
     if isinstance(version, bool) or not isinstance(version, int) or version not in PROMPT_VERSIONS:
         raise ValueError(f"unknown prompt version: {version!r}")
     return version
+
+
+def prompt_rel_path(version: int, *, arm: str | None = None) -> str:
+    """Return the repo-relative prompt file path for version and arm."""
+    checked = validate_prompt_version(version)
+    if arm in ("A", "ORACLE", "CLOSED") and checked != 2:
+        raise ValueError(f"--arm {arm} requires --prompt 2")
+    if arm == "CLOSED":
+        return PROMPT_CLOSED_REL
+    return f"divergence/bench/prompts/prompt_v{checked}.json"
 
 
 def manifest_hash_paths(prompt_version: int) -> tuple[str, ...]:
@@ -124,6 +159,9 @@ def manifest_hash_paths(prompt_version: int) -> tuple[str, ...]:
         "divergence/statute_lookup.py",
         "divergence/statute_schema.py",
         "divergence/statutes/records",
+        "divergence/bench_oracle.py",
+        PROMPT_CLOSED_REL,
+        "divergence/DECISION-D79-AMENDMENT-2026-12-30.md",
     )
 DEV_HASH_KEY = "divergence/bench/items/DEV.jsonl"
 SCORER_HASH_KEY = "divergence/bench_score.py"
@@ -134,6 +172,7 @@ AMENDMENT_RELS: tuple[str, ...] = (
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
     "divergence/DECISION-D79-AMENDMENT-2026-12-29-5.md",
+    "divergence/DECISION-D79-AMENDMENT-2026-12-30.md",
 )
 PUBLIC_NOTE = "DEV, for tuning, not a result"
 
@@ -231,10 +270,18 @@ def _check_prompt_budget(messages: Sequence[Mapping[str, str]]) -> int:
 
 # ---------------------------------------------------------------- C3: prompt & Arm B
 
-def load_prompt(version: int, *, prompt_dir: Path = PROMPT_DIR) -> dict:
-    """Load prompt_v<N>.json from divergence/bench/prompts/."""
+def load_prompt(
+    version: int,
+    *,
+    prompt_dir: Path = PROMPT_DIR,
+    arm: str | None = None,
+) -> dict:
+    """Load prompt_v<N>.json (or prompt_v2_closed.json when arm='CLOSED')."""
     checked = validate_prompt_version(version)
-    path = Path(prompt_dir) / f"prompt_v{checked}.json"
+    if arm in ("A", "ORACLE", "CLOSED") and checked != 2:
+        raise ValueError(f"--arm {arm} requires --prompt 2")
+    filename = PROMPT_CLOSED_FILENAME if arm == "CLOSED" else f"prompt_v{checked}.json"
+    path = Path(prompt_dir) / filename
     data = json.loads(path.read_text(encoding="utf-8"))
     file_version = data.get("prompt_version")
     if isinstance(file_version, bool) or not isinstance(file_version, int) or file_version != checked:
@@ -254,6 +301,16 @@ def build_messages(
     """Build chat messages and {passage_id: [record_id, start, end]} from question text only."""
     if not isinstance(question_text, str):
         raise TypeError("build_messages expects question_text as str, never an item dict")
+
+    if "passage_head" not in prompt:
+        if places:
+            raise ValueError("closed-book prompt cannot take passages")
+        user_content = _fill_once(prompt["message"], {"question": question_text})
+        messages = [
+            {"role": "system", "content": prompt["system"]},
+            {"role": "user", "content": user_content},
+        ]
+        return messages, {}
 
     blocks: list[str] = []
     passage_map: dict[str, list] = {}
@@ -382,6 +439,53 @@ def run_one_question(
     }
 
 
+def run_one_question_closed(
+    question_text: str,
+    prompt: Mapping,
+    call_fn: Callable[[list[dict[str, str]]], dict],
+) -> dict:
+    """Run one closed-book question (no passages; retry only on FORM or YES_NO)."""
+    if not isinstance(question_text, str):
+        raise TypeError("run_one_question_closed expects question_text as str, never an item dict")
+
+    messages, passage_map = build_messages(question_text, [], {}, prompt, None)
+    _check_prompt_budget(messages)
+    res1 = call_fn(messages)
+    call_records = [messages]
+    calls = [_call_summary(res1)]
+
+    parsed1, ignored1 = parse_reply_closed(res1["text"])
+    first_check = check_reply_closed(parsed1, question_text)
+    final_check = first_check
+    final_ignored = ignored1
+
+    if first_check is not None:
+        raw_first = res1["text"]
+        assistant_content = raw_first if raw_first.strip() else prompt["no_reply"]
+        retry_messages = messages + [
+            {"role": "assistant", "content": assistant_content},
+            {"role": "user", "content": prompt["retry"][first_check]},
+        ]
+        _check_prompt_budget(retry_messages)
+        res2 = call_fn(retry_messages)
+        call_records.append(retry_messages)
+        calls.append(_call_summary(res2))
+        parsed2, final_ignored = parse_reply_closed(res2["text"])
+        final_check = check_reply_closed(parsed2, question_text)
+
+    failed = final_check == "FORM"
+    return {
+        "passages": passage_map,
+        "first_check": first_check,
+        "final_check": final_check,
+        "failed": failed,
+        "quote_lines_ignored": final_ignored,
+        "calls": calls,
+        "final_text": calls[-1]["text"],
+        "sent_messages": call_records,
+    }
+
+
 # ---------------------------------------------------------------- C5: locks, estimate, manifest, run
 
 def validate_run_name(name: str) -> str:
@@ -423,7 +527,9 @@ def load_locked_dev_items(
     return items, actual_sha
 
 
-def select_questions(items: Sequence[dict], which: str) -> list[dict]:
+def select_questions(items: Sequence[dict], which: str, *, arm: str | None = None) -> list[dict]:
+    if arm == "ORACLE" and which == "pilot":
+        raise ValueError("pilot question set is refused for arm ORACLE")
     if which == "pilot":
         by_id = {item["item_id"]: item for item in items}
         missing = [iid for iid in PILOT_IDS if iid not in by_id]
@@ -436,6 +542,18 @@ def select_questions(items: Sequence[dict], which: str) -> list[dict]:
             raise ValueError(
                 f"expected {EXPECTED_TUNING_COUNT} tuning items, found {len(selected)}"
             )
+        if arm == "ORACLE":
+            selected = [item for item in selected if not bool(item.get("should_abstain"))]
+            for item in selected:
+                if item.get("dated") is not True:
+                    raise ValueError(
+                        f"oracle run cannot include undated item {item.get('item_id')}"
+                    )
+            if len(selected) != EXPECTED_ORACLE_TUNING_COUNT:
+                raise ValueError(
+                    f"expected {EXPECTED_ORACLE_TUNING_COUNT} answerable dated oracle tuning items, "
+                    f"found {len(selected)}"
+                )
         return selected
     raise ValueError(f"unknown --questions set: {which!r}")
 
@@ -564,22 +682,26 @@ def build_manifest(
 ) -> dict:
     checked_arm = validate_arm(arm)
     version = validate_prompt_version(prompt_version)
+    p_rel = prompt_rel_path(version, arm=checked_arm)
+    settings: dict = {
+        "arm": checked_arm,
+        "prompt_version": version,
+        "passage_size": PASSAGE_SIZE,
+        "place_k": PLACE_K,
+        "provider": PROVIDER,
+        "model": MODEL,
+        "reasoning_effort": REASONING_EFFORT,
+        "max_tokens": MAX_TOKENS,
+        "content_filter": CONTENT_FILTER,
+        "questions_set": questions_set,
+        "item_ids": list(item_ids),
+    }
+    if checked_arm in ("A", "ORACLE", "CLOSED"):
+        settings["prompt_file"] = p_rel
     return {
         "git_commit": git_commit,
         "hashes": hashes if hashes is not None else _manifest_hashes(repo_root, version),
-        "settings": {
-            "arm": checked_arm,
-            "prompt_version": version,
-            "passage_size": PASSAGE_SIZE,
-            "place_k": PLACE_K,
-            "provider": PROVIDER,
-            "model": MODEL,
-            "reasoning_effort": REASONING_EFFORT,
-            "max_tokens": MAX_TOKENS,
-            "content_filter": CONTENT_FILTER,
-            "questions_set": questions_set,
-            "item_ids": list(item_ids),
-        },
+        "settings": settings,
         "prices": {
             "in_per_m": PRICE_IN_PER_M,
             "out_per_m": PRICE_OUT_PER_M,
@@ -611,7 +733,7 @@ def _check_or_create_manifest(manifest_path: Path, candidate: dict) -> dict:
 def _build_all_prompts(
     selected_items: Sequence[dict],
     versions: Mapping,
-    index: PassageIndex,
+    index: PassageIndex | None,
     prompt: Mapping,
     *,
     arm: str,
@@ -619,12 +741,15 @@ def _build_all_prompts(
     end_days: Mapping[str, date | None] | None = None,
 ) -> tuple[list[tuple[list[Sequence[Passage]], str | None]], list[int]]:
     visible_all = frozenset(versions.keys())
+    visible_2025 = visible_act_2025(versions) if arm == "A" else frozenset()
     all_plans: list[tuple[list[Sequence[Passage]], str | None]] = []
     char_counts: list[int] = []
     for item in selected_items:
         q_text = item["question"]
-        if arm == "E":
-            assert records is not None
+        if arm == "CLOSED":
+            places: list[Sequence[Passage]] = []
+        elif arm == "E":
+            assert records is not None and index is not None
             visible, e_code = decide_e(q_text, records)
             if e_code is not None:
                 all_plans.append(([], e_code))
@@ -635,7 +760,15 @@ def _build_all_prompts(
                     f"arm E record(s) without loaded text: {', '.join(missing)}"
                 )
             places = arm_b_places(q_text, index, visible)
+        elif arm == "A":
+            assert index is not None
+            places = arm_b_places(q_text, index, visible_2025)
+        elif arm == "ORACLE":
+            assert index is not None
+            visible = oracle_visible(item, printed_ids=visible_all)
+            places = arm_b_places(q_text, index, visible)
         else:
+            assert index is not None
             places = arm_b_places(q_text, index, visible_all)
         msg_end_days = end_days if arm == "D" else None
         messages, _passage_map = build_messages(
@@ -673,13 +806,22 @@ def run_command(
     version = validate_prompt_version(prompt_version)
 
     all_items, _dev_sha = load_locked_dev_items(dev_path=dev_path, seal_path=seal_path)
-    selected_items = select_questions(all_items, questions_set)
-    prompt = load_prompt(version, prompt_dir=prompt_dir)
-    versions = load_printed_versions(statutes_root=statutes_root, expected_count=None if statutes_root != DEFAULT_STATUTES_ROOT else 26)
-    meta_records = load_records(statutes_root) if checked_arm in ("D", "E") else None
-    end_days = last_days(meta_records) if checked_arm == "D" and meta_records is not None else None
-    passages = build_passages(versions, PASSAGE_SIZE)
-    index = PassageIndex(versions, passages)
+    selected_items = select_questions(all_items, questions_set, arm=checked_arm)
+    prompt = load_prompt(version, prompt_dir=prompt_dir, arm=checked_arm)
+    if checked_arm == "CLOSED":
+        versions: dict = {}
+        meta_records = None
+        end_days = None
+        index: PassageIndex | None = None
+    else:
+        versions = load_printed_versions(
+            statutes_root=statutes_root,
+            expected_count=None if statutes_root != DEFAULT_STATUTES_ROOT else 26,
+        )
+        meta_records = load_records(statutes_root) if checked_arm in ("D", "E") else None
+        end_days = last_days(meta_records) if checked_arm == "D" and meta_records is not None else None
+        passages = build_passages(versions, PASSAGE_SIZE)
+        index = PassageIndex(versions, passages)
 
     all_plans, char_counts = _build_all_prompts(
         selected_items,
@@ -779,9 +921,14 @@ def run_command(
                     )
 
                 try:
-                    outcome = run_one_question(
-                        item["question"], places, versions, prompt, _call_one, end_days
-                    )
+                    if checked_arm == "CLOSED":
+                        outcome = run_one_question_closed(
+                            item["question"], prompt, _call_one
+                        )
+                    else:
+                        outcome = run_one_question(
+                            item["question"], places, versions, prompt, _call_one, end_days
+                        )
                 except llm_call.LLMError as exc:
                     emit(f"bench_run: LLMError on {iid} rep{rep}: {exc}")
                     return 1
@@ -796,6 +943,8 @@ def run_command(
                     "calls": outcome["calls"],
                     "final_text": outcome["final_text"],
                 }
+                if checked_arm == "CLOSED":
+                    saved["quote_lines_ignored"] = outcome["quote_lines_ignored"]
                 _atomic_write_json(result_path, saved, sort_keys=False)
                 calls = outcome["calls"]
                 first_check = outcome["first_check"]
@@ -896,9 +1045,8 @@ def _load_verified_verdicts(
     return json.loads(verdicts_bytes.decode("utf-8"))["verdicts"]
 
 
-def score_command(
+def _score_run_to_doc(
     name: str,
-    write: bool,
     *,
     rules: bool = False,
     dev_path: Path = DEV_ITEMS_PATH,
@@ -908,9 +1056,8 @@ def score_command(
     local_runs_dir: Path = LOCAL_RUNS_DIR,
     public_runs_dir: Path = PUBLIC_RUNS_DIR,
     bench_score_path: Path = BENCH_SCORE_PATH,
-    emit: Callable[[str], None] = print,
-) -> int:
-    """Execute the `score` subcommand (optionally writing the public DEV file)."""
+) -> tuple[dict, list[str], Path]:
+    """Score a local DEV run in memory, returning (public_doc, console_lines, out_path)."""
     validate_run_name(name)
     run_dir = Path(local_runs_dir) / name
     manifest_path = run_dir / "manifest.json"
@@ -921,6 +1068,10 @@ def score_command(
     if rules and arm != "B":
         raise ValueError("--rules is only allowed for runs of arm B")
     prompt_version = validate_prompt_version(manifest.get("settings", {}).get("prompt_version"))
+    if arm in ("A", "ORACLE", "CLOSED") and prompt_version != 2:
+        raise ValueError(f"--arm {arm} requires --prompt 2")
+    if arm == "CLOSED" and manifest.get("settings", {}).get("prompt_file") != PROMPT_CLOSED_REL:
+        raise ValueError(f"CLOSED manifest prompt_file must be {PROMPT_CLOSED_REL!r}")
 
     all_items, dev_sha = load_locked_dev_items(dev_path=dev_path, seal_path=seal_path)
     expected_dev_sha = manifest.get("hashes", {}).get(DEV_HASH_KEY)
@@ -947,6 +1098,234 @@ def score_command(
     repeats = validate_repeats(manifest["repeats"])
     selected_items = [item_by_id[iid] for iid in item_ids]
 
+    if arm == "ORACLE":
+        if manifest.get("settings", {}).get("questions_set") == "pilot":
+            raise ValueError("pilot question set is refused for arm ORACLE")
+        for item in selected_items:
+            if bool(item.get("should_abstain")):
+                raise ValueError(
+                    f"oracle run cannot include should-abstain item {item['item_id']}"
+                )
+            if item.get("dated") is not True:
+                raise ValueError(
+                    f"oracle run cannot include undated item {item['item_id']}"
+                )
+
+    out_path = Path(public_runs_dir) / (f"{name}-rules.json" if rules else f"{name}.json")
+    lines: list[str] = []
+
+    if arm == "CLOSED":
+        value_ids = value_question_ids(selected_items, records)
+        value_id_set = frozenset(value_ids)
+        if (
+            statutes_root == DEFAULT_STATUTES_ROOT
+            and manifest.get("settings", {}).get("questions_set") == "tuning"
+            and tuple(value_ids) != EXPECTED_DEV_VALUE_IDS
+        ):
+            raise ValueError(
+                f"DEV value question IDs mismatch: got {value_ids}, expected {list(EXPECTED_DEV_VALUE_IDS)}"
+            )
+
+        results_by_id: dict[str, list] = {iid: [] for iid in item_ids}
+        replies_out: list[dict] = []
+        failed_checks = 0
+        second_tries = 0
+        blocked = 0
+        blocked_by_counts: dict[str, int] = {}
+        flagged_counts: dict[str, int] = {}
+        cut = 0
+        network_retries = 0
+        quote_lines_ignored_total = 0
+        total_in = 0
+        total_out = 0
+        total_reasoning = 0
+        reasoning_calls = 0
+        models_returned: set[str] = set()
+
+        for rep in range(1, repeats + 1):
+            for iid in item_ids:
+                result_path = run_dir / f"rep{rep}" / f"{iid}.json"
+                if not result_path.is_file():
+                    raise ValueError(f"missing saved reply for {iid} repeat {rep}")
+                saved = json.loads(result_path.read_text(encoding="utf-8"))
+                calls = saved["calls"]
+                passage_map = saved["passages"]
+                item = item_by_id[iid]
+                if not calls or passage_map:
+                    raise ValueError(
+                        f"saved reply does not fit the arm for {iid} repeat {rep}"
+                    )
+                last_text = calls[-1]["text"]
+                parsed, quote_ignored = parse_reply_closed(last_text)
+                recomputed_final_check = check_reply_closed(parsed, item["question"])
+                recomputed_failed = recomputed_final_check == "FORM"
+                if (
+                    recomputed_final_check != saved.get("final_check")
+                    or recomputed_failed != saved.get("failed")
+                ):
+                    raise ValueError(f"saved check mismatch for {iid} repeat {rep}")
+
+                score = score_reply_closed(
+                    item,
+                    parsed,
+                    recomputed_failed,
+                    records,
+                    verdicts.get(iid),
+                )
+                results_by_id[iid].append(score)
+
+                quote_lines_ignored_total += quote_ignored
+                if recomputed_failed:
+                    failed_checks += 1
+                if len(calls) >= 2:
+                    second_tries += 1
+                rep_in = 0
+                rep_out = 0
+                rep_reas = 0
+                rep_has_reas = False
+                finish_reasons: list[str | None] = []
+                attempts_list: list[int] = []
+                for c in calls:
+                    fr = c.get("finish_reason")
+                    finish_reasons.append(fr)
+                    if fr == "content_filter":
+                        blocked += 1
+                        label = c.get("block_label") or "unknown"
+                        blocked_by_counts[label] = blocked_by_counts.get(label, 0) + 1
+                    for cat in c.get("flagged") or ():
+                        flagged_counts[cat] = flagged_counts.get(cat, 0) + 1
+                    if fr == "length":
+                        cut += 1
+                    att = int(c.get("attempts", 1) or 1)
+                    attempts_list.append(att)
+                    network_retries += max(0, att - 1)
+                    rep_in += c.get("in_tokens", 0) or 0
+                    rep_out += c.get("out_tokens", 0) or 0
+                    rt = c.get("reasoning_tokens")
+                    if rt is not None:
+                        rep_reas += rt
+                        rep_has_reas = True
+                        reasoning_calls += 1
+                    mr = c.get("model_returned")
+                    if mr is not None:
+                        models_returned.add(str(mr))
+
+                total_in += rep_in
+                total_out += rep_out
+                total_reasoning += rep_reas
+
+                replies_out.append({
+                    "item_id": iid,
+                    "repeat": rep,
+                    "kind": parsed.kind,
+                    "abstain_code": parsed.abstain_code,
+                    "final_check": recomputed_final_check,
+                    "outcome": score.outcome,
+                    "reasons": list(score.reasons),
+                    "value_stated": score.value_stated,
+                    "value_equal": score.value_equal,
+                    "quote_lines_ignored": quote_ignored,
+                    "finish_reasons": finish_reasons,
+                    "tokens": {
+                        "in_tokens": rep_in,
+                        "out_tokens": rep_out,
+                        "reasoning_tokens": rep_reas if rep_has_reas else None,
+                    },
+                    "attempts": attempts_list,
+                })
+
+        summary_closed = summarize_closed(selected_items, results_by_id, value_id_set)
+        usd, inr = _tokens_cost(total_in, total_out)
+        models_sorted = sorted(models_returned)
+        reasoning_total_out = total_reasoning if reasoning_calls > 0 else None
+        reasoning_display = (
+            f"{total_reasoning} ({reasoning_calls} calls)"
+            if reasoning_calls > 0
+            else "not reported"
+        )
+        blocked_by = dict(sorted(blocked_by_counts.items()))
+        flagged_not_blocked = dict(sorted(flagged_counts.items()))
+        counts = {
+            "failed_checks": failed_checks,
+            "second_tries": second_tries,
+            "blocked": blocked,
+            "blocked_by": blocked_by,
+            "flagged_not_blocked": flagged_not_blocked,
+            "cut": cut,
+            "network_retries": network_retries,
+            "quote_lines_ignored": quote_lines_ignored_total,
+            "in_tokens": total_in,
+            "out_tokens": total_out,
+            "reasoning_tokens": reasoning_total_out,
+            "reasoning_tokens_calls": reasoning_calls,
+            "cost_usd": round(usd, 6),
+            "cost_inr": round(inr, 4),
+        }
+
+        serialized_closed: dict = {}
+        for key, val in summary_closed.items():
+            if key in ("reason_counts", "other_answerable"):
+                serialized_closed[key] = dict(val)
+            else:
+                row = dict(val)
+                row["value"] = _serialize_fraction(row.get("value"))
+                serialized_closed[key] = row
+
+        lines.append(f"Run: {name} (repeats={repeats}, questions={len(item_ids)})")
+        lines.append(f"Arm: {arm}")
+        lines.append(f"Prompt: v{prompt_version} (closed)")
+        lines.append(f"Value questions (n={len(value_ids)}): {', '.join(value_ids) if value_ids else 'none'}")
+        lines.append(f"Scorer at run: {manifest.get('hashes', {}).get(SCORER_HASH_KEY)}")
+        lines.append(f"Scored with:   {scored_with}")
+        for metric in ("value_score", "abstain_score", "right_reason"):
+            row = summary_closed[metric]
+            lines.append(
+                f"  {metric:24s} {_fmt_frac(row['value'])} "
+                f"(q={row['n_questions']}, r={row['n_replies']})"
+            )
+        oa = summary_closed["other_answerable"]
+        lines.append(
+            f"  {'other_answerable':24s} answered={oa['answered']}, silent={oa['silent']} "
+            f"(q={oa['n_questions']}, r={oa['n_replies']})"
+        )
+        lines.append(f"  reason_counts: {json.dumps(summary_closed['reason_counts'], sort_keys=True)}")
+        lines.append(
+            f"Counts: failed_checks={failed_checks}, second_tries={second_tries}, "
+            f"blocked={blocked}, cut={cut}, network_retries={network_retries}, "
+            f"quote_lines_ignored={quote_lines_ignored_total}"
+        )
+        lines.append(
+            f"Blocked by: {json.dumps(blocked_by, sort_keys=True)}, "
+            f"flagged but not blocked: {json.dumps(flagged_not_blocked, sort_keys=True)}"
+        )
+        lines.append(
+            f"Tokens: in={total_in}, out={total_out}, reasoning={reasoning_display}, "
+            f"cost=${usd:.4f} / Rs.{inr:.2f}"
+        )
+        lines.append(f"Models returned: {', '.join(models_sorted) if models_sorted else 'none'}")
+        for entry in replies_out:
+            reasons_str = ",".join(entry["reasons"]) if entry["reasons"] else "-"
+            lines.append(f"  {entry['item_id']} rep{entry['repeat']}: {entry['outcome']} [{reasons_str}]")
+
+        out_manifest = {
+            "git_commit": manifest["git_commit"],
+            "hashes": manifest["hashes"],
+            "scored_with": scored_with,
+            "settings": manifest["settings"],
+            "prices": manifest["prices"],
+            "started_at": manifest["started_at"],
+            "repeats": repeats,
+        }
+        doc = {
+            "note": PUBLIC_NOTE,
+            "manifest": out_manifest,
+            "summary": serialized_closed,
+            "counts": counts,
+            "models_returned": models_sorted,
+            "replies": replies_out,
+        }
+        return doc, lines, out_path
+
     multi_version_ids: set[str] = set()
     for item in selected_items:
         if item.get("should_abstain"):
@@ -957,17 +1336,13 @@ def score_command(
             if sec_counts.get((ver.act, ver.unit), 0) > 1:
                 multi_version_ids.add(item["item_id"])
 
-    out_path = Path(public_runs_dir) / (f"{name}-rules.json" if rules else f"{name}.json")
-    if write and out_path.exists():
-        raise FileExistsError(f"refusing to overwrite existing file: {out_path}")
-
-    results_by_id: dict[str, list] = {iid: [] for iid in item_ids}
-    replies_out: list[dict] = []
+    results_by_id = {iid: [] for iid in item_ids}
+    replies_out = []
     failed_checks = 0
     second_tries = 0
     blocked = 0
-    blocked_by_counts: dict[str, int] = {}
-    flagged_counts: dict[str, int] = {}
+    blocked_by_counts = {}
+    flagged_counts = {}
     cut = 0
     network_retries = 0
     quotes_other_piece = 0
@@ -976,7 +1351,7 @@ def score_command(
     total_out = 0
     total_reasoning = 0
     reasoning_calls = 0
-    models_returned: set[str] = set()
+    models_returned = set()
 
     for rep in range(1, repeats + 1):
         for iid in item_ids:
@@ -1054,8 +1429,8 @@ def score_command(
             rep_out = 0
             rep_reas = 0
             rep_has_reas = False
-            finish_reasons: list[str | None] = []
-            attempts_list: list[int] = []
+            finish_reasons = []
+            attempts_list = []
             for c in calls:
                 fr = c.get("finish_reason")
                 finish_reasons.append(fr)
@@ -1139,12 +1514,17 @@ def score_command(
         "cost_inr": round(inr, 4),
     }
 
+    serialized_summary = _serialize_summary(summary)
+    if arm == "ORACLE":
+        serialized_summary["version_accuracy"] = None
+        serialized_summary["multi_version_accuracy"] = None
+
     arm_label = "B + rules" if rules else arm
-    emit(f"Run: {name} (repeats={repeats}, questions={len(item_ids)})")
-    emit(f"Arm: {arm_label}")
-    emit(f"Prompt: v{prompt_version}")
-    emit(f"Scorer at run: {manifest.get('hashes', {}).get(SCORER_HASH_KEY)}")
-    emit(f"Scored with:   {scored_with}")
+    lines.append(f"Run: {name} (repeats={repeats}, questions={len(item_ids)})")
+    lines.append(f"Arm: {arm_label}")
+    lines.append(f"Prompt: v{prompt_version}")
+    lines.append(f"Scorer at run: {manifest.get('hashes', {}).get(SCORER_HASH_KEY)}")
+    lines.append(f"Scored with:   {scored_with}")
     for metric in (
         "er",
         "accuracy",
@@ -1155,56 +1535,98 @@ def score_command(
         "multi_version_accuracy",
         "right_reason",
     ):
+        if arm == "ORACLE" and metric in ("version_accuracy", "multi_version_accuracy"):
+            lines.append(f"  {metric:24s} n/a (oracle)")
+            continue
         row = summary[metric]
-        emit(
+        lines.append(
             f"  {metric:24s} {_fmt_frac(row['value'])} "
             f"(q={row['n_questions']}, r={row['n_replies']})"
         )
-    emit(f"  reason_counts: {json.dumps(summary['reason_counts'], sort_keys=True)}")
-    emit(
+    lines.append(f"  reason_counts: {json.dumps(summary['reason_counts'], sort_keys=True)}")
+    lines.append(
         f"Counts: failed_checks={failed_checks}, second_tries={second_tries}, "
         f"blocked={blocked}, cut={cut}, network_retries={network_retries}, "
         f"quotes_other_piece={quotes_other_piece}, by_code={by_code_count}"
     )
-    emit(
+    lines.append(
         f"Blocked by: {json.dumps(blocked_by, sort_keys=True)}, "
         f"flagged but not blocked: {json.dumps(flagged_not_blocked, sort_keys=True)}"
     )
-    emit(
+    lines.append(
         f"Tokens: in={total_in}, out={total_out}, reasoning={reasoning_display}, "
         f"cost=${usd:.4f} / Rs.{inr:.2f}"
     )
-    emit(f"Models returned: {', '.join(models_sorted) if models_sorted else 'none'}")
+    lines.append(f"Models returned: {', '.join(models_sorted) if models_sorted else 'none'}")
     for entry in replies_out:
         reasons_str = ",".join(entry["reasons"]) if entry["reasons"] else "-"
-        emit(f"  {entry['item_id']} rep{entry['repeat']}: {entry['outcome']} [{reasons_str}]")
+        lines.append(f"  {entry['item_id']} rep{entry['repeat']}: {entry['outcome']} [{reasons_str}]")
+
+    out_manifest = {
+        "git_commit": manifest["git_commit"],
+        "hashes": manifest["hashes"],
+        "scored_with": scored_with,
+        "settings": manifest["settings"],
+        "prices": manifest["prices"],
+        "started_at": manifest["started_at"],
+        "repeats": repeats,
+    }
+    if rules:
+        out_manifest["rules"] = {
+            "based_on": name,
+            "hashes": {
+                "divergence/bench_arms.py": sha256_lf(BENCH_ARMS_PATH),
+                "divergence/bench_reader.py": sha256_lf(BENCH_READER_PATH),
+            },
+        }
+    doc = {
+        "note": PUBLIC_NOTE,
+        "manifest": out_manifest,
+        "summary": serialized_summary,
+        "counts": counts,
+        "models_returned": models_sorted,
+        "replies": replies_out,
+    }
+    return doc, lines, out_path
+
+
+def score_command(
+    name: str,
+    write: bool,
+    *,
+    rules: bool = False,
+    dev_path: Path = DEV_ITEMS_PATH,
+    seal_path: Path = DEFAULT_SEAL,
+    verdicts_path: Path = DEFAULT_VERDICTS_DEV,
+    statutes_root: Path = DEFAULT_STATUTES_ROOT,
+    local_runs_dir: Path = LOCAL_RUNS_DIR,
+    public_runs_dir: Path = PUBLIC_RUNS_DIR,
+    bench_score_path: Path = BENCH_SCORE_PATH,
+    emit: Callable[[str], None] = print,
+) -> int:
+    """Execute the `score` subcommand (optionally writing the public DEV file)."""
+    validate_run_name(name)
+    out_path = Path(public_runs_dir) / (f"{name}-rules.json" if rules else f"{name}.json")
+    if write and out_path.exists():
+        raise FileExistsError(f"refusing to overwrite existing file: {out_path}")
+
+    doc, lines, out_path = _score_run_to_doc(
+        name,
+        rules=rules,
+        dev_path=dev_path,
+        seal_path=seal_path,
+        verdicts_path=verdicts_path,
+        statutes_root=statutes_root,
+        local_runs_dir=local_runs_dir,
+        public_runs_dir=public_runs_dir,
+        bench_score_path=bench_score_path,
+    )
+    for line in lines:
+        emit(line)
 
     if write:
-        out_manifest = {
-            "git_commit": manifest["git_commit"],
-            "hashes": manifest["hashes"],
-            "scored_with": scored_with,
-            "settings": manifest["settings"],
-            "prices": manifest["prices"],
-            "started_at": manifest["started_at"],
-            "repeats": repeats,
-        }
-        if rules:
-            out_manifest["rules"] = {
-                "based_on": name,
-                "hashes": {
-                    "divergence/bench_arms.py": sha256_lf(BENCH_ARMS_PATH),
-                    "divergence/bench_reader.py": sha256_lf(BENCH_READER_PATH),
-                },
-            }
-        doc = {
-            "note": PUBLIC_NOTE,
-            "manifest": out_manifest,
-            "summary": _serialize_summary(summary),
-            "counts": counts,
-            "models_returned": models_sorted,
-            "replies": replies_out,
-        }
+        if out_path.exists():
+            raise FileExistsError(f"refusing to overwrite existing file: {out_path}")
         out_path.parent.mkdir(parents=True, exist_ok=True)
         with open(out_path, "xb") as stream:
             stream.write((json.dumps(doc, indent=2, sort_keys=False, ensure_ascii=False) + "\n").encode("utf-8"))
@@ -1212,11 +1634,235 @@ def score_command(
     return 0
 
 
+# ---------------------------------------------------------------- P11e: coverage & rescore-check
+
+def _diff_allowed_for_rescore(committed, fresh, path: str = "root") -> str | None:
+    """Return the first differing key/path; allow fresh to add only 'by_code' in counts/replies."""
+    if isinstance(committed, dict) and isinstance(fresh, dict):
+        for key in committed:
+            if key not in fresh:
+                return f"{path}.{key}"
+            diff = _diff_allowed_for_rescore(committed[key], fresh[key], f"{path}.{key}")
+            if diff is not None:
+                return diff
+        for key in fresh:
+            if key not in committed:
+                if key == "by_code" and (path == "counts" or path.startswith("replies[")):
+                    continue
+                return f"{path}.{key}"
+        return None
+    if isinstance(committed, list) and isinstance(fresh, list):
+        if len(committed) != len(fresh):
+            return f"{path}[len]"
+        for idx, (a, b) in enumerate(zip(committed, fresh)):
+            diff = _diff_allowed_for_rescore(a, b, f"{path}[{idx}]")
+            if diff is not None:
+                return diff
+        return None
+    if type(committed) is not type(fresh) or committed != fresh:
+        return path
+    return None
+
+
+def rescore_check_command(
+    *,
+    dev_path: Path = DEV_ITEMS_PATH,
+    seal_path: Path = DEFAULT_SEAL,
+    verdicts_path: Path = DEFAULT_VERDICTS_DEV,
+    statutes_root: Path = DEFAULT_STATUTES_ROOT,
+    local_runs_dir: Path = LOCAL_RUNS_DIR,
+    public_runs_dir: Path = PUBLIC_RUNS_DIR,
+    bench_score_path: Path = BENCH_SCORE_PATH,
+    emit: Callable[[str], None] = print,
+) -> int:
+    """Rescore every committed dev_runs file in memory and compare summary, counts, and replies."""
+    pub_dir = Path(public_runs_dir)
+    loc_dir = Path(local_runs_dir)
+    files = sorted(pub_dir.glob("*.json"), key=lambda p: p.name)
+    if not files:
+        emit("No committed run files found.")
+        return 1
+
+    ok = True
+    for pub_path in files:
+        stem = pub_path.stem
+        is_rules = stem.endswith("-rules")
+        run_name = stem.removesuffix("-rules") if is_rules else stem
+        if run_name in KNOWN_OLD_SCORER:
+            emit(f"{pub_path.name}: OLD_SCORER")
+            continue
+        manifest_path = loc_dir / run_name / "manifest.json"
+        if not manifest_path.is_file():
+            emit(f"{pub_path.name}: MISSING")
+            ok = False
+            continue
+        try:
+            committed = json.loads(pub_path.read_text(encoding="utf-8"))
+            fresh, _lines, _out = _score_run_to_doc(
+                run_name,
+                rules=is_rules,
+                dev_path=dev_path,
+                seal_path=seal_path,
+                verdicts_path=verdicts_path,
+                statutes_root=statutes_root,
+                local_runs_dir=loc_dir,
+                public_runs_dir=pub_dir,
+                bench_score_path=bench_score_path,
+            )
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            emit(f"{pub_path.name}: DIFFERENT ({exc})")
+            ok = False
+            continue
+
+        diff = None
+        for field in ("summary", "counts", "replies"):
+            if field not in committed:
+                diff = f"{field} (missing in committed)"
+                break
+            diff = _diff_allowed_for_rescore(committed[field], fresh[field], field)
+            if diff is not None:
+                break
+        if diff is not None:
+            emit(f"{pub_path.name}: DIFFERENT ({diff})")
+            ok = False
+        else:
+            emit(f"{pub_path.name}: EQUAL")
+    return 0 if ok else 1
+
+
+def coverage_command(
+    arms: Sequence[str],
+    write: bool,
+    *,
+    dev_path: Path = DEV_ITEMS_PATH,
+    seal_path: Path = DEFAULT_SEAL,
+    statutes_root: Path = DEFAULT_STATUTES_ROOT,
+    prompt_dir: Path = PROMPT_DIR,
+    out_path: Path = COVERAGE_AUDIT_PATH,
+    emit: Callable[[str], None] = print,
+) -> int:
+    """Count shown places, passages, and gold phrases covered per answerable tuning item and arm."""
+    arm_list: list[str] = []
+    for raw_arm in arms:
+        checked = validate_arm(raw_arm)
+        if checked == "CLOSED":
+            raise ValueError("coverage does not support arm CLOSED")
+        if checked in arm_list:
+            raise ValueError(f"duplicate arm in coverage: {checked}")
+        arm_list.append(checked)
+    if not arm_list:
+        raise ValueError("coverage requires at least one arm")
+
+    target_path = Path(out_path)
+    if write and target_path.exists():
+        raise FileExistsError(f"refusing to overwrite existing file: {target_path}")
+
+    all_items, dev_sha = load_locked_dev_items(dev_path=dev_path, seal_path=seal_path)
+    tuning_items = select_questions(all_items, "tuning")
+    answerable = [item for item in tuning_items if not bool(item.get("should_abstain"))]
+
+    expected_count = 26 if statutes_root == DEFAULT_STATUTES_ROOT else None
+    versions = load_printed_versions(statutes_root=statutes_root, expected_count=expected_count)
+    passages = build_passages(versions, PASSAGE_SIZE)
+    index = PassageIndex(versions, passages)
+    meta_records = load_records(statutes_root) if "E" in arm_list else None
+    end_days = last_days(meta_records) if ("D" in arm_list and meta_records is not None) else None
+    prompt2 = load_prompt(2, prompt_dir=prompt_dir)
+
+    rows: list[dict] = []
+    totals: dict[str, dict[str, int]] = {}
+    for arm in arm_list:
+        if arm == "D" and end_days is None:
+            meta_for_d = load_records(statutes_root)
+            arm_end_days: Mapping[str, date | None] | None = last_days(meta_for_d)
+        else:
+            arm_end_days = end_days if arm == "D" else None
+        plans, _char_counts = _build_all_prompts(
+            answerable,
+            versions,
+            index,
+            prompt2,
+            arm=arm,
+            records=meta_records,
+            end_days=arm_end_days,
+        )
+        tot_places = 0
+        tot_passages = 0
+        tot_cov = 0
+        tot_phrases = 0
+        missed_ids: list[str] = []
+        for item, (places, _e_code) in zip(answerable, plans):
+            shown_flat = [p for group in places for p in group]
+            shown_by_rec: dict[str, list[Passage]] = {}
+            for p in shown_flat:
+                shown_by_rec.setdefault(p.record_id, []).append(p)
+            n_places = len(places)
+            n_passages = len(shown_flat)
+            nuggets = item.get("nuggets") or ()
+            n_phrases = len(nuggets)
+            n_cov = sum(
+                1 for nugget in nuggets if _is_nugget_covered(nugget, shown_by_rec, versions)
+            )
+            if n_cov < n_phrases:
+                missed_ids.append(item["item_id"])
+            tot_places += n_places
+            tot_passages += n_passages
+            tot_cov += n_cov
+            tot_phrases += n_phrases
+            emit(
+                f"{item['item_id']} {arm} places={n_places} passages={n_passages} "
+                f"covered={n_cov}/{n_phrases}"
+            )
+            rows.append({
+                "arm": arm,
+                "covered": n_cov,
+                "item_id": item["item_id"],
+                "passages": n_passages,
+                "phrases": n_phrases,
+                "places": n_places,
+            })
+        totals[arm] = {
+            "covered": tot_cov,
+            "missed_item_ids": sorted(missed_ids),
+            "passages": tot_passages,
+            "phrases": tot_phrases,
+            "places": tot_places,
+            "questions": len(answerable),
+        }
+
+    for arm in arm_list:
+        t = totals[arm]
+        missed = ",".join(t["missed_item_ids"]) if t["missed_item_ids"] else "-"
+        emit(
+            f"TOTAL {arm} questions={t['questions']} places={t['places']} "
+            f"passages={t['passages']} covered={t['covered']}/{t['phrases']} missed={missed}"
+        )
+
+    if write:
+        doc = {
+            "arms": arm_list,
+            "dev_sha256": dev_sha,
+            "method": "bench_passages._is_nugget_covered",
+            "passage_size": PASSAGE_SIZE,
+            "place_k": PLACE_K,
+            "rows": rows,
+            "totals": totals,
+        }
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(target_path, "xb") as stream:
+            stream.write((json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
+        emit(f"Wrote {target_path}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_run = sub.add_parser("run", help="dry-run estimate or live DEV run for arms B, D, or E")
+    p_run = sub.add_parser(
+        "run",
+        help="dry-run estimate or live DEV run for arms B, D, E, A, ORACLE, or CLOSED",
+    )
     p_run.add_argument("--name", required=True)
     p_run.add_argument("--questions", required=True, choices=("pilot", "tuning"))
     p_run.add_argument("--repeats", required=True, type=int)
@@ -1229,6 +1875,12 @@ def main(argv: list[str] | None = None) -> int:
     p_score.add_argument("--write", action="store_true")
     p_score.add_argument("--rules", action="store_true")
 
+    p_cov = sub.add_parser("coverage", help="count gold phrases inside shown passages (no model)")
+    p_cov.add_argument("--arms", required=True, help="comma-separated arms, e.g. B,D,E,A,ORACLE")
+    p_cov.add_argument("--write", action="store_true")
+
+    sub.add_parser("rescore-check", help="rescore committed dev_runs in memory and compare")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "run":
@@ -1240,7 +1892,12 @@ def main(argv: list[str] | None = None) -> int:
                 arm=args.arm,
                 prompt_version=args.prompt,
             )
-        return score_command(args.name, args.write, rules=args.rules)
+        if args.command == "score":
+            return score_command(args.name, args.write, rules=args.rules)
+        if args.command == "coverage":
+            raw_arms = [a.strip() for a in args.arms.split(",") if a.strip()]
+            return coverage_command(raw_arms, args.write)
+        return rescore_check_command()
     except (OSError, KeyError, TypeError, ValueError, FileExistsError) as exc:
         print(f"bench_run: ERROR {exc}", file=sys.stderr)
         return 1

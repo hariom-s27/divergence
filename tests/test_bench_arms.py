@@ -305,7 +305,7 @@ def test_type_errors_and_invalid_arms(tmp_path):
     with pytest.raises(TypeError):
         bench_run.run_one_question(item, [], {}, PROMPT_V2, lambda _m: _make_fake_result("ABSTAIN: UNCLEAR"))  # type: ignore[arg-type]
 
-    for bad_arm in ("A", "C", "b", "d", "", None, 1):
+    for bad_arm in ("C", "X", "b", "d", "a", "oracle", "closed", "", None, 1):
         with pytest.raises(ValueError, match="unknown arm"):
             bench_arms.validate_arm(bad_arm)  # type: ignore[arg-type]
         with pytest.raises(ValueError, match="unknown arm"):
@@ -318,7 +318,7 @@ def test_type_errors_and_invalid_arms(tmp_path):
     with pytest.raises(ValueError, match="unknown arm"):
         bench_run.run_command(
             "bad-arm", "pilot", 1, False,
-            arm="A", prompt_version=2,
+            arm="C", prompt_version=2,
             dev_path=env["dev_path"], seal_path=env["seal_path"],
             statutes_root=env["statutes_root"], local_runs_dir=env["local_runs_dir"],
         )
@@ -788,7 +788,7 @@ def test_cli_arm_and_rules_switches_and_required_kwonly(monkeypatch):
 
     for bad_argv in (
         ["run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--prompt", "2"],
-        ["run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--prompt", "2", "--arm", "A"],
+        ["run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--prompt", "2", "--arm", "C"],
         ["run", "--name", "cli-test", "--questions", "pilot", "--repeats", "1", "--prompt", "2", "--arm", "b"],
     ):
         with pytest.raises(SystemExit) as exc:
