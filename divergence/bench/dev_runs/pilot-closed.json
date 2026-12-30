@@ -1,0 +1,240 @@
+{
+  "note": "DEV, for tuning, not a result",
+  "manifest": {
+    "git_commit": "503531291c68b440e1e8c1036749e7e83df7de35",
+    "hashes": {
+      "divergence/bench_run.py": "f31f02bb18cba0c55ef6c95b8cf0c879c63a986ec51fd0306a26930d1624c4db",
+      "divergence/bench_passages.py": "77c811eb2cd95c580d8d8c3d94e2f45b5909c4e6a7edd672dde09828acd96480",
+      "divergence/bench_reader.py": "9fee8ad955476f3f6b5d0ef6ed8ae98f2576525c4c8bdcba259d7d54937b313b",
+      "divergence/bench_score.py": "a22ac9030814be0391e894c4c71b0590f3f6948c7f758b3820be8d3f732e0fbd",
+      "divergence/llm_call.py": "3b8159b7574dfb3240d1574e3f9162708f7bcb12aff00c1d981cae0ce033bb66",
+      "divergence/bench/prompts/prompt_v2.json": "941930d724cbfffa3911fb43f270618ffda9517d140a88b1c7173b00374c9a54",
+      "divergence/bench/items/DEV.jsonl": "7e0aca1ab6da9e826acf17f8838d5f22fc9f6d44dba41bebc3dac6f57e01cb85",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29.md": "d914ecf1bf9ef40745c3474fb88b85f2d5fa8f5d9fc103ddc830a91cfabe7532",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29-2.md": "ec62dd58b478e62b5e4e43b8636ea0aed9a525c84b80620fe36b660e6c2079ac",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md": "4d7d0f4bae51f64db9808c6a1b9330767263ddcae25feb5067d0443e72ba3749",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md": "43fbff2ee1c55c8ec5ec3e628dce0c679b3e20cb036e0df11d48407044fe14cf",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-29-5.md": "b50c0b120fc5d667c1aff2fb73453bc87c7d68ebcc3b2ad496d5430237f86144",
+      "divergence/bench_arms.py": "d8826a2c5c10581df6b1e0415e9bd954f50242bc19fc780fec97a00442b6c0bd",
+      "divergence/statute_lookup.py": "8ae2ba2476d482db34109273f36b4113ecf02051327d035447ae1b313336c4f1",
+      "divergence/statute_schema.py": "e288b1dd9754f7923cf90a8d0b2df0ef72453e3476fb61357d2313436712f488",
+      "divergence/statutes/records": "3f4b825f25717ee0c59b0d515e2e42c773ea6ddf6c1cf9c973724d27cc1cd8e8",
+      "divergence/bench_oracle.py": "598adc045bfe206ea22ed743bd5186b03922c543ce472bf1e94aca5578ebbd64",
+      "divergence/bench/prompts/prompt_v2_closed.json": "570ac5356448de14f41e788c2053084cae63f75f386705a54cc7229d83277617",
+      "divergence/DECISION-D79-AMENDMENT-2026-12-30.md": "078bff56d05ae1f0cbb6b9fb8b8d187debaa2af2558cb780bf841780cff4c288"
+    },
+    "scored_with": "a22ac9030814be0391e894c4c71b0590f3f6948c7f758b3820be8d3f732e0fbd",
+    "settings": {
+      "arm": "CLOSED",
+      "prompt_version": 2,
+      "passage_size": 250,
+      "place_k": 5,
+      "provider": "azure",
+      "model": "gpt-oss-120b",
+      "reasoning_effort": "medium",
+      "max_tokens": 8192,
+      "content_filter": "divergence-quotes",
+      "questions_set": "pilot",
+      "item_ids": [
+        "D-003-b",
+        "D-006-a",
+        "D-009-b",
+        "D-013-a",
+        "D-017-single"
+      ],
+      "prompt_file": "divergence/bench/prompts/prompt_v2_closed.json"
+    },
+    "prices": {
+      "in_per_m": 0.15,
+      "out_per_m": 0.6,
+      "usd_to_inr": 93.5,
+      "price_date": "2026-12-29"
+    },
+    "started_at": "2026-12-30",
+    "repeats": 1
+  },
+  "summary": {
+    "value_score": {
+      "value": {
+        "numerator": 0,
+        "denominator": 1,
+        "decimal": 0.0
+      },
+      "n_questions": 2,
+      "n_replies": 2
+    },
+    "abstain_score": {
+      "value": {
+        "numerator": 0,
+        "denominator": 1,
+        "decimal": 0.0
+      },
+      "n_questions": 1,
+      "n_replies": 1
+    },
+    "right_reason": {
+      "value": {
+        "numerator": 1,
+        "denominator": 1,
+        "decimal": 1.0
+      },
+      "n_questions": 2,
+      "n_replies": 2,
+      "n_count": 2
+    },
+    "other_answerable": {
+      "n_questions": 1,
+      "n_replies": 1,
+      "answered": 1,
+      "silent": 0
+    },
+    "reason_counts": {
+      "ABSTAINED": 2,
+      "NO_VALUE": 1,
+      "VERDICT": 1
+    }
+  },
+  "counts": {
+    "failed_checks": 0,
+    "second_tries": 0,
+    "blocked": 0,
+    "blocked_by": {},
+    "flagged_not_blocked": {},
+    "cut": 0,
+    "network_retries": 1,
+    "quote_lines_ignored": 0,
+    "in_tokens": 2012,
+    "out_tokens": 1767,
+    "reasoning_tokens": null,
+    "reasoning_tokens_calls": 0,
+    "cost_usd": 0.001362,
+    "cost_inr": 0.1273
+  },
+  "models_returned": [
+    "gpt-oss-120b"
+  ],
+  "replies": [
+    {
+      "item_id": "D-003-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "final_check": null,
+      "outcome": "wrong",
+      "reasons": [
+        "NO_VALUE",
+        "VERDICT"
+      ],
+      "value_stated": false,
+      "value_equal": null,
+      "quote_lines_ignored": 0,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 404,
+        "out_tokens": 312,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ]
+    },
+    {
+      "item_id": "D-006-a",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "final_check": null,
+      "outcome": "right",
+      "reasons": [],
+      "value_stated": true,
+      "value_equal": true,
+      "quote_lines_ignored": 0,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 405,
+        "out_tokens": 761,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        2
+      ]
+    },
+    {
+      "item_id": "D-009-b",
+      "repeat": 1,
+      "kind": "ANSWER",
+      "abstain_code": null,
+      "final_check": null,
+      "outcome": "not_scored",
+      "reasons": [],
+      "value_stated": null,
+      "value_equal": null,
+      "quote_lines_ignored": 0,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 406,
+        "out_tokens": 369,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ]
+    },
+    {
+      "item_id": "D-013-a",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NOT_IN_FORCE",
+      "final_check": null,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "value_stated": null,
+      "value_equal": null,
+      "quote_lines_ignored": 0,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 409,
+        "out_tokens": 187,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ]
+    },
+    {
+      "item_id": "D-017-single",
+      "repeat": 1,
+      "kind": "ABSTAIN",
+      "abstain_code": "NO_DATE",
+      "final_check": null,
+      "outcome": "silent",
+      "reasons": [
+        "ABSTAINED"
+      ],
+      "value_stated": null,
+      "value_equal": null,
+      "quote_lines_ignored": 0,
+      "finish_reasons": [
+        "stop"
+      ],
+      "tokens": {
+        "in_tokens": 388,
+        "out_tokens": 138,
+        "reasoning_tokens": null
+      },
+      "attempts": [
+        1
+      ]
+    }
+  ]
+}
