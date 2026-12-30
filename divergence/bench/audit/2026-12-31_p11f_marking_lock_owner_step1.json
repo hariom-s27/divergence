@@ -1,0 +1,12 @@
+{
+  "note": "DEV, for tuning, not a result",
+  "schema": "p11f-lock-v1",
+  "marker": "owner",
+  "step": 1,
+  "sha256": {
+    "seal": "140fd44ebe56ad53fa9c40163c34e10224638433072adc294b0c5b065e13feea",
+    "owner_step1_locked.json": "94bf9fa21a0910e198bda59800ea5fc6a034451ee6d5c376c5d156ad5f3c1c8b",
+    "key_step2_owner.json": "db46721fe04fbcb9e02a3e373a7214f30ed8671f90b2538a1e5718dc17fa0c38",
+    "owner_step2.html": "dc572b3c6c809dd37460058c4bc4b756a8a2ce7e41bf7361fd15a7aa86551665"
+  }
+}
