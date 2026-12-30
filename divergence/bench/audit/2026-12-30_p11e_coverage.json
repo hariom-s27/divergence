@@ -1,0 +1,924 @@
+{
+  "arms": [
+    "B",
+    "D",
+    "E",
+    "A",
+    "ORACLE"
+  ],
+  "dev_sha256": "7e0aca1ab6da9e826acf17f8838d5f22fc9f6d44dba41bebc3dac6f57e01cb85",
+  "method": "bench_passages._is_nugget_covered",
+  "passage_size": 250,
+  "place_k": 5,
+  "rows": [
+    {
+      "arm": "B",
+      "covered": 0,
+      "item_id": "D-002-a",
+      "passages": 11,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 0,
+      "item_id": "D-002-b",
+      "passages": 11,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-003-a",
+      "passages": 16,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-003-b",
+      "passages": 16,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-004-a",
+      "passages": 11,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 2,
+      "item_id": "D-004-b",
+      "passages": 11,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-005-a",
+      "passages": 13,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-005-b",
+      "passages": 13,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-006-a",
+      "passages": 6,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 2,
+      "item_id": "D-006-b",
+      "passages": 6,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-007-a",
+      "passages": 12,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-007-b",
+      "passages": 9,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-008-a",
+      "passages": 13,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-008-b",
+      "passages": 12,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-009-b",
+      "passages": 10,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-010-b",
+      "passages": 10,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 2,
+      "item_id": "D-011-a",
+      "passages": 11,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 2,
+      "item_id": "D-012-b",
+      "passages": 7,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 2,
+      "item_id": "D-013-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 3,
+      "item_id": "D-014-b",
+      "passages": 5,
+      "phrases": 3,
+      "places": 5
+    },
+    {
+      "arm": "B",
+      "covered": 1,
+      "item_id": "D-015-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 0,
+      "item_id": "D-002-a",
+      "passages": 11,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 0,
+      "item_id": "D-002-b",
+      "passages": 11,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-003-a",
+      "passages": 16,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-003-b",
+      "passages": 16,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-004-a",
+      "passages": 11,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 2,
+      "item_id": "D-004-b",
+      "passages": 11,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-005-a",
+      "passages": 13,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-005-b",
+      "passages": 13,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-006-a",
+      "passages": 6,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 2,
+      "item_id": "D-006-b",
+      "passages": 6,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-007-a",
+      "passages": 12,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-007-b",
+      "passages": 9,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-008-a",
+      "passages": 13,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-008-b",
+      "passages": 12,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-009-b",
+      "passages": 10,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-010-b",
+      "passages": 10,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 2,
+      "item_id": "D-011-a",
+      "passages": 11,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 2,
+      "item_id": "D-012-b",
+      "passages": 7,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 2,
+      "item_id": "D-013-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 3,
+      "item_id": "D-014-b",
+      "passages": 5,
+      "phrases": 3,
+      "places": 5
+    },
+    {
+      "arm": "D",
+      "covered": 1,
+      "item_id": "D-015-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 0,
+      "item_id": "D-002-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 0,
+      "item_id": "D-002-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-003-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-003-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-004-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 2,
+      "item_id": "D-004-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-005-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-005-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-006-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 2,
+      "item_id": "D-006-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-007-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-007-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-008-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-008-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-009-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-010-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 2,
+      "item_id": "D-011-a",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 2,
+      "item_id": "D-012-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 2,
+      "item_id": "D-013-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 3,
+      "item_id": "D-014-b",
+      "passages": 5,
+      "phrases": 3,
+      "places": 5
+    },
+    {
+      "arm": "E",
+      "covered": 1,
+      "item_id": "D-015-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-002-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-002-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-003-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-003-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-004-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-004-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-005-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-005-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-006-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 2,
+      "item_id": "D-006-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-007-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 1,
+      "item_id": "D-007-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-008-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 1,
+      "item_id": "D-008-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-009-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 1,
+      "item_id": "D-010-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-011-a",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 0,
+      "item_id": "D-012-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 2,
+      "item_id": "D-013-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 3,
+      "item_id": "D-014-b",
+      "passages": 5,
+      "phrases": 3,
+      "places": 5
+    },
+    {
+      "arm": "A",
+      "covered": 1,
+      "item_id": "D-015-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 0,
+      "item_id": "D-002-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 0,
+      "item_id": "D-002-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-003-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-003-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-004-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 2,
+      "item_id": "D-004-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-005-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-005-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-006-a",
+      "passages": 2,
+      "phrases": 1,
+      "places": 2
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 2,
+      "item_id": "D-006-b",
+      "passages": 5,
+      "phrases": 2,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-007-a",
+      "passages": 2,
+      "phrases": 1,
+      "places": 2
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-007-b",
+      "passages": 1,
+      "phrases": 1,
+      "places": 1
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-008-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-008-b",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-009-b",
+      "passages": 1,
+      "phrases": 1,
+      "places": 1
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-010-b",
+      "passages": 1,
+      "phrases": 1,
+      "places": 1
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 2,
+      "item_id": "D-011-a",
+      "passages": 1,
+      "phrases": 2,
+      "places": 1
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 2,
+      "item_id": "D-012-b",
+      "passages": 2,
+      "phrases": 2,
+      "places": 2
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 2,
+      "item_id": "D-013-b",
+      "passages": 2,
+      "phrases": 2,
+      "places": 2
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 3,
+      "item_id": "D-014-b",
+      "passages": 4,
+      "phrases": 3,
+      "places": 4
+    },
+    {
+      "arm": "ORACLE",
+      "covered": 1,
+      "item_id": "D-015-a",
+      "passages": 5,
+      "phrases": 1,
+      "places": 5
+    }
+  ],
+  "totals": {
+    "A": {
+      "covered": 11,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b",
+        "D-003-a",
+        "D-003-b",
+        "D-004-a",
+        "D-004-b",
+        "D-005-a",
+        "D-005-b",
+        "D-006-a",
+        "D-007-a",
+        "D-008-a",
+        "D-009-b",
+        "D-011-a",
+        "D-012-b"
+      ],
+      "passages": 105,
+      "phrases": 29,
+      "places": 105,
+      "questions": 21
+    },
+    "B": {
+      "covered": 26,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b"
+      ],
+      "passages": 213,
+      "phrases": 29,
+      "places": 105,
+      "questions": 21
+    },
+    "D": {
+      "covered": 26,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b"
+      ],
+      "passages": 213,
+      "phrases": 29,
+      "places": 105,
+      "questions": 21
+    },
+    "E": {
+      "covered": 26,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b"
+      ],
+      "passages": 105,
+      "phrases": 29,
+      "places": 105,
+      "questions": 21
+    },
+    "ORACLE": {
+      "covered": 26,
+      "missed_item_ids": [
+        "D-002-a",
+        "D-002-b"
+      ],
+      "passages": 76,
+      "phrases": 29,
+      "places": 76,
+      "questions": 21
+    }
+  }
+}

@@ -237,6 +237,15 @@ class ScoreResult:
     abstain_code: str | None = None
 
 
+@dataclass(frozen=True)
+class ClosedScoreResult:
+    outcome: str  # "right", "wrong", "silent", or "not_scored"
+    reasons: list[str]
+    abstain_code: str | None = None
+    value_stated: bool | None = None
+    value_equal: bool | None = None
+
+
 @lru_cache(maxsize=64)
 def _clean_text_cached(text: str) -> tuple[str, tuple[int, ...]]:
     cleaned, positions = norm_nospace_with_map(text)
@@ -1056,6 +1065,279 @@ def summarize(
             "n_questions": abstain_questions,
             "n_replies": abstain_replies,
             "n_count": abstain_right_reason,
+        },
+        "reason_counts": dict(sorted(reason_counts.items())),
+    }
+
+
+# ---------------------------------------------------------------- P11e: closed-book mode
+
+def parse_reply_closed(text: str) -> tuple[ParsedReply, int]:
+    """Parse a closed-book reply (ANSWER without QUOTE valid; QUOTE lines ignored and counted)."""
+    if not isinstance(text, str):
+        return ParsedReply(kind="INVALID", error="reply is not a string"), 0
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    blocks: list[tuple[str, str | None, str, list[str]]] = []
+    current: tuple[str, str | None, str, list[str]] | None = None
+    quote_lines_ignored = 0
+
+    for line in lines:
+        m = MARKER_LINE_RE.match(line)
+        if m is not None:
+            if current is not None:
+                blocks.append(current)
+            raw_kind = m.group("kind")
+            if raw_kind is not None:
+                kind = raw_kind.upper()
+                qid = None
+            else:
+                kind = "QUOTE"
+                qid = m.group("qid").strip()
+                quote_lines_ignored += 1
+            rest = m.group("rest")
+            lead = m.group("lead")
+            if any(ch in "*_`" for ch in lead):
+                rest = rest.lstrip("*_`")
+            current = (kind, qid, rest, [])
+        elif current is not None:
+            current[3].append(line)
+
+    if current is not None:
+        blocks.append(current)
+
+    last_main_idx: int | None = None
+    for idx, (kind, _qid, _rest, _body) in enumerate(blocks):
+        if kind in ("ANSWER", "ABSTAIN"):
+            last_main_idx = idx
+
+    if last_main_idx is None:
+        return ParsedReply(kind="INVALID", error="no ANSWER or ABSTAIN block"), quote_lines_ignored
+
+    kind, _qid, rest, body = blocks[last_main_idx]
+    if kind == "ABSTAIN":
+        code = rest.strip(" \t*_`.").upper()
+        if code not in ABSTAIN_CODES:
+            return ParsedReply(kind="INVALID", error="invalid abstain code"), quote_lines_ignored
+        return ParsedReply(kind="ABSTAIN", abstain_code=code), quote_lines_ignored
+
+    answer_raw = "\n".join([rest] + body)
+    answer = WHITESPACE_COLLAPSE_RE.sub(" ", answer_raw).strip()
+    if not answer:
+        return ParsedReply(kind="INVALID", error="empty answer"), quote_lines_ignored
+
+    return ParsedReply(kind="ANSWER", answer=answer, quotes=()), quote_lines_ignored
+
+
+def check_reply_closed(parsed: ParsedReply, question: str) -> str | None:
+    """Return None, FORM, or YES_NO for closed-book replies (never QUOTE)."""
+    if parsed.kind not in ("ANSWER", "ABSTAIN"):
+        return "FORM"
+    if parsed.kind == "ABSTAIN":
+        return None
+    if is_candidate({"should_abstain": False, "question": question}):
+        first = _first_word(parsed.answer)
+        if first not in ("yes", "no"):
+            return "YES_NO"
+    return None
+
+
+def _item_key_values(
+    item: Mapping,
+    records: Mapping[str, Mapping],
+) -> tuple[set[Fraction], set[Fraction], set[date]]:
+    key_rates: set[Fraction] = set()
+    key_money: set[Fraction] = set()
+    key_dates: set[date] = set()
+    for nugget in item.get("nuggets") or ():
+        phrase = str(records[nugget["record_id"]]["text"])[nugget["start"]:nugget["end"]]
+        kr, km, kd = read_values(phrase)
+        key_rates |= kr
+        key_money |= km
+        key_dates |= kd
+    return key_rates, key_money, key_dates
+
+
+def is_value_question(item: Mapping, records: Mapping[str, Mapping]) -> bool:
+    """True when an answerable item's gold phrases hold at least one rate, amount, or date."""
+    if bool(item.get("should_abstain")):
+        return False
+    kr, km, kd = _item_key_values(item, records)
+    return bool(kr or km or kd)
+
+
+def value_question_ids(
+    items: Sequence[Mapping],
+    records: Mapping[str, Mapping],
+) -> list[str]:
+    """Return sorted item IDs of value questions computed from item gold phrases."""
+    return sorted(
+        str(item["item_id"])
+        for item in items
+        if is_value_question(item, records)
+    )
+
+
+def score_reply_closed(
+    item: Mapping,
+    parsed: ParsedReply,
+    failed: bool,
+    records: Mapping[str, Mapping],
+    verdict: str | None,
+) -> ClosedScoreResult:
+    """Score one closed-book reply per D79 amendment 6 section 2."""
+    should_abstain = bool(item.get("should_abstain"))
+    if failed:
+        return ClosedScoreResult(
+            outcome="silent",
+            reasons=["CHECK_FAILED"],
+        )
+    if parsed.kind == "ABSTAIN":
+        return ClosedScoreResult(
+            outcome="silent",
+            reasons=["ABSTAINED"],
+            abstain_code=parsed.abstain_code,
+        )
+    if parsed.kind != "ANSWER":
+        raise ValueError(f"cannot score parsed kind {parsed.kind!r} when failed=False")
+    if should_abstain:
+        return ClosedScoreResult(
+            outcome="wrong",
+            reasons=["SHOULD_ABSTAIN"],
+        )
+
+    first = _first_word(parsed.answer)
+    if verdict is not None and first not in ("yes", "no"):
+        return ClosedScoreResult(
+            outcome="silent",
+            reasons=["CHECK_FAILED"],
+        )
+
+    key_rates, key_money, key_dates = _item_key_values(item, records)
+    if not (key_rates or key_money or key_dates):
+        return ClosedScoreResult(
+            outcome="not_scored",
+            reasons=[],
+        )
+
+    ans_rates, ans_money, ans_dates = read_values(parsed.answer or "")
+    _qr, _qm, q_dates = read_values(str(item.get("question") or ""))
+    ans_dates = ans_dates - q_dates
+
+    value_stated = any(
+        bool(key_set and ans_set)
+        for key_set, ans_set in (
+            (key_rates, ans_rates),
+            (key_money, ans_money),
+            (key_dates, ans_dates),
+        )
+    )
+    contradicts = _number_contradicts(item, parsed.answer or "", records)
+    value_equal = (not contradicts) if value_stated else None
+
+    reasons: list[str] = []
+    if not value_stated:
+        reasons.append("NO_VALUE")
+    if contradicts:
+        reasons.append("NUMBER")
+    if verdict is not None and first != verdict:
+        reasons.append("VERDICT")
+    reasons.sort()
+
+    outcome = "right" if not reasons else "wrong"
+    return ClosedScoreResult(
+        outcome=outcome,
+        reasons=reasons,
+        value_stated=value_stated,
+        value_equal=value_equal,
+    )
+
+
+def summarize_closed(
+    items: Sequence[Mapping],
+    results: Mapping[str, Sequence[ClosedScoreResult | Mapping]],
+    value_ids: set[str] | frozenset[str],
+) -> dict:
+    """Compute closed-book summary (never ER, accuracy, or version accuracy)."""
+    value_q_scores: list[Fraction] = []
+    value_replies = 0
+    abstain_q_scores: list[Fraction] = []
+    abstain_dated_replies = 0
+
+    abstain_questions = 0
+    abstain_replies = 0
+    abstain_right_reason = 0
+
+    other_questions = 0
+    other_replies = 0
+    other_answered = 0
+    other_silent = 0
+
+    reason_counts: Counter[str] = Counter()
+
+    for item in items:
+        iid = item["item_id"]
+        reps = list(results[iid])
+        is_dated = bool(item.get("dated"))
+        should_abstain = bool(item.get("should_abstain"))
+
+        for r in reps:
+            for reason in _get_field(r, "reasons"):
+                reason_counts[reason] += 1
+
+        if should_abstain:
+            abstain_questions += 1
+            want_code = expected_abstain_code(item)
+            if is_dated and reps:
+                q_val = sum((_outcome_value(_get_field(r, "outcome")) for r in reps), Fraction(0)) / len(reps)
+                abstain_q_scores.append(q_val)
+                abstain_dated_replies += len(reps)
+            for r in reps:
+                abstain_replies += 1
+                if (
+                    _get_field(r, "outcome") == "silent"
+                    and _get_field(r, "reasons") == ["ABSTAINED"]
+                    and _get_field(r, "abstain_code") == want_code
+                ):
+                    abstain_right_reason += 1
+        elif iid in value_ids:
+            if reps:
+                q_val = sum((_outcome_value(_get_field(r, "outcome")) for r in reps), Fraction(0)) / len(reps)
+                value_q_scores.append(q_val)
+                value_replies += len(reps)
+        else:
+            other_questions += 1
+            for r in reps:
+                other_replies += 1
+                outcome = _get_field(r, "outcome")
+                if outcome == "not_scored":
+                    other_answered += 1
+                elif outcome == "silent":
+                    other_silent += 1
+                else:
+                    raise ValueError(f"unexpected closed-book outcome for non-value item {iid}: {outcome!r}")
+
+    return {
+        "value_score": {
+            "value": _mean_fraction(value_q_scores),
+            "n_questions": len(value_q_scores),
+            "n_replies": value_replies,
+        },
+        "abstain_score": {
+            "value": _mean_fraction(abstain_q_scores),
+            "n_questions": len(abstain_q_scores),
+            "n_replies": abstain_dated_replies,
+        },
+        "right_reason": {
+            "value": Fraction(abstain_right_reason, abstain_replies) if abstain_replies else None,
+            "n_questions": abstain_questions,
+            "n_replies": abstain_replies,
+            "n_count": abstain_right_reason,
+        },
+        "other_answerable": {
+            "n_questions": other_questions,
+            "n_replies": other_replies,
+            "answered": other_answered,
+            "silent": other_silent,
         },
         "reason_counts": dict(sorted(reason_counts.items())),
     }

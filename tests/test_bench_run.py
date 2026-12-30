@@ -683,7 +683,7 @@ def test_real_dev_dry_run_pilot_and_tuning_counts_only():
 # ---------------------------------------------------------------- C2 E6 stronger tests
 
 def test_fixed_settings():
-    assert bench_run.ARMS == ("B", "D", "E")
+    assert bench_run.ARMS == ("B", "D", "E", "A", "ORACLE", "CLOSED")
     assert bench_run.PROMPT_VERSIONS == (1, 2)
     assert bench_run.PROVIDER == "azure"
     assert bench_run.MODEL == "gpt-oss-120b"
@@ -712,6 +712,9 @@ def test_fixed_settings():
     assert bench_run.AMENDMENT_5_PATH == (
         bench_run.PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-29-5.md"
     )
+    assert bench_run.AMENDMENT_6_PATH == (
+        bench_run.PKG_DIR / "DECISION-D79-AMENDMENT-2026-12-30.md"
+    )
     assert bench_run.manifest_hash_paths(1) == (
         "divergence/bench_run.py",
         "divergence/bench_passages.py",
@@ -729,6 +732,9 @@ def test_fixed_settings():
         "divergence/statute_lookup.py",
         "divergence/statute_schema.py",
         "divergence/statutes/records",
+        "divergence/bench_oracle.py",
+        "divergence/bench/prompts/prompt_v2_closed.json",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-30.md",
     )
     assert bench_run.AMENDMENT_RELS == (
         "divergence/DECISION-D79-AMENDMENT-2026-12-29.md",
@@ -736,6 +742,7 @@ def test_fixed_settings():
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-3.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-4.md",
         "divergence/DECISION-D79-AMENDMENT-2026-12-29-5.md",
+        "divergence/DECISION-D79-AMENDMENT-2026-12-30.md",
     )
     assert bench_score.EDGE_WORDS == frozenset({
         "a", "an", "the", "and", "or", "of", "by", "in", "for", "with",
@@ -813,9 +820,9 @@ def _init_temp_git_repo(repo: Path, files: dict[str, str]) -> str:
 
 
 def test_git_clean_and_all_four_amendments_real_repo(tmp_path):
-    am1, am2, am3, am4, am5 = bench_run.AMENDMENT_RELS
+    am1, am2, am3, am4, am5, am6 = bench_run.AMENDMENT_RELS
 
-    # 1. Missing all five amendments.
+    # 1. Missing all six amendments.
     repo_none = tmp_path / "repo_none"
     _init_temp_git_repo(repo_none, {"README.md": "placeholder\n"})
     with pytest.raises(ValueError, match="amendment file is not committed"):
@@ -823,39 +830,45 @@ def test_git_clean_and_all_four_amendments_real_repo(tmp_path):
 
     # 2. Missing first amendment only.
     repo_m1 = tmp_path / "repo_m1"
-    _init_temp_git_repo(repo_m1, {am2: "second\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n"})
+    _init_temp_git_repo(repo_m1, {am2: "second\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n", am6: "sixth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29.md"):
         bench_run._check_git_clean_and_amendment(repo_m1)
 
     # 3. Missing second amendment only.
     repo_m2 = tmp_path / "repo_m2"
-    _init_temp_git_repo(repo_m2, {am1: "first\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n"})
+    _init_temp_git_repo(repo_m2, {am1: "first\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n", am6: "sixth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-2.md"):
         bench_run._check_git_clean_and_amendment(repo_m2)
 
     # 4. Missing third amendment only.
     repo_m3 = tmp_path / "repo_m3"
-    _init_temp_git_repo(repo_m3, {am1: "first\n", am2: "second\n", am4: "fourth\n", am5: "fifth\n"})
+    _init_temp_git_repo(repo_m3, {am1: "first\n", am2: "second\n", am4: "fourth\n", am5: "fifth\n", am6: "sixth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-3.md"):
         bench_run._check_git_clean_and_amendment(repo_m3)
 
     # 5. Missing fourth amendment only.
     repo_m4 = tmp_path / "repo_m4"
-    _init_temp_git_repo(repo_m4, {am1: "first\n", am2: "second\n", am3: "third\n", am5: "fifth\n"})
+    _init_temp_git_repo(repo_m4, {am1: "first\n", am2: "second\n", am3: "third\n", am5: "fifth\n", am6: "sixth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-4.md"):
         bench_run._check_git_clean_and_amendment(repo_m4)
 
     # 6. Missing fifth amendment only.
     repo_m5 = tmp_path / "repo_m5"
-    _init_temp_git_repo(repo_m5, {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n"})
+    _init_temp_git_repo(repo_m5, {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n", am6: "sixth\n"})
     with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-29-5.md"):
         bench_run._check_git_clean_and_amendment(repo_m5)
 
-    # 7. All five committed and clean -> returns exact HEAD hash.
+    # 7. Missing sixth amendment only.
+    repo_m6 = tmp_path / "repo_m6"
+    _init_temp_git_repo(repo_m6, {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n"})
+    with pytest.raises(ValueError, match="DECISION-D79-AMENDMENT-2026-12-30.md"):
+        bench_run._check_git_clean_and_amendment(repo_m6)
+
+    # 8. All six committed and clean -> returns exact HEAD hash.
     repo_ok = tmp_path / "repo_ok"
     head = _init_temp_git_repo(
         repo_ok,
-        {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n"},
+        {am1: "first\n", am2: "second\n", am3: "third\n", am4: "fourth\n", am5: "fifth\n", am6: "sixth\n"},
     )
     assert bench_run._check_git_clean_and_amendment(repo_ok) == head
 
@@ -1428,8 +1441,8 @@ def test_load_prompt_refuses_mismatched_file_version(tmp_path):
 def test_manifest_hash_paths_and_build_manifest_v2():
     paths1 = bench_run.manifest_hash_paths(1)
     paths2 = bench_run.manifest_hash_paths(2)
-    assert len(paths1) == 16
-    assert len(paths2) == 16
+    assert len(paths1) == 19
+    assert len(paths2) == 19
     assert paths1[5] == "divergence/bench/prompts/prompt_v1.json"
     assert paths2[5] == "divergence/bench/prompts/prompt_v2.json"
     assert "divergence/bench/prompts/prompt_v2.json" not in paths1
